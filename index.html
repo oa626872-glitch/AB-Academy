@@ -115,7 +115,7 @@ window.__abInitCloud=function(){
   async set(data){const [collection,id]=parts(path);const ctx=await academyContext();const {error}=await client.from("records").upsert({owner_id:ctx.ownerId,collection,id,data},{onConflict:"owner_id,collection,id"});if(error)throw error},
   async update(data){const [collection,id]=parts(path);const ctx=await academyContext();const {data:old,error:readError}=await client.from("records").select("data").eq("owner_id",ctx.ownerId).eq("collection",collection).eq("id",id).maybeSingle();if(readError)throw readError;const {error}=await client.from("records").upsert({owner_id:ctx.ownerId,collection,id,data:{...(old?.data||{}),...data}},{onConflict:"owner_id,collection,id"});if(error)throw error},
   async delete(){const [collection,id]=parts(path);const ctx=await academyContext();const {error}=await client.from("records").delete().eq("owner_id",ctx.ownerId).eq("collection",collection).eq("id",id);if(error)throw error},
-  async get(){const [collection,id]=parts(path);if(collection==="portal"){const {data,error}=await client.rpc("get_student_portal",{p_code:id});if(error)throw error;return {exists:!!data,data:()=>data||undefined}}const ctx=await academyContext();const {data,error}=await client.from("records").select("data").eq("owner_id",ctx.ownerId).eq("collection",collection).eq("id",id).maybeSingle();if(error)throw error;return {exists:!!data,data:()=>data?.data}}
+  async get(){const [collection,id]=parts(path);const ctx=await academyContext();const {data,error}=await client.from("records").select("data").eq("owner_id",ctx.ownerId).eq("collection",collection).eq("id",id).maybeSingle();if(error)throw error;return {exists:!!data,data:()=>data?.data}}
  });
  const collection=name=>({
   onSnapshot(next,error){
@@ -554,7 +554,7 @@ async function bootCloudAuth(){
   if(error)throw error;
   if(!demoMode&&data.session)await loadCloudData();
  }catch(e){
-  if(!demoMode)showLogin("تعذّر الاتصال بالحساب السحابي. يمكنك استخدام الدخول التجريبي.");
+  if(!demoMode)showLogin("تعذّر الاتصال بالحساب السحابي. حاول تحديث الصفحة أو راجع الاتصال.");
  }
 }
 window.addEventListener("ab-cloud-ready",bootCloudAuth);
