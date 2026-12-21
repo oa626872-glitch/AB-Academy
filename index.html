@@ -471,7 +471,7 @@ async function loadCloudData(){
  });
 }
 document.addEventListener("submit",async e=>{
- if(e.target.id==="abDemoLogin"){e.preventDefault();const role=$("#abRole").value,phone=$("#abPhone").value.replace(/\\s+/g,""),password=$("#abPassword").value;const valid=(role==="teacher"&&phone==="01000000000"&&password==="123456")||(role==="student"&&phone==="01000000001"&&password==="123456");if(!valid){$("#abDemoLogin").querySelector("button[type=submit]").textContent="الرقم أو كلمة المرور غير صحيحة";return}startDemo(role);toast("تم الدخول التجريبي");return}
+ if(e.target.id==="abDemoLogin"){e.preventDefault();const role=$("#abRole").value,phone=$("#abPhone").value.replace(/\s+/g,""),password=$("#abPassword").value;const valid=(role==="teacher"&&phone==="01000000000"&&password==="123456")||(role==="student"&&phone==="01000000001"&&password==="123456");if(!valid){$("#abDemoLogin").querySelector("button[type=submit]").textContent="الرقم أو كلمة المرور غير صحيحة";return}startDemo(role);toast("تم الدخول التجريبي");return}
  if(e.target.id!=="abLogin")return;
  e.preventDefault();const email=$("#abEmail").value.trim();const msg=$("#abLoginMsg");const client=window.ABCloud&&window.ABCloud.client;if(!client){msg.textContent="خدمة الدخول السحابي غير متاحة حاليًا؛ استخدم الدخول التجريبي.";return}msg.textContent="جاري إرسال رابط الدخول…";
  const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:"https://oa626872-glitch.github.io/AB-Academy/"}});
