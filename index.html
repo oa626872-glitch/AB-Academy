@@ -28,7 +28,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 0 10px}
-.top .logo{width:34px;height:34px;flex:none;color:var(--accent)}
+.top .logo{width:52px;height:52px;flex:none;object-fit:contain;border-radius:12px}
 .top h1{font-size:19px;font-weight:800;line-height:1.2}
 .top small{display:block;color:var(--muted);font-size:13px}
 .top .sp{flex:1}
@@ -88,8 +88,8 @@ button.row{cursor:pointer}
 
 <div id="app" dir="rtl" lang="ar">
   <div class="top">
-    <svg class="logo" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M20 3l14 8v18l-14 8-14-8V11z"/><circle cx="20" cy="20" r="6.5"/></svg>
-    <div class="grow"><h1>AB Academy</h1><small id="sub">إدارة حصص الكيمياء</small></div>
+    <img class="logo" src="./icon.svg" alt="AB Academy logo">
+    <div class="grow"><h1>AB Academy</h1><small id="sub" dir="ltr">where Minds evolve</small></div>
     <button class="btn line sm" id="abLogout" type="button" style="display:block!important;flex:none;white-space:nowrap">تسجيل خروج</button>
   </div>
   <main id="main" class="view"><div class="empty">جاري التحميل…</div></main>
