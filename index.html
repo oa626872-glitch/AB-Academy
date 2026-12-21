@@ -553,7 +553,7 @@ async function loadCloudData(){
  if(userRole==="secretary")S.pays=[];
  collections.forEach(n=>{
   let first=true;
-  db.collection(n).onSnapshot(sn=>{S[n]=sn.docs.map(d=>({id:d.id,...d.data()}));if(first){first=false;U.ready++;if(U.ready>=5)clearTimeout(slow)}render()},()=>{if(first){first=false;U.ready++}render()});
+  db.collection(n).onSnapshot(sn=>{S[n]=sn.docs.map(d=>({id:d.id,...d.data()}));if(first){first=false;U.ready++;if(U.ready>=collections.length)clearTimeout(slow)}render()},()=>{if(first){first=false;U.ready++}render()});
  });
 }
 document.addEventListener("submit",async e=>{
