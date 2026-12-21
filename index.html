@@ -145,8 +145,16 @@ const newCode=()=>{const a="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=
 
 const S={students:[],groups:[],att:[],grades:[],pays:[]};
 const U={tab:"home",attGroup:"",attDate:today(),draft:{},q:"",payMonth:curMonth(),payFilter:"all",grFilter:"all",ready:0,slow:false};
-let db=null,teacher=false,dirty=false,portalDoc=null,portalMsg="";
+let db=null,teacher=false,dirty=false,portalDoc=null,portalMsg="",demoMode=false,demoRole="";
 
+const DEMO_KEY="ab_academy_demo_v1";
+let demoMemory={students:{},groups:{},att:{},grades:{},pays:{},portal:{}};
+function demoRead(){try{const v=JSON.parse(localStorage.getItem(DEMO_KEY)||"null");if(v&&typeof v==="object")demoMemory=v}catch(e){}return demoMemory}
+function demoWrite(v){demoMemory=v;try{localStorage.setItem(DEMO_KEY,JSON.stringify(v))}catch(e){}}
+function demoSeed(){const v=demoRead();if(!Object.keys(v.students||{}).length){v.groups={demo_group_1:{name:"مجموعة تجريبية - ثالثة ثانوي",grade:GRADES[2],days:[0,3],time:"17:00"}};v.students={demo_student_1:{name:"طالب تجريبي",groupId:"demo_group_1",phone:"01000000001",parentPhone:"",fee:300,code:"demo01"}};v.att={demo_att_1:{date:today(),groupId:"demo_group_1",marks:{demo_student_1:"p"}}};v.grades={demo_grade_1_demo_student_1:{examId:"demo_grade_1",title:"امتحان تجريبي",groupId:"demo_group_1",studentId:"demo_student_1",score:8,max:10,date:today()}};v.pays={};v.portal={};demoWrite(v)}}
+function makeDemoDB(){const notify=n=>{const v=demoRead();(demoListeners[n]||[]).forEach(fn=>fn({docs:Object.entries(v[n]||{}).map(([id,data])=>({id,data:()=>data}))}))};return {doc(path){const [n,id]=String(path).split("/");return {async set(data){const v=demoRead();v[n]=v[n]||{};v[n][id]=data;demoWrite(v);notify(n)},async update(data){const v=demoRead();v[n]=v[n]||{};v[n][id]={...(v[n][id]||{}),...data};demoWrite(v);notify(n)},async delete(){const v=demoRead();if(v[n])delete v[n][id];demoWrite(v);notify(n)},async get(){const v=demoRead(),d=v[n]?.[id];return {exists:!!d,data:()=>d}}}},collection(n){return {onSnapshot(fn){demoListeners[n]=demoListeners[n]||[];demoListeners[n].push(fn);notify(n);return()=>{demoListeners[n]=demoListeners[n].filter(x=>x!==fn)}}}}}}}
+const demoListeners={};
+function startDemo(role){demoMode=true;demoRole=role;db=makeDemoDB();demoSeed();teacher=role==="teacher";U.ready=5;U.slow=false;const v=demoRead();["students","groups","att","grades","pays"].forEach(n=>S[n]=Object.entries(v[n]||{}).map(([id,data])=>({id,...data})));render()}
 function toast(m){const t=$("#toast");t.innerHTML="<span>"+esc(m)+"</span>";clearTimeout(toast.h);toast.h=setTimeout(()=>t.innerHTML="",2200)}
 async function save(fn,ok){try{await fn();if(ok)toast(ok);return true}catch(e){toast("تعذّر الحفظ، حاول مرة ثانية");return false}}
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast("تم النسخ")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("تم النسخ")}catch(_){toast("انسخ النص يدويًا")}a.remove()}}
@@ -252,6 +260,7 @@ function vPor(){
   <div class="acts"><button class="btn" data-act="portalPush">تحديث بيانات البوابة</button><button class="btn ghost" data-act="copyLink">نسخ رابط التطبيق</button><button class="btn line" data-act="backup">تنزيل نسخة احتياطية</button><button class="btn line" data-act="restore">استعادة نسخة</button><input id="backupFile" type="file" accept="application/json,.json" hidden></div><p class="s">مهم: البيانات محفوظة على هذا المتصفح فقط. لا تنتقل تلقائيًا إلى هاتف آخر أو جهاز ولي الأمر إلا بعد إعداد قاعدة بيانات سحابية.</p></div>
   <div class="list">${S.students.length?S.students.slice().sort((a,b)=>a.name.localeCompare(b.name,"ar")).map(s=>`<div class="row"><div class="grow"><div class="t">${esc(s.name)}</div><span class="code">${esc(s.code||"—")}</span></div><button class="btn sm ghost" data-act="sendCode" data-id="${esc(s.id)}">نسخ رسالة</button></div>`).join(""):`<div class="card empty">أضف طلاب الأول.</div>`}</div>`;
 }
+function vDemoStudent(){const s=S.students.find(x=>x.phone==="01000000001");return s?(`<div class="sec"><h2>حساب الطالب التجريبي</h2><span class="chip ok">طالب</span></div>`+card(summary(s))+`<div class="card"><div class="s">ده حساب تجريبي للعرض فقط. بياناته محفوظة على نفس الجهاز.</div></div>`):`<div class="card empty">ملف الطالب التجريبي غير موجود.</div>`}
 function vGuest(){
   return `<div class="card"><div class="t">متابعة الطالب</div><p class="s" style="margin:4px 0 10px">ادخل كود المتابعة اللي استلمته من المدرس.</p>
   <div style="display:flex;gap:8px"><input class="search" id="gCode" dir="ltr" placeholder="مثال: k7m2xa" autocomplete="off" autocapitalize="none"><button class="btn" data-act="gLook">عرض</button></div>
@@ -266,7 +275,7 @@ function render(){
   const out=$("#abLogout");
   if(out&&!out.dataset.bound){out.dataset.bound="1";out.addEventListener("click",async()=>{out.disabled=true;out.textContent="جاري الخروج…";try{const client=window.ABCloud&&window.ABCloud.client;if(!client)throw Error("خدمة الدخول غير جاهزة");const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;showLogin("تم تسجيل الخروج من هذا الجهاز.");toast("تم تسجيل الخروج")}catch(e){out.disabled=false;out.textContent="تسجيل خروج";toast("تعذّر تسجيل الخروج")}})}
   if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>سجّل الدخول ببريد المدرّس لفتح الأكاديمية.</p></div>`;return}
-  if(!teacher){M.innerHTML=vGuest();return}
+  if(!teacher){M.innerHTML=demoMode&&demoRole==="student"?vDemoStudent():vGuest();return}
   $("#tabs").hidden=false;
   $("#tabs .tabs-in").innerHTML=TABS.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}">${l}</button>`).join("");
   if(U.ready<5&&!U.slow){M.innerHTML=`<div class="empty">جاري التحميل…</div>`;return}
@@ -420,7 +429,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden
 /* ---------- cloud authentication and boot ---------- */
 function showLogin(message="") {
   teacher=false;db=null;$("#tabs").hidden=true;
-  $("#main").innerHTML=`<div class="card"><h2>دخول المدرّس</h2><p class="s">اكتب بريدك الإلكتروني المسجل في الأكاديمية، وسنرسل لك رابط دخول آمن.</p><form id="abLogin"><div class="field"><label for="abEmail">البريد الإلكتروني</label><input id="abEmail" type="email" required autocomplete="email" placeholder="name@example.com"></div><button class="btn" type="submit">إرسال رابط الدخول</button></form><button class="btn line" id="abLogoutLogin" type="button" style="width:100%;margin-top:10px">تسجيل خروج من هذا الجهاز</button><p class="s" id="abLoginMsg">${esc(message)}</p></div>`;
+  $("#main").innerHTML=`<div class="card"><h2>دخول تجريبي مجاني</h2><p class="s">اختبر التطبيق بدون رسائل SMS. اختر نوع الحساب واستخدم الرقم وكلمة المرور التجريبيين.</p><form id="abDemoLogin"><div class="field"><label for="abRole">نوع الحساب</label><select id="abRole"><option value="teacher">مدرّس</option><option value="student">طالب</option></select></div><div class="field"><label for="abPhone">رقم الموبايل</label><input id="abPhone" type="tel" inputmode="numeric" dir="ltr" required placeholder="01000000000"></div><div class="field"><label for="abPassword">كلمة المرور</label><input id="abPassword" type="password" required autocomplete="current-password" placeholder="123456"></div><button class="btn" type="submit">دخول تجريبي</button></form><p class="s" style="margin-bottom:0">المدرّس: 01000000000 / 123456<br>الطالب: 01000000001 / 123456</p></div><div class="card"><h2>دخول المدرّس بالحساب السحابي</h2><p class="s">اكتب بريدك الإلكتروني المسجل في الأكاديمية، وسنرسل لك رابط دخول آمن.</p><form id="abLogin"><div class="field"><label for="abEmail">البريد الإلكتروني</label><input id="abEmail" type="email" required autocomplete="email" placeholder="name@example.com"></div><button class="btn" type="submit">إرسال رابط الدخول</button></form><button class="btn line" id="abLogoutLogin" type="button" style="width:100%;margin-top:10px">تسجيل خروج من هذا الجهاز</button><p class="s" id="abLoginMsg">${esc(message)}</p></div>`;
   const out=$("#abLogoutLogin");out.addEventListener("click",async()=>{out.disabled=true;out.textContent="جاري تسجيل الخروج…";try{const client=window.ABCloud&&window.ABCloud.client;if(!client)throw Error("خدمة الدخول غير جاهزة");const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;showLogin("تم تسجيل الخروج من هذا الجهاز.");toast("تم تسجيل الخروج")}catch(e){out.disabled=false;out.textContent="تسجيل خروج من هذا الجهاز";toast("تعذّر تسجيل الخروج")}});
 }
 async function loadCloudData(){
@@ -432,6 +441,7 @@ async function loadCloudData(){
  });
 }
 document.addEventListener("submit",async e=>{
+ if(e.target.id==="abDemoLogin"){e.preventDefault();const role=$("#abRole").value,phone=$("#abPhone").value.replace(/\\s+/g,""),password=$("#abPassword").value;const valid=(role==="teacher"&&phone==="01000000000"&&password==="123456")||(role==="student"&&phone==="01000000001"&&password==="123456");if(!valid){$("#abDemoLogin").querySelector("button[type=submit]").textContent="الرقم أو كلمة المرور غير صحيحة";return}startDemo(role);toast("تم الدخول التجريبي");return}
  if(e.target.id!=="abLogin")return;
  e.preventDefault();const email=$("#abEmail").value.trim();const msg=$("#abLoginMsg");msg.textContent="جاري إرسال رابط الدخول…";
  const {error}=await window.ABCloud.client.auth.signInWithOtp({email,options:{emailRedirectTo:"https://oa626872-glitch.github.io/AB-Academy/"}});
