@@ -258,6 +258,8 @@ function vHome(){
   const todays=S.groups.filter(g=>(g.days||[]).includes(dow)).sort((a,b)=>(a.time||"")<(b.time||"")?-1:1);
   const payers=S.students.filter(s=>(s.fee||0)>0),unpaid=payers.filter(s=>!isPaid(s.id,m));
   const collected=S.pays.filter(p=>p.month===m).reduce((a,p)=>a+(p.amount||0),0);
+  const todayPays=S.pays.filter(p=>p.date===today()).sort((a,b)=>String(a.studentId).localeCompare(String(b.studentId)));
+  const todayTotal=todayPays.reduce((sum,p)=>sum+(Number(p.amount)||0),0);
   const alerts=S.students.filter(s=>{const l=S.att.filter(a=>a.groupId===s.groupId&&a.marks&&a.marks[s.id]).sort((a,b)=>a.date<b.date?1:-1).slice(0,2);return l.length===2&&l.every(a=>a.marks[s.id]==="a")});
   if(!S.students.length&&!S.groups.length)return `<div class="card empty"><h3>ابدأ بإضافة أول مجموعة</h3><p>أنشئ مجموعة بمواعيدها، وبعدها أضف الطلاب، وكل حصة تسجل حضورها في ثواني.</p>
    <div class="acts" style="justify-content:center"><button class="btn" data-act="groupNew">مجموعة جديدة</button><button class="btn ghost" data-act="sample">تحميل بيانات تجريبية</button></div></div>`;
@@ -265,7 +267,8 @@ function vHome(){
   <div class="stats"><div class="stat"><b class="mono">${S.students.length}</b><span>إجمالي الطلاب</span></div>
    <div class="stat"><b class="mono">${todays.length}</b><span>حصة اليوم</span></div>
    <div class="stat"><b class="mono">${S.groups.length}</b><span>إجمالي المجموعات</span></div>
-   ${userRole==="teacher"?`<div class="stat"><b class="mono">${unpaid.length}</b><span>لم يدفعوا هذا الشهر</span></div><div class="stat"><b class="mono">${collected}</b><span>محصّل هذا الشهر (ج)</span></div>`:""}</div>
+   ${userRole==="teacher"?`<div class="stat"><b class="mono">${unpaid.length}</b><span>لم يدفعوا هذا الشهر</span></div><div class="stat"><b class="mono">${collected}</b><span>محصّل هذا الشهر (ج)</span></div><div class="stat"><b class="mono">${todayTotal}</b><span>مدفوعات اليوم (ج)</span></div>`:""}</div>
+  ${userRole==="teacher"?`<div class="sec"><h2>مدفوعات اليوم</h2><span class="chip">${todayPays.length} عملية</span></div><div class="list">${todayPays.length?todayPays.map(p=>{const s=S.students.find(x=>x.id===p.studentId);return `<div class="row"><div class="grow"><div class="t">${esc(s?.name||"طالب محذوف")}</div><div class="s">${esc(p.month||"")}${p.date?" · "+esc(fmtD(p.date)):""}</div></div><b class="mono">${Number(p.amount)||0} ج</b></div>`}).join(""):`<div class="card s">لا توجد مدفوعات مسجلة اليوم حتى الآن.</div>`}</div>`:""}
   <div class="sec"><h2>حصص اليوم</h2></div>
   <div class="list">${todays.length?todays.map(g=>{const done=S.att.some(a=>a.groupId===g.id&&a.date===today());
     return `<div class="row"><div class="grow"><div class="t">${esc(g.name)}</div><div class="s">${esc(fmtT(g.time))} · ${S.students.filter(s=>s.groupId===g.id).length} طالب</div></div>
@@ -436,11 +439,11 @@ function stuSheet(s){
   <div class="acts"><button class="btn" data-act="stuSave" data-id="${esc(s.id||"")}">حفظ</button><button class="btn line" data-act="close">إلغاء</button></div>`);
 }
 function studentFullReportHtml(s){
- const attendance=S.att.filter(a=>a.groupId===s.groupId&&a.marks&&a.marks[s.id]).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const attendance=S.att.filter(a=>a.marks&&a.marks[s.id]).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
  const grades=S.grades.filter(g=>g.studentId===s.id).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
  const payments=S.pays.filter(p=>p.studentId===s.id).sort((a,b)=>String(b.month).localeCompare(String(a.month)));
  let h='<div class="sec"><h3>سجل الحضور والغياب ('+attendance.length+')</h3></div><div class="list">';
- if(attendance.length)attendance.forEach(a=>{const p=a.marks[s.id]==='p';h+='<div class="row"><div class="grow"><div class="t">'+esc(fmtD(a.date))+'</div></div><span class="chip '+(p?'ok':'bad')+'">'+(p?'حاضر':'غائب')+'</span></div>';});else h+='<div class="card empty">لا يوجد سجل حضور حتى الآن.</div>';
+ if(attendance.length)attendance.forEach(a=>{const p=a.marks[s.id]==='p';h+='<div class="row"><div class="grow"><div class="t">'+esc(fmtD(a.date))+'</div><div class="s">'+esc(grp(a.groupId)?.name||'')+'</div></div><span class="chip '+(p?'ok':'bad')+'">'+(p?'حاضر':'غائب')+'</span></div>';});else h+='<div class="card empty">لا يوجد سجل حضور حتى الآن.</div>';
  h+='</div><div class="sec"><h3>سجل الدرجات ('+grades.length+')</h3></div><div class="list">';
  if(grades.length)grades.forEach(g=>{h+='<div class="row"><div class="grow"><div class="t">'+esc(g.title||'تقييم')+'</div><div class="s">'+esc(fmtD(g.date))+'</div></div><b class="mono">'+esc(g.score)+'/'+esc(g.max)+'</b></div>';});else h+='<div class="card empty">لا توجد درجات مسجلة.</div>';
  h+='</div><div class="sec"><h3>سجل المدفوعات ('+payments.length+')</h3></div><div class="list">';
