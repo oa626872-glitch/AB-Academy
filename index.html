@@ -109,17 +109,18 @@ window.__abInitCloud=function(){
   "sb_publishable_M9cs09zq-bVDRJDwYMYE5A_iHFWaA1-"
  );
  window.ABCloud={client};
+ const academyContext=async()=>{const {data:u,error:ue}=await client.auth.getUser();if(ue)throw ue;if(!u.user)throw Error("not signed in");const {data:p,error:pe}=await client.from("academy_profiles").select("academy_id,role,active,display_name").eq("user_id",u.user.id).single();if(pe)throw pe;if(!p.active)throw Error("account disabled");return {user:u.user,profile:p,ownerId:p.academy_id};};
  const parts=p=>String(p).split("/");
  const doc=path=>({
-  async set(data){const [collection,id]=parts(path);const {data:userData}=await client.auth.getUser();if(!userData.user)throw Error("not signed in");const {error}=await client.from("records").upsert({owner_id:userData.user.id,collection,id,data},{onConflict:"owner_id,collection,id"});if(error)throw error},
-  async update(data){const [collection,id]=parts(path);const {data:userData}=await client.auth.getUser();if(!userData.user)throw Error("not signed in");const {data:old,error:readError}=await client.from("records").select("data").eq("owner_id",userData.user.id).eq("collection",collection).eq("id",id).maybeSingle();if(readError)throw readError;const {error}=await client.from("records").upsert({owner_id:userData.user.id,collection,id,data:{...(old?.data||{}),...data}},{onConflict:"owner_id,collection,id"});if(error)throw error},
-  async delete(){const [collection,id]=parts(path);const {data:userData}=await client.auth.getUser();if(!userData.user)throw Error("not signed in");const {error}=await client.from("records").delete().eq("owner_id",userData.user.id).eq("collection",collection).eq("id",id);if(error)throw error},
-  async get(){const [collection,id]=parts(path);if(collection==="portal"){const {data,error}=await client.rpc("get_student_portal",{p_code:id});if(error)throw error;return {exists:!!data,data:()=>data||undefined}}const {data:userData}=await client.auth.getUser();if(!userData.user)throw Error("not signed in");const {data,error}=await client.from("records").select("data").eq("owner_id",userData.user.id).eq("collection",collection).eq("id",id).maybeSingle();if(error)throw error;return {exists:!!data,data:()=>data?.data}}
+  async set(data){const [collection,id]=parts(path);const ctx=await academyContext();const {error}=await client.from("records").upsert({owner_id:ctx.ownerId,collection,id,data},{onConflict:"owner_id,collection,id"});if(error)throw error},
+  async update(data){const [collection,id]=parts(path);const ctx=await academyContext();const {data:old,error:readError}=await client.from("records").select("data").eq("owner_id",ctx.ownerId).eq("collection",collection).eq("id",id).maybeSingle();if(readError)throw readError;const {error}=await client.from("records").upsert({owner_id:ctx.ownerId,collection,id,data:{...(old?.data||{}),...data}},{onConflict:"owner_id,collection,id"});if(error)throw error},
+  async delete(){const [collection,id]=parts(path);const ctx=await academyContext();const {error}=await client.from("records").delete().eq("owner_id",ctx.ownerId).eq("collection",collection).eq("id",id);if(error)throw error},
+  async get(){const [collection,id]=parts(path);if(collection==="portal"){const {data,error}=await client.rpc("get_student_portal",{p_code:id});if(error)throw error;return {exists:!!data,data:()=>data||undefined}}const ctx=await academyContext();const {data,error}=await client.from("records").select("data").eq("owner_id",ctx.ownerId).eq("collection",collection).eq("id",id).maybeSingle();if(error)throw error;return {exists:!!data,data:()=>data?.data}}
  });
  const collection=name=>({
   onSnapshot(next,error){
    let active=true;
-   const refresh=async()=>{const {data:userData}=await client.auth.getUser();if(!userData.user)return;const {data,error:err}=await client.from("records").select("id,data").eq("owner_id",userData.user.id).eq("collection",name);if(err){if(error)error(err);return}if(active)next({docs:(data||[]).map(row=>({id:row.id,data:()=>row.data}))})};
+   const refresh=async()=>{const ctx=await academyContext();const {data,error:err}=await client.from("records").select("id,data").eq("owner_id",ctx.ownerId).eq("collection",name);if(err){if(error)error(err);return}if(active)next({docs:(data||[]).map(row=>({id:row.id,data:()=>row.data}))})};
    refresh();
    const channel=client.channel("ab-"+name+"-"+Math.random().toString(36).slice(2)).on("postgres_changes",{event:"*",schema:"public",table:"records",filter:"collection=eq."+name},refresh).subscribe();
    return()=>{active=false;client.removeChannel(channel)};
@@ -127,11 +128,10 @@ window.__abInitCloud=function(){
  });
  window.ABAcademyDB={doc,collection,
   async exportData(){
-   const {data:userData,error:userError}=await client.auth.getUser();
-   if(userError)throw userError;if(!userData.user)throw Error("not signed in");
+   const ctx=await academyContext();
    const backup={students:{},groups:{},att:{},grades:{},pays:{},portal:{}};
    for(const name of Object.keys(backup)){
-    const {data,error}=await client.from("records").select("id,data").eq("owner_id",userData.user.id).eq("collection",name);
+    const {data,error}=await client.from("records").select("id,data").eq("owner_id",ctx.ownerId).eq("collection",name);
     if(error)throw error;
     (data||[]).forEach(row=>backup[name][row.id]=row.data);
    }
@@ -140,13 +140,12 @@ window.__abInitCloud=function(){
   async importData(raw){
    const v=JSON.parse(raw),allowed=["students","groups","att","grades","pays","portal"];
    if(!v||typeof v!=="object"||Array.isArray(v)||!allowed.some(k=>v[k]&&typeof v[k]==="object"&&!Array.isArray(v[k])))throw Error("invalid backup");
-   const {data:userData,error:userError}=await client.auth.getUser();
-   if(userError)throw userError;if(!userData.user)throw Error("not signed in");
+   const ctx=await academyContext();
    for(const name of allowed){
     const rows=v[name]||{};
     for(const [id,data] of Object.entries(rows)){
      if(!id||!data||typeof data!=="object"||Array.isArray(data))throw Error("invalid backup record");
-     const {error}=await client.from("records").upsert({owner_id:userData.user.id,collection:name,id,data},{onConflict:"owner_id,collection,id"});
+     const {error}=await client.from("records").upsert({owner_id:ctx.ownerId,collection:name,id,data},{onConflict:"owner_id,collection,id"});
      if(error)throw error;
     }
    }
@@ -175,7 +174,7 @@ const newCode=()=>{const a="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=
 
 const S={students:[],groups:[],att:[],grades:[],pays:[]};
 const U={tab:"home",attGroup:"",attDate:today(),draft:{},q:"",payMonth:curMonth(),payFilter:"all",grFilter:"all",ready:0,slow:false};
-let db=null,teacher=false,dirty=false,portalDoc=null,portalMsg="",demoMode=false,demoRole="";
+let db=null,teacher=false,dirty=false,portalDoc=null,portalMsg="",demoMode=false,demoRole="",userRole="";
 
 const DEMO_KEY="ab_academy_demo_v1";
 let demoMemory={students:{},groups:{},att:{},grades:{},pays:{},portal:{}};
@@ -342,7 +341,7 @@ function render(){
   if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>سجّل الدخول ببريد المدرّس لفتح الأكاديمية.</p></div>`;return}
   if(!teacher){M.innerHTML=demoMode&&demoRole==="student"?vDemoStudent():vGuest();return}
   $("#tabs").hidden=false;
-  $("#tabs .tabs-in").innerHTML=TABS.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}">${l}</button>`).join("");
+  $("#tabs .tabs-in").innerHTML=TABS.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}">${l}</button>`).join("")+(userRole==="teacher"?`<button class="tab" data-act="accountNew">الحسابات</button>`:"");
   const loadingNote=U.ready<5?`<div class="card s">جاري تحميل البيانات السحابية… يمكنك استخدام واجهة الأكاديمية الآن.</div>`:"";
   const v={home:vHome,att:vAtt,stu:vStu,gr:vGr,pay:vPay,por:vPor}[U.tab];
   M.innerHTML=loadingNote+(U.slow&&U.ready<5?`<div class="card s">الاتصال بالبيانات السحابية بطيء؛ قد لا تظهر البيانات حتى يكتمل الاتصال.</div>`:"")+v();
@@ -401,6 +400,8 @@ function eList(){
 
 /* ---------- actions ---------- */
 const A={
+  accountNew:()=>openSheet(`<h2>إضافة حساب جديد</h2><div class="field"><label for="aName">الاسم</label><input id="aName" placeholder="اسم السكرتيرة أو الطالب"></div><div class="field"><label for="aRole">نوع الحساب</label><select id="aRole"><option value="secretary">سكرتارية</option><option value="student">طالب</option></select></div><div class="field"><label for="aPhone">رقم الموبايل</label><input id="aPhone" type="tel" dir="ltr" placeholder="01xxxxxxxxx"></div><div class="field"><label for="aPassword">كلمة المرور</label><input id="aPassword" type="password" minlength="8" placeholder="8 أحرف على الأقل"></div><button class="btn" data-act="accountCreate">إنشاء الحساب</button><button class="btn line" data-act="close">إلغاء</button>`),
+  accountCreate:async()=>{const client=window.ABCloud?.client;if(!client)return toast("الخدمة غير جاهزة");const {data,error}=await client.functions.invoke("academy-auth",{body:{action:"create_user",display_name:val("aName"),role:val("aRole"),phone:val("aPhone"),password:val("aPassword")}});if(error||data?.error)return toast("تعذّر إنشاء الحساب: "+(data?.error||error.message));toast("تم إنشاء الحساب");closeSheet();},
   close:()=>closeSheet(),
   tab:d=>{U.tab=d.t;render();scrollTo(0,0)},
   groupNew:()=>groupSheet(),
@@ -493,11 +494,26 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden
 
 /* ---------- cloud authentication and boot ---------- */
 function showLogin(message="") {
-  demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;db=null;$("#tabs").hidden=true;$("#abLogout").hidden=true;
-  $("#main").innerHTML=`<div class="card"><h2>دخول تجريبي مجاني</h2><p class="s">اختبر التطبيق بدون رسائل SMS. اختر نوع الحساب واستخدم الرقم وكلمة المرور التجريبيين.</p><form id="abDemoLogin"><div class="field"><label for="abRole">نوع الحساب</label><select id="abRole"><option value="teacher">مدرّس</option><option value="student">طالب</option></select></div><div class="field"><label for="abPhone">رقم الموبايل</label><input id="abPhone" type="tel" inputmode="numeric" dir="ltr" required placeholder="01000000000"></div><div class="field"><label for="abPassword">كلمة المرور</label><input id="abPassword" type="password" required autocomplete="current-password" placeholder="123456"></div><button class="btn" type="submit">دخول تجريبي</button></form><p class="s" style="margin-bottom:0">المدرّس: 01000000000 / 123456<br>الطالب: 01000000001 / 123456</p></div>`;
+  demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;userRole="";db=null;$("#tabs").hidden=true;$("#abLogout").hidden=true;
+  $("#main").innerHTML=`<div class="card"><h2>تسجيل الدخول إلى AB Academy</h2><p class="s">اكتب رقم الموبايل وكلمة المرور. لا تحتاج إلى بريد إلكتروني.</p>
+  ${message?`<p class="s" style="color:var(--bad)">${esc(message)}</p>`:""}
+  <form id="abAuthForm"><div class="field"><label for="abMode">نوع العملية</label><select id="abMode"><option value="login">تسجيل الدخول</option><option value="bootstrap">تفعيل حساب المدرّس لأول مرة</option></select></div>
+  <div class="field" id="abNameWrap" hidden><label for="abName">اسم المدرّس</label><input id="abName" autocomplete="name" placeholder="اسم المدرّس"></div>
+  <div class="field"><label for="abPhone">رقم الموبايل</label><input id="abPhone" type="tel" inputmode="numeric" dir="ltr" required placeholder="011xxxxxxxx" value="01122138595"></div>
+  <div class="field"><label for="abPassword">كلمة المرور</label><input id="abPassword" type="password" required autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل"></div>
+  <div class="field" id="abTokenWrap" hidden><label for="abToken">رمز التفعيل لمرة واحدة</label><input id="abToken" dir="ltr" autocomplete="off" placeholder="رمز التفعيل"></div>
+  <button class="btn" id="abAuthSubmit" type="submit">دخول</button></form></div>`;
+  const mode=$("#abMode"),sync=()=>{const boot=mode.value==="bootstrap";$("#abNameWrap").hidden=!boot;$("#abTokenWrap").hidden=!boot;$("#abAuthSubmit").textContent=boot?"إنشاء حساب المدرّس":"دخول";$("#abName").required=boot;$("#abToken").required=boot;};
+  mode.addEventListener("change",sync);sync();
 }
 async function loadCloudData(){
- teacher=true;db=window.ABAcademyDB;U.ready=0;U.slow=false;render();
+ const client=window.ABCloud&&window.ABCloud.client;if(!client)return;
+ const {data:userData,error:userError}=await client.auth.getUser();
+ if(userError||!userData.user){showLogin("سجّل الدخول مرة أخرى.");return}
+ const {data:profile,error:profileError}=await client.from("academy_profiles").select("role,active,display_name").eq("user_id",userData.user.id).single();
+ if(profileError||!profile?.active){await client.auth.signOut();showLogin("الحساب غير مفعّل أو غير مسجل في الأكاديمية.");return}
+ userRole=profile.role;teacher=profile.role==="teacher"||profile.role==="secretary";
+ db=window.ABAcademyDB;U.ready=0;U.slow=false;render();
  const slow=setTimeout(()=>{U.slow=true;render()},12000);
  ["students","groups","att","grades","pays"].forEach(n=>{
   let first=true;
@@ -505,8 +521,19 @@ async function loadCloudData(){
  });
 }
 document.addEventListener("submit",async e=>{
- if(e.target.id==="abDemoLogin"){e.preventDefault();const role=$("#abRole").value,phone=$("#abPhone").value.replace(/\s+/g,""),password=$("#abPassword").value;const valid=(role==="teacher"&&phone==="01000000000"&&password==="123456")||(role==="student"&&phone==="01000000001"&&password==="123456");if(!valid){$("#abDemoLogin").querySelector("button[type=submit]").textContent="الرقم أو كلمة المرور غير صحيحة";return}startDemo(role);toast("تم الدخول التجريبي");return}
- return;
+ if(e.target.id!=="abAuthForm")return;
+ e.preventDefault();
+ const client=window.ABCloud&&window.ABCloud.client;if(!client)return toast("خدمة الدخول لسه بتحمّل");
+ const mode=$("#abMode").value,phone=$("#abPhone").value.replace(/[\\s()-]/g,""),password=$("#abPassword").value,email=phone+"@abacademy.invalid",button=$("#abAuthSubmit");
+ button.disabled=true;button.textContent="جاري التنفيذ…";
+ try{
+  if(mode==="bootstrap"){
+   const {data,error}=await client.functions.invoke("academy-auth",{body:{action:"bootstrap",phone,password,display_name:$("#abName").value.trim(),bootstrap_token:$("#abToken").value.trim()}});
+   if(error||data?.error)throw Error(data?.error||error.message);
+  }
+  const {error}=await client.auth.signInWithPassword({email,password});if(error)throw error;
+  toast(mode==="bootstrap"?"تم إنشاء حساب المدرّس":"تم تسجيل الدخول");
+ }catch(err){button.disabled=false;button.textContent=mode==="bootstrap"?"إنشاء حساب المدرّس":"دخول";toast("تعذّر الدخول: "+(err.message||"راجع الرقم وكلمة المرور"))}
 });
 showLogin();
 let cloudAuthBound=false;
