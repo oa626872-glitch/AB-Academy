@@ -262,12 +262,12 @@ function render(){
   const a=document.activeElement;
   if(a&&a.closest&&a.closest("#main")&&/INPUT|TEXTAREA/.test(a.tagName)&&a.id!=="attD"&&a.id!=="payM"){dirty=true;return}
   dirty=false;const M=$("#main");
+  const topTitle=$(".top .grow");
+  if(topTitle&&!$("#abLogout")){const out=document.createElement("button");out.id="abLogout";out.className="btn line sm";out.type="button";out.textContent="تسجيل خروج";out.addEventListener("click",async()=>{out.disabled=true;try{const client=window.ABCloud&&window.ABCloud.client;if(client){const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;}showLogin("تم تسجيل الخروج. ادخل بالإيميل الجديد.");toast("تم تسجيل الخروج")}catch(e){out.disabled=false;toast("تعذّر تسجيل الخروج")}});$(".top").appendChild(out)}
   if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>سجّل الدخول ببريد المدرّس لفتح الأكاديمية.</p></div>`;return}
   if(!teacher){M.innerHTML=vGuest();return}
   $("#tabs").hidden=false;
   $("#tabs .tabs-in").innerHTML=TABS.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}">${l}</button>`).join("");
-  const topTitle=$(".top .grow");
-  if(topTitle&&!$("#abLogout")){const out=document.createElement("button");out.id="abLogout";out.className="btn line sm";out.type="button";out.textContent="تسجيل خروج";out.addEventListener("click",async()=>{out.disabled=true;const {error}=await window.ABCloud.client.auth.signOut({scope:"local"});if(error){out.disabled=false;toast("تعذّر تسجيل الخروج")}else{showLogin("تم تسجيل الخروج. ادخل بالإيميل الجديد.");toast("تم تسجيل الخروج")}});$(".top").appendChild(out)}
   if(U.ready<5&&!U.slow){M.innerHTML=`<div class="empty">جاري التحميل…</div>`;return}
   const v={home:vHome,att:vAtt,stu:vStu,gr:vGr,pay:vPay,por:vPor}[U.tab];
   M.innerHTML=(U.slow&&U.ready<5?`<div class="card s">التحميل أبطأ من المعتاد، البيانات ممكن تكون قديمة.</div>`:"")+v();
