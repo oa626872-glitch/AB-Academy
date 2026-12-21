@@ -90,6 +90,7 @@ button.row{cursor:pointer}
   <div class="top">
     <svg class="logo" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M20 3l14 8v18l-14 8-14-8V11z"/><circle cx="20" cy="20" r="6.5"/></svg>
     <div class="grow"><h1>AB Academy</h1><small id="sub">إدارة حصص الكيمياء</small></div>
+    <button class="btn line sm" id="abLogout" type="button" style="display:block!important;flex:none;white-space:nowrap">تسجيل خروج</button>
   </div>
   <main id="main" class="view"><div class="empty">جاري التحميل…</div></main>
   <nav class="tabs" id="tabs" hidden><div class="tabs-in"></div></nav>
@@ -262,8 +263,8 @@ function render(){
   const a=document.activeElement;
   if(a&&a.closest&&a.closest("#main")&&/INPUT|TEXTAREA/.test(a.tagName)&&a.id!=="attD"&&a.id!=="payM"){dirty=true;return}
   dirty=false;const M=$("#main");
-  const topTitle=$(".top .grow");
-  if(topTitle&&!$("#abLogout")){const out=document.createElement("button");out.id="abLogout";out.className="btn line sm";out.type="button";out.textContent="تسجيل خروج";out.addEventListener("click",async()=>{out.disabled=true;try{const client=window.ABCloud&&window.ABCloud.client;if(client){const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;}showLogin("تم تسجيل الخروج. ادخل بالإيميل الجديد.");toast("تم تسجيل الخروج")}catch(e){out.disabled=false;toast("تعذّر تسجيل الخروج")}});$(".top").appendChild(out)}
+  const out=$("#abLogout");
+  if(out&&!out.dataset.bound){out.dataset.bound="1";out.addEventListener("click",async()=>{out.disabled=true;out.textContent="جاري الخروج…";try{const client=window.ABCloud&&window.ABCloud.client;if(!client)throw Error("خدمة الدخول غير جاهزة");const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;showLogin("تم تسجيل الخروج من هذا الجهاز.");toast("تم تسجيل الخروج")}catch(e){out.disabled=false;out.textContent="تسجيل خروج";toast("تعذّر تسجيل الخروج")}})}
   if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>سجّل الدخول ببريد المدرّس لفتح الأكاديمية.</p></div>`;return}
   if(!teacher){M.innerHTML=vGuest();return}
   $("#tabs").hidden=false;
