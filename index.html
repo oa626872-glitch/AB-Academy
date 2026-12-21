@@ -454,7 +454,7 @@ function stuSheet(s){
   <div class="field"><label for="sG">المجموعة</label><select id="sG"><option value="">بدون مجموعة</option>${S.groups.map(g=>`<option value="${esc(g.id)}" ${g.id===s.groupId?"selected":""}>${esc(g.name)}</option>`).join("")}</select></div>
   <div class="two"><div class="field"><label for="sP">موبايل الطالب</label><input id="sP" type="tel" dir="ltr" value="${esc(s.phone||"")}"></div>
   <div class="field"><label for="sPP">موبايل ولي الأمر</label><input id="sPP" type="tel" dir="ltr" value="${esc(s.parentPhone||"")}"></div></div>
-  ${userRole!=="secretary"?`<div class="field"><label for="sF">المصاريف الشهرية (ج)</label><input id="sF" type="number" inputmode="numeric" min="0" value="${esc(s.fee||"")}"></div>`:""}
+  <div class="field"><label for="sF">المصاريف الشهرية (ج)</label><input id="sF" type="number" inputmode="numeric" min="0" value="${esc(s.fee||"")}"></div>
   <div class="field"><label for="sLoginPass">كلمة مرور حساب الطالب ${s.id?"(اختياري لتغييرها)":"(مطلوبة لإنشاء حساب تلقائي)"}</label><input id="sLoginPass" type="password" inputmode="text" pattern="[A-Za-z0-9]{8,72}" minlength="8" maxlength="72" autocomplete="new-password" placeholder="8 أحرف أو أرقام على الأقل" ${s.id?"":"required"}><small class="s">اسم المستخدم هيكون رقم موبايل الطالب، ويقدر يدخل به مع كلمة المرور.</small></div>
   ${userRole==="teacher"?`<div class="field"><label for="sStudentNote">ملاحظة تظهر للطالب وولي الأمر</label><textarea id="sStudentNote" rows="3" placeholder="ملاحظة من المدرس">${esc(s.studentNote||"")}</textarea></div>`:""}
   <div class="acts"><button class="btn" data-act="stuSave" data-id="${esc(s.id||"")}">حفظ</button><button class="btn line" data-act="close">إلغاء</button></div>`);
@@ -544,7 +544,7 @@ const A={
   stuSave:async d=>{
     const name=val("sN");if(!name)return toast("اكتب اسم الطالب");
     const old=S.students.find(s=>s.id===d.id)||{},id=d.id||uid("s");
-    const o={name,groupId:val("sG"),phone:val("sP").replace(/[\s()-]/g,""),parentPhone:val("sPP").replace(/[\s()-]/g,""),fee:userRole==="secretary"?(old.fee||0):(Number(val("sF"))||0),code:old.code||newCode(),studentNote:userRole==="teacher"?val("sStudentNote"):old.studentNote||""};
+    const o={name,groupId:val("sG"),phone:val("sP").replace(/[\s()-]/g,""),parentPhone:val("sPP").replace(/[\s()-]/g,""),fee:Math.max(0,Number(val("sF"))||0),code:old.code||newCode(),studentNote:userRole==="teacher"?val("sStudentNote"):old.studentNote||""};
     const password=val("sLoginPass");
     if(!/^01[0125]\d{8}$/.test(o.phone))return toast("اكتب رقم موبايل الطالب المصري الصحيح");
      if(!d.id&&!/^[A-Za-z0-9]{8,72}$/.test(password))return toast("كلمة المرور لازم تكون من 8 إلى 72 حرفًا أو رقمًا");
