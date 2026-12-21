@@ -90,7 +90,7 @@ button.row{cursor:pointer}
   <div class="top">
     <img class="logo" src="./icon.svg" alt="AB Academy logo">
     <div class="grow"><h1>AB Academy</h1><small id="sub" dir="ltr">where Minds evolve</small></div>
-    <button class="btn line sm" id="abLogout" type="button" style="display:block!important;flex:none;white-space:nowrap">تسجيل خروج</button>
+    <button class="btn line sm" id="abLogout" type="button" hidden style="flex:none;white-space:nowrap">تسجيل خروج</button>
   </div>
   <main id="main" class="view"><div class="empty">جاري التحميل…</div></main>
   <nav class="tabs" id="tabs" hidden><div class="tabs-in"></div></nav>
@@ -99,14 +99,16 @@ button.row{cursor:pointer}
 <div class="toast" id="toast" dir="rtl"></div>
 
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.__abSupabaseLoaded&&window.__abSupabaseLoaded()" onerror="window.__abSupabaseFailed&&window.__abSupabaseFailed()"></script>
 <script>
 /* AB Academy cloud storage adapter. Public browser key only; access is enforced by RLS. */
-(function(){
- const client=window.supabase?.createClient ? window.supabase.createClient(
+window.__abInitCloud=function(){
+ if(window.__abCloudInitialized||!window.supabase?.createClient)return;
+ window.__abCloudInitialized=true;
+ const client=window.supabase.createClient(
   "https://kascqjttxklbffwapifm.supabase.co",
   "sb_publishable_M9cs09zq-bVDRJDwYMYE5A_iHFWaA1-"
- ) : null;
+ );
  window.ABCloud={client};
  const parts=p=>String(p).split("/");
  const doc=path=>({
@@ -125,7 +127,10 @@ button.row{cursor:pointer}
   }
  });
  window.ABAcademyDB={doc,collection,exportData:()=>JSON.stringify(window.__abCloudBackup||{},null,2),async importData(raw){const v=JSON.parse(raw);if(!v||typeof v!=="object"||Array.isArray(v))throw Error("invalid backup");const {data:userData}=await client.auth.getUser();if(!userData.user)throw Error("not signed in");for(const collection of ["students","groups","att","grades","pays"]){for(const [id,data] of Object.entries(v[collection]||{})){const {error}=await client.from("records").upsert({owner_id:userData.user.id,collection,id,data},{onConflict:"owner_id,collection,id"});if(error)throw error}}}};
-})();
+};
+window.__abSupabaseLoaded=()=>{window.__abInitCloud?.();window.dispatchEvent(new Event("ab-cloud-ready"));};
+window.__abSupabaseFailed=()=>{window.dispatchEvent(new Event("ab-cloud-failed"));};
+if(window.supabase?.createClient)window.__abInitCloud();
 </script>
 
 <script>
@@ -297,6 +302,7 @@ function render(){
   if(a&&a.closest&&a.closest("#main")&&/INPUT|TEXTAREA/.test(a.tagName)&&a.id!=="attD"&&a.id!=="payM"){dirty=true;return}
   dirty=false;const M=$("#main");
   const out=$("#abLogout");
+  if(out)out.hidden=!db;
   if(out&&!out.dataset.bound){out.dataset.bound="1";out.addEventListener("click",async()=>{out.disabled=true;out.textContent="جاري الخروج…";try{const client=window.ABCloud&&window.ABCloud.client;if(!client)throw Error("خدمة الدخول غير جاهزة");const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;showLogin("تم تسجيل الخروج من هذا الجهاز.");toast("تم تسجيل الخروج")}catch(e){out.disabled=false;out.textContent="تسجيل خروج";toast("تعذّر تسجيل الخروج")}})}
   if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>سجّل الدخول ببريد المدرّس لفتح الأكاديمية.</p></div>`;return}
   if(!teacher){M.innerHTML=demoMode&&demoRole==="student"?vDemoStudent():vGuest();return}
@@ -452,7 +458,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden
 
 /* ---------- cloud authentication and boot ---------- */
 function showLogin(message="") {
-  demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;db=null;$("#tabs").hidden=true;
+  demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;db=null;$("#tabs").hidden=true;$("#abLogout").hidden=true;
   $("#main").innerHTML=`<div class="card"><h2>دخول تجريبي مجاني</h2><p class="s">اختبر التطبيق بدون رسائل SMS. اختر نوع الحساب واستخدم الرقم وكلمة المرور التجريبيين.</p><form id="abDemoLogin"><div class="field"><label for="abRole">نوع الحساب</label><select id="abRole"><option value="teacher">مدرّس</option><option value="student">طالب</option></select></div><div class="field"><label for="abPhone">رقم الموبايل</label><input id="abPhone" type="tel" inputmode="numeric" dir="ltr" required placeholder="01000000000"></div><div class="field"><label for="abPassword">كلمة المرور</label><input id="abPassword" type="password" required autocomplete="current-password" placeholder="123456"></div><button class="btn" type="submit">دخول تجريبي</button></form><p class="s" style="margin-bottom:0">المدرّس: 01000000000 / 123456<br>الطالب: 01000000001 / 123456</p></div><div class="card"><h2>دخول المدرّس بالحساب السحابي</h2><p class="s">اكتب بريدك الإلكتروني المسجل في الأكاديمية، وسنرسل لك رابط دخول آمن.</p><form id="abLogin"><div class="field"><label for="abEmail">البريد الإلكتروني</label><input id="abEmail" type="email" required autocomplete="email" placeholder="name@example.com"></div><button class="btn" type="submit">إرسال رابط الدخول</button></form><button class="btn line" id="abLogoutLogin" type="button" style="width:100%;margin-top:10px">تسجيل خروج من هذا الجهاز</button><p class="s" id="abLoginMsg">${esc(message)}</p></div>`;
   const out=$("#abLogoutLogin");out.addEventListener("click",async()=>{out.disabled=true;out.textContent="جاري تسجيل الخروج…";try{const client=window.ABCloud&&window.ABCloud.client;if(!client)throw Error("خدمة الدخول غير جاهزة");const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;showLogin("تم تسجيل الخروج من هذا الجهاز.");toast("تم تسجيل الخروج")}catch(e){out.disabled=false;out.textContent="تسجيل خروج من هذا الجهاز";toast("تعذّر تسجيل الخروج")}});
 }
@@ -467,27 +473,31 @@ async function loadCloudData(){
 document.addEventListener("submit",async e=>{
  if(e.target.id==="abDemoLogin"){e.preventDefault();const role=$("#abRole").value,phone=$("#abPhone").value.replace(/\\s+/g,""),password=$("#abPassword").value;const valid=(role==="teacher"&&phone==="01000000000"&&password==="123456")||(role==="student"&&phone==="01000000001"&&password==="123456");if(!valid){$("#abDemoLogin").querySelector("button[type=submit]").textContent="الرقم أو كلمة المرور غير صحيحة";return}startDemo(role);toast("تم الدخول التجريبي");return}
  if(e.target.id!=="abLogin")return;
- e.preventDefault();const email=$("#abEmail").value.trim();const msg=$("#abLoginMsg");msg.textContent="جاري إرسال رابط الدخول…";
- const {error}=await window.ABCloud.client.auth.signInWithOtp({email,options:{emailRedirectTo:"https://oa626872-glitch.github.io/AB-Academy/"}});
+ e.preventDefault();const email=$("#abEmail").value.trim();const msg=$("#abLoginMsg");const client=window.ABCloud&&window.ABCloud.client;if(!client){msg.textContent="خدمة الدخول السحابي غير متاحة حاليًا؛ استخدم الدخول التجريبي.";return}msg.textContent="جاري إرسال رابط الدخول…";
+ const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:"https://oa626872-glitch.github.io/AB-Academy/"}});
  msg.textContent=error?("تعذّر الإرسال: "+error.message):"تم الإرسال. افتح بريدك واضغط رابط الدخول، ثم ارجع للأكاديمية.";
 });
 showLogin();
-(async()=>{
+let cloudAuthBound=false;
+async function bootCloudAuth(){
  const client=window.ABCloud&&window.ABCloud.client;
- if(!client)return;
- try{
-  const {data:{session},error}=await client.auth.getSession();
+ if(!client||cloudAuthBound)return;
+ cloudAuthBound=true;
+ client.auth.onAuthStateChange((event,newSession)=>{
   if(demoMode)return;
-  if(error||!session)return;
-  await loadCloudData();
-  client.auth.onAuthStateChange(async(event,newSession)=>{
-   if(demoMode)return;
-   if(newSession)await loadCloudData();else showLogin("انتهت الجلسة. سجّل الدخول مرة أخرى.");
-  });
+  if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED"){if(newSession)loadCloudData();}
+  if(event==="SIGNED_OUT")showLogin("انتهت الجلسة. سجّل الدخول مرة أخرى.");
+ });
+ try{
+  const {data,error}=await client.auth.getSession();
+  if(error)throw error;
+  if(!demoMode&&data.session)await loadCloudData();
  }catch(e){
   if(!demoMode)showLogin("تعذّر الاتصال بالحساب السحابي. يمكنك استخدام الدخول التجريبي.");
  }
-})();
+}
+window.addEventListener("ab-cloud-ready",bootCloudAuth);
+bootCloudAuth();
 </script>
 
 <script>if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
