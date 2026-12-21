@@ -125,7 +125,33 @@ window.__abInitCloud=function(){
    return()=>{active=false;client.removeChannel(channel)};
   }
  });
- window.ABAcademyDB={doc,collection,exportData:()=>JSON.stringify(window.__abCloudBackup||{},null,2),async importData(raw){const v=JSON.parse(raw);if(!v||typeof v!=="object"||Array.isArray(v))throw Error("invalid backup");const {data:userData}=await client.auth.getUser();if(!userData.user)throw Error("not signed in");for(const collection of ["students","groups","att","grades","pays"]){for(const [id,data] of Object.entries(v[collection]||{})){const {error}=await client.from("records").upsert({owner_id:userData.user.id,collection,id,data},{onConflict:"owner_id,collection,id"});if(error)throw error}}}};
+ window.ABAcademyDB={doc,collection,
+  async exportData(){
+   const {data:userData,error:userError}=await client.auth.getUser();
+   if(userError)throw userError;if(!userData.user)throw Error("not signed in");
+   const backup={students:{},groups:{},att:{},grades:{},pays:{},portal:{}};
+   for(const name of Object.keys(backup)){
+    const {data,error}=await client.from("records").select("id,data").eq("owner_id",userData.user.id).eq("collection",name);
+    if(error)throw error;
+    (data||[]).forEach(row=>backup[name][row.id]=row.data);
+   }
+   return JSON.stringify(backup,null,2);
+  },
+  async importData(raw){
+   const v=JSON.parse(raw),allowed=["students","groups","att","grades","pays","portal"];
+   if(!v||typeof v!=="object"||Array.isArray(v)||!allowed.some(k=>v[k]&&typeof v[k]==="object"&&!Array.isArray(v[k])))throw Error("invalid backup");
+   const {data:userData,error:userError}=await client.auth.getUser();
+   if(userError)throw userError;if(!userData.user)throw Error("not signed in");
+   for(const name of allowed){
+    const rows=v[name]||{};
+    for(const [id,data] of Object.entries(rows)){
+     if(!id||!data||typeof data!=="object"||Array.isArray(data))throw Error("invalid backup record");
+     const {error}=await client.from("records").upsert({owner_id:userData.user.id,collection:name,id,data},{onConflict:"owner_id,collection,id"});
+     if(error)throw error;
+    }
+   }
+  }
+ };
 };
 window.__abSupabaseLoaded=()=>{window.__abInitCloud?.();window.dispatchEvent(new Event("ab-cloud-ready"));};
 window.__abSupabaseFailed=()=>{window.dispatchEvent(new Event("ab-cloud-failed"));};
@@ -178,6 +204,16 @@ function makeDemoDB(){
     notify(n);
     return ()=>{demoListeners[n]=demoListeners[n].filter(x=>x!==fn)};
    }};
+  },
+  exportData(){return JSON.stringify(demoRead(),null,2)},
+  async importData(raw){
+   const v=JSON.parse(raw);
+   const allowed=["students","groups","att","grades","pays","portal"];
+   if(!v||typeof v!=="object"||Array.isArray(v)||!allowed.some(k=>v[k]&&typeof v[k]==="object"&&!Array.isArray(v[k])))throw Error("invalid backup");
+   const next={students:{},groups:{},att:{},grades:{},pays:{},portal:{}};
+   for(const k of allowed){if(v[k]&&typeof v[k]==="object"&&!Array.isArray(v[k]))next[k]=v[k]}
+   demoWrite(next);
+   allowed.forEach(notify);
   }
  };
 }
@@ -431,7 +467,7 @@ const A={
     await save(async()=>{for(const s of S.students){let c=s.code;if(!c){c=newCode();await db.doc("students/"+s.id).update({code:c})}await db.doc("portal/"+c).set(summary(s))}},"تم تحديث البوابة");
   },
   copyLink:()=>copyText(location.href.split("#")[0]),
-  backup:()=>{const blob=new Blob([window.ABAcademyDB.exportData()],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="AB-Academy-backup-"+today()+".json";a.click();URL.revokeObjectURL(a.href);toast("تم تنزيل النسخة الاحتياطية")},
+  backup:async()=>{try{const raw=await db.exportData();const blob=new Blob([raw],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="AB-Academy-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("تم تنزيل النسخة الاحتياطية")}catch(e){toast("تعذّر إنشاء النسخة الاحتياطية")}},
   restore:()=>$("#backupFile").click(),
   sendCode:d=>{const s=S.students.find(x=>x.id===d.id);copyText("كود متابعة "+s.name+" في AB Academy: "+s.code+"\nافتح الرابط وادخل الكود:\n"+location.href.split("#")[0])},
   gLook:async()=>{
@@ -452,7 +488,7 @@ document.addEventListener("change",e=>{
   else if(i==="eG"&&EX){document.querySelectorAll("[data-sc]").forEach(x=>{if(x.value!=="")EX.vals[x.dataset.sc]=x.value});EX.groupId=e.target.value;eList()}
 });
 document.addEventListener("input",e=>{if(e.target.id==="stuQ"){U.q=e.target.value;$("#stuList").innerHTML=stuListHtml()}});
-document.addEventListener("change",e=>{if(e.target.id==="backupFile"&&e.target.files?.[0]){const file=e.target.files[0],reader=new FileReader();reader.onload=()=>{try{window.ABAcademyDB.importData(String(reader.result));toast("تمت استعادة النسخة");e.target.value=""}catch(err){toast("ملف النسخة غير صالح")}};reader.readAsText(file)}});
+document.addEventListener("change",e=>{if(e.target.id==="backupFile"&&e.target.files?.[0]){const file=e.target.files[0],reader=new FileReader();reader.onload=async()=>{try{await db.importData(String(reader.result));toast("تمت استعادة النسخة");e.target.value=""}catch(err){toast("تعذّرت استعادة النسخة: راجع الملف والاتصال")}};reader.readAsText(file)}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet();if(e.key==="Enter"&&e.target.id==="gCode")A.gLook()});
 
 /* ---------- cloud authentication and boot ---------- */
