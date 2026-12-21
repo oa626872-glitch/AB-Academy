@@ -430,7 +430,7 @@ async function loadCloudData(){
 document.addEventListener("submit",async e=>{
  if(e.target.id!=="abLogin")return;
  e.preventDefault();const email=$("#abEmail").value.trim();const msg=$("#abLoginMsg");msg.textContent="جاري إرسال رابط الدخول…";
- const {error}=await window.ABCloud.client.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split("#")[0]}});
+ const {error}=await window.ABCloud.client.auth.signInWithOtp({email,options:{emailRedirectTo:"https://oa626872-glitch.github.io/AB-Academy/"}});
  msg.textContent=error?("تعذّر الإرسال: "+error.message):"تم الإرسال. افتح بريدك واضغط رابط الدخول، ثم ارجع للأكاديمية.";
 });
 (async()=>{
