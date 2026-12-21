@@ -98,24 +98,32 @@ button.row{cursor:pointer}
 <div class="toast" id="toast" dir="rtl"></div>
 
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-/* AB Academy local-first storage adapter. Data stays in this browser until cloud credentials are configured. */
+/* AB Academy cloud storage adapter. Public browser key only; access is enforced by RLS. */
 (function(){
- const KEY="ab_academy_v1";
- const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return {}}};
- let state=read(), listeners={};
- const persist=()=>{localStorage.setItem(KEY,JSON.stringify(state));Object.values(listeners).flat().forEach(fn=>{try{fn()}catch(e){}})};
+ const client=window.supabase.createClient(
+  "https://kascqjttxklbffwapifm.supabase.co",
+  "sb_publishable_M9cs09zq-bVDRJDwYMYE5A_iHFWaA1-"
+ );
+ window.ABCloud={client};
  const parts=p=>String(p).split("/");
- const doc=(path)=>({
-  async set(data){const [c,id]=parts(path);state[c]=state[c]||{};state[c][id]=JSON.parse(JSON.stringify(data));persist()},
-  async update(data){const [c,id]=parts(path);state[c]=state[c]||{};state[c][id]={...(state[c][id]||{}),...JSON.parse(JSON.stringify(data))};persist()},
-  async delete(){const [c,id]=parts(path);if(state[c])delete state[c][id];persist()},
-  async get(){const [c,id]=parts(path),v=state[c]?.[id];return {exists:!!v,data:()=>v?JSON.parse(JSON.stringify(v)):undefined}}
+ const doc=path=>({
+  async set(data){const [collection,id]=parts(path);const {data:userData}=await client.auth.getUser();if(!userData.user)throw Error("not signed in");const {error}=await client.from("records").upsert({owner_id:userData.user.id,collection,id,data},{onConflict:"owner_id,collection,id"});if(error)throw error},
+  async update(data){const [collection,id]=parts(path);const {data:userData}=await client.auth.getUser();if(!userData.user)throw Error("not signed in");const {data:old,error:readError}=await client.from("records").select("data").eq("owner_id",userData.user.id).eq("collection",collection).eq("id",id).maybeSingle();if(readError)throw readError;const {error}=await client.from("records").upsert({owner_id:userData.user.id,collection,id,data:{...(old?.data||{}),...data}},{onConflict:"owner_id,collection,id"});if(error)throw error},
+  async delete(){const [collection,id]=parts(path);const {data:userData}=await client.auth.getUser();if(!userData.user)throw Error("not signed in");const {error}=await client.from("records").delete().eq("owner_id",userData.user.id).eq("collection",collection).eq("id",id);if(error)throw error},
+  async get(){const [collection,id]=parts(path);if(collection==="portal"){const {data,error}=await client.rpc("get_student_portal",{p_code:id});if(error)throw error;return {exists:!!data,data:()=>data||undefined}}const {data:userData}=await client.auth.getUser();if(!userData.user)throw Error("not signed in");const {data,error}=await client.from("records").select("data").eq("owner_id",userData.user.id).eq("collection",collection).eq("id",id).maybeSingle();if(error)throw error;return {exists:!!data,data:()=>data?.data}}
  });
- const collection=(name)=>({
-  onSnapshot(next,error){const fn=()=>next({docs:Object.entries(state[name]||{}).map(([id,data])=>({id,data:()=>JSON.parse(JSON.stringify(data))}))});listeners[name]=listeners[name]||[];listeners[name].push(fn);fn();return()=>{listeners[name]=listeners[name].filter(x=>x!==fn)}}
+ const collection=name=>({
+  onSnapshot(next,error){
+   let active=true;
+   const refresh=async()=>{const {data:userData}=await client.auth.getUser();if(!userData.user)return;const {data,error:err}=await client.from("records").select("id,data").eq("owner_id",userData.user.id).eq("collection",name);if(err){if(error)error(err);return}if(active)next({docs:(data||[]).map(row=>({id:row.id,data:()=>row.data}))})};
+   refresh();
+   const channel=client.channel("ab-"+name+"-"+Math.random().toString(36).slice(2)).on("postgres_changes",{event:"*",schema:"public",table:"records",filter:"collection=eq."+name},refresh).subscribe();
+   return()=>{active=false;client.removeChannel(channel)};
+  }
  });
- window.ABAcademyDB={doc,collection,exportData:()=>JSON.stringify(state,null,2),importData(raw){const v=JSON.parse(raw);if(!v||typeof v!=="object"||Array.isArray(v))throw Error("invalid backup");state=v;persist()}};
+ window.ABAcademyDB={doc,collection,exportData:()=>JSON.stringify(window.__abCloudBackup||{},null,2),async importData(raw){const v=JSON.parse(raw);if(!v||typeof v!=="object"||Array.isArray(v))throw Error("invalid backup");const {data:userData}=await client.auth.getUser();if(!userData.user)throw Error("not signed in");for(const collection of ["students","groups","att","grades","pays"]){for(const [id,data] of Object.entries(v[collection]||{})){const {error}=await client.from("records").upsert({owner_id:userData.user.id,collection,id,data},{onConflict:"owner_id,collection,id"});if(error)throw error}}}};
 })();
 </script>
 
@@ -254,7 +262,7 @@ function render(){
   const a=document.activeElement;
   if(a&&a.closest&&a.closest("#main")&&/INPUT|TEXTAREA/.test(a.tagName)&&a.id!=="attD"&&a.id!=="payM"){dirty=true;return}
   dirty=false;const M=$("#main");
-  if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>افتح الصفحة وأنت مسجل بحساب Claude.</p></div>`;return}
+  if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>سجّل الدخول ببريد المدرّس لفتح الأكاديمية.</p></div>`;return}
   if(!teacher){M.innerHTML=vGuest();return}
   $("#tabs").hidden=false;
   $("#tabs .tabs-in").innerHTML=TABS.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}">${l}</button>`).join("");
@@ -406,17 +414,33 @@ document.addEventListener("input",e=>{if(e.target.id==="stuQ"){U.q=e.target.valu
 document.addEventListener("change",e=>{if(e.target.id==="backupFile"&&e.target.files?.[0]){const file=e.target.files[0],reader=new FileReader();reader.onload=()=>{try{window.ABAcademyDB.importData(String(reader.result));toast("تمت استعادة النسخة");e.target.value=""}catch(err){toast("ملف النسخة غير صالح")}};reader.readAsText(file)}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet();if(e.key==="Enter"&&e.target.id==="gCode")A.gLook()});
 
-/* ---------- boot ---------- */
+/* ---------- cloud authentication and boot ---------- */
+function showLogin(message="") {
+  teacher=false;db=null;$("#tabs").hidden=true;
+  $("#main").innerHTML=`<div class="card"><h2>دخول المدرّس</h2><p class="s">اكتب بريدك الإلكتروني المسجل في الأكاديمية، وسنرسل لك رابط دخول آمن.</p><form id="abLogin"><div class="field"><label for="abEmail">البريد الإلكتروني</label><input id="abEmail" type="email" required autocomplete="email" placeholder="name@example.com"></div><button class="btn" type="submit">إرسال رابط الدخول</button></form><p class="s" id="abLoginMsg">${esc(message)}</p></div>`;
+}
+async function loadCloudData(){
+ teacher=true;db=window.ABAcademyDB;U.ready=0;U.slow=false;render();
+ const slow=setTimeout(()=>{U.slow=true;render()},12000);
+ ["students","groups","att","grades","pays"].forEach(n=>{
+  let first=true;
+  db.collection(n).onSnapshot(sn=>{S[n]=sn.docs.map(d=>({id:d.id,...d.data()}));if(first){first=false;U.ready++;if(U.ready>=5)clearTimeout(slow)}render()},()=>{if(first){first=false;U.ready++}render()});
+ });
+}
+document.addEventListener("submit",async e=>{
+ if(e.target.id!=="abLogin")return;
+ e.preventDefault();const email=$("#abEmail").value.trim();const msg=$("#abLoginMsg");msg.textContent="جاري إرسال رابط الدخول…";
+ const {error}=await window.ABCloud.client.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split("#")[0]}});
+ msg.textContent=error?("تعذّر الإرسال: "+error.message):"تم الإرسال. افتح بريدك واضغط رابط الدخول، ثم ارجع للأكاديمية.";
+});
 (async()=>{
-  render();
-  try{teacher=true;db=window.ABAcademyDB}catch(e){db=null}
-  if(!db){render();return}
-  if(!teacher){$("#sub").textContent="متابعة الطالب";render();return}
-  const slow=setTimeout(()=>{U.slow=true;render()},10000);
-  ["students","groups","att","grades","pays"].forEach(n=>{
-    let first=true;
-    db.collection(n).onSnapshot(sn=>{S[n]=sn.docs.map(d=>({id:d.id,...d.data()}));if(first){first=false;U.ready++;if(U.ready>=5)clearTimeout(slow)}render()},()=>{if(first){first=false;U.ready++}render()});
-  });
+ render();
+ const {data:{session},error}=await window.ABCloud.client.auth.getSession();
+ if(error||!session){showLogin();return}
+ await loadCloudData();
+ window.ABCloud.client.auth.onAuthStateChange(async(event,newSession)=>{
+  if(newSession)await loadCloudData();else showLogin("انتهت الجلسة. سجّل الدخول مرة أخرى.");
+ });
 })();
 </script>
 
