@@ -160,7 +160,7 @@ if(window.supabase?.createClient)window.__abInitCloud();
 <script>
 const DAYS=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 const GRADES=["الصف الأول الثانوي","الصف الثاني الثانوي","الصف الثالث الثانوي","أخرى"];
-const TABS=[["home","الرئيسية"],["groups","المجموعات"],["att","الحصص"],["stu","الطلاب"],["gr","الدرجات"],["pay","المصاريف"],["por","البوابة"]];
+const TABS=[["home","الرئيسية"],["groups","المجموعات"],["stu","الطلاب"],["gr","الدرجات"],["pay","المصاريف"],["por","البوابة"]];
 const pad=n=>String(n).padStart(2,"0");
 const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const today=()=>ymd(new Date());
