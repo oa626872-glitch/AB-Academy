@@ -291,11 +291,11 @@ function vAtt(){
    :`<div class="card empty">مفيش طلاب في المجموعة دي. أضفهم من تبويب الطلاب.</div>`}`;
 }
 function stuListHtml(){
-  const q=U.q.trim(),list=S.students.filter(s=>!q||s.name.includes(q)).sort((a,b)=>a.name.localeCompare(b.name,"ar")),m=curMonth();
+  const q=U.q.trim().normalize("NFKC").toLocaleLowerCase("ar"),list=S.students.filter(s=>!q||String(s.name||"").normalize("NFKC").toLocaleLowerCase("ar").includes(q)).sort((a,b)=>a.name.localeCompare(b.name,"ar")),m=curMonth();
   if(!list.length)return `<div class="card empty">${S.students.length?"مفيش نتيجة.":"لسه مفيش طلاب."}</div>`;
-  return list.map(s=>{const g=grp(s.groupId);return `<button class="row" data-act="stuOpen" data-id="${esc(s.id)}"><span class="av">${esc(s.name.trim()[0]||"؟")}</span>
+  return list.map(s=>{const g=grp(s.groupId);return `<div class="row"><button class="grow" style="display:flex;align-items:center;gap:10px;text-align:right;background:none;border:0;color:inherit;min-width:0" data-act="stuOpen" data-id="${esc(s.id)}"><span class="av">${esc(s.name.trim()[0]||"؟")}</span>
    <div class="grow"><div class="t">${esc(s.name)}</div><div class="s">${esc(g?g.name:"بدون مجموعة")}</div></div>
-   ${userRole!=="secretary"&&(s.fee||0)>0?`<span class="chip ${isPaid(s.id,m)?"ok":"bad"}">${isPaid(s.id,m)?"مدفوع":"متأخر"}</span>`:""}</button>`}).join("");
+   ${userRole!=="secretary"&&(s.fee||0)>0?`<span class="chip ${isPaid(s.id,m)?"ok":"bad"}">${isPaid(s.id,m)?"مدفوع":"متأخر"}</span>`:""}</button><button class="btn sm ghost" data-act="stuReport" data-id="${esc(s.id)}">التقرير</button></div>`}).join("");
 }
 function vStu(){
   return `<div style="display:flex;gap:8px"><input class="search" id="stuQ" type="search" placeholder="ابحث باسم الطالب" value="${esc(U.q)}"><button class="btn" data-act="stuNew">طالب جديد</button></div>
@@ -316,7 +316,7 @@ function vPay(){
   const list=payers.filter(s=>U.payFilter==="all"||(U.payFilter==="unpaid"?!isPaid(s.id,m):isPaid(s.id,m)));
   return `<div class="two"><div class="field"><label for="payM">الشهر</label><input id="payM" type="month" value="${esc(m)}"></div>
    <div class="field"><label for="payF">عرض</label><select id="payF"><option value="all" ${U.payFilter==="all"?"selected":""}>الكل</option><option value="unpaid" ${U.payFilter==="unpaid"?"selected":""}>لم يدفعوا</option><option value="paid" ${U.payFilter==="paid"?"selected":""}>دفعوا</option></select></div></div>
-  <div class="card"><div style="display:flex;justify-content:space-between"><span>المحصّل</span><b class="mono">${got} من ${exp} ج</b></div><div class="bar" style="margin-top:8px"><i style="width:${exp?Math.min(100,got/exp*100):0}%"></i></div></div>
+  ${userRole==="teacher"?`<div class="card"><div style="display:flex;justify-content:space-between"><span>المحصّل</span><b class="mono">${got} من ${exp} ج</b></div><div class="bar" style="margin-top:8px"><i style="width:${exp?Math.min(100,got/exp*100):0}%"></i></div></div>`:`<div class="card s">تقدر تسجل دفع الطالب أو تراجع حالة الدفع فقط. إجمالي التحصيل غير متاح للسكرتارية.</div>`}
   <div class="list">${list.length?list.map(s=>{const p=S.pays.find(x=>x.studentId===s.id&&x.month===m);return `<div class="row"><div class="grow"><div class="t">${esc(s.name)}</div><div class="s mono">${esc(s.fee)} ج${p?" · "+esc(fmtD(p.date)):""}</div></div>
     ${p?`<span class="chip ok">مدفوع</span><button class="btn sm line" data-act="unpay" data-id="${esc(s.id)}">إلغاء</button>`:`<button class="btn sm" data-act="pay" data-id="${esc(s.id)}">تسجيل دفع</button>`}</div>`}).join(""):`<div class="card empty">${payers.length?"مفيش حاجة في العرض ده.":"حدد مصاريف شهرية للطلاب من ملف كل طالب."}</div>`}</div>`;
 }
@@ -401,10 +401,10 @@ function render(){
   if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>سجّل الدخول ببريد المدرّس لفتح الأكاديمية.</p></div>`;return}
   if(!teacher){M.innerHTML=userRole==="student"?vStudentAccount():(demoMode&&demoRole==="student"?vDemoStudent():vGuest());return}
   $("#tabs").hidden=false;
-  const visibleTabs=userRole==="secretary"?TABS.filter(([k])=>!["pay","por"].includes(k)):TABS;
-  if(userRole==="secretary"&&["pay","por"].includes(U.tab))U.tab="home";
+  const visibleTabs=userRole==="secretary"?TABS.filter(([k])=>k!=="por"):TABS;
+  if(userRole==="secretary"&&U.tab==="por")U.tab="home";
   $("#tabs .tabs-in").innerHTML=visibleTabs.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}">${l}</button>`).join("")+(userRole==="teacher"?`<button class="tab" data-act="accountNew">الحسابات</button>`:"");
-  const expectedReady=userRole==="secretary"?4:5;
+  const expectedReady=5;
   const loadingNote=U.ready<expectedReady?`<div class="card s">جاري تحميل البيانات السحابية… يمكنك استخدام واجهة الأكاديمية الآن.</div>`:"";
   const v={home:vHome,groups:vGroups,att:vAtt,stu:vStu,gr:vGr,pay:vPay,por:vPor}[U.tab]||vHome;
   M.innerHTML=loadingNote+(U.slow&&U.ready<expectedReady?`<div class="card s">الاتصال بالبيانات السحابية بطيء؛ قد لا تظهر البيانات حتى يكتمل الاتصال.</div>`:"")+v();
@@ -435,9 +435,21 @@ function stuSheet(s){
   ${userRole!=="secretary"?`<div class="field"><label for="sF">المصاريف الشهرية (ج)</label><input id="sF" type="number" inputmode="numeric" min="0" value="${esc(s.fee||"")}"></div>`:""}
   <div class="acts"><button class="btn" data-act="stuSave" data-id="${esc(s.id||"")}">حفظ</button><button class="btn line" data-act="close">إلغاء</button></div>`);
 }
+function studentFullReportHtml(s){
+ const attendance=S.att.filter(a=>a.groupId===s.groupId&&a.marks&&a.marks[s.id]).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const grades=S.grades.filter(g=>g.studentId===s.id).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const payments=S.pays.filter(p=>p.studentId===s.id).sort((a,b)=>String(b.month).localeCompare(String(a.month)));
+ let h='<div class="sec"><h3>سجل الحضور والغياب ('+attendance.length+')</h3></div><div class="list">';
+ if(attendance.length)attendance.forEach(a=>{const p=a.marks[s.id]==='p';h+='<div class="row"><div class="grow"><div class="t">'+esc(fmtD(a.date))+'</div></div><span class="chip '+(p?'ok':'bad')+'">'+(p?'حاضر':'غائب')+'</span></div>';});else h+='<div class="card empty">لا يوجد سجل حضور حتى الآن.</div>';
+ h+='</div><div class="sec"><h3>سجل الدرجات ('+grades.length+')</h3></div><div class="list">';
+ if(grades.length)grades.forEach(g=>{h+='<div class="row"><div class="grow"><div class="t">'+esc(g.title||'تقييم')+'</div><div class="s">'+esc(fmtD(g.date))+'</div></div><b class="mono">'+esc(g.score)+'/'+esc(g.max)+'</b></div>';});else h+='<div class="card empty">لا توجد درجات مسجلة.</div>';
+ h+='</div><div class="sec"><h3>سجل المدفوعات ('+payments.length+')</h3></div><div class="list">';
+ if(payments.length)payments.forEach(p=>{h+='<div class="row"><div class="grow"><div class="t">'+esc(p.month||'')+'</div><div class="s">'+(p.date?esc(fmtD(p.date)):'')+'</div></div><b class="mono">'+esc(p.amount||0)+' ج</b></div>';});else h+='<div class="card empty">لا توجد مدفوعات مسجلة.</div>';
+ return h+'</div>';
+}
 function stuProfile(id){
   const s=S.students.find(x=>x.id===id);if(!s)return;const x=summary(s);
-  openSheet(`<h2>ملف الطالب</h2>${card(x)}
+  openSheet(`<h2>ملف الطالب</h2>${card(x)}${studentFullReportHtml(s)}
   <div class="card" style="margin-top:10px"><div class="s">موبايل الطالب: <span class="mono">${esc(s.phone||"—")}</span></div><div class="s">موبايل ولي الأمر: <span class="mono">${esc(s.parentPhone||"—")}</span></div>${userRole==="teacher"?`<div class="s">كود المتابعة: <span class="code">${esc(s.code||"")}</span></div>`:""}</div>
   <div class="acts"><button class="btn" data-act="copyRep" data-id="${esc(id)}">نسخ التقرير</button><button class="btn ghost" data-act="stuEdit" data-id="${esc(id)}">تعديل</button><button class="btn line" data-act="close">إغلاق</button></div>
   <div class="acts"><button class="btn danger sm" data-act="stuDel" data-id="${esc(id)}">حذف الطالب</button></div>`);
@@ -470,7 +482,7 @@ const A={
   accountDelete:async d=>{if(userRole!=="teacher")return toast("للمدرّس فقط");if(A._c!==d.id){A._c=d.id;const b=[...document.querySelectorAll('[data-act="accountDelete"]')].find(x=>x.dataset.id===d.id);if(b)b.textContent="تأكيد الحذف";return toast("اضغط حذف مرة ثانية للتأكيد");}A._c=null;const client=window.ABCloud?.client;if(!client)return toast("خدمة الدخول غير جاهزة");const {data,error}=await client.functions.invoke("academy-auth",{body:{action:"delete_user",user_id:d.id}});if(error||data?.error)return toast("تعذّر حذف الحساب");toast("تم حذف حساب الدخول");A.accountManage();},
   groupOpen:d=>{U.groupView=d.id;U.tab="groups";render();scrollTo(0,0)},
   groupBack:()=>{U.groupView="";render()},
-  tab:d=>{if(userRole==="secretary"&&["pay","por"].includes(d.t))return toast("القسم ده متاح للمدرّس فقط");if(d.t!=="groups")U.groupView="";U.tab=d.t;render();scrollTo(0,0)},
+  tab:d=>{if(userRole==="secretary"&&d.t==="por")return toast("القسم ده متاح للمدرّس فقط");if(d.t!=="groups")U.groupView="";U.tab=d.t;render();scrollTo(0,0)},
   groupNew:()=>groupSheet(),
   groupEdit:d=>groupSheet(grp(d.id)),
   groupSave:async d=>{
@@ -500,6 +512,7 @@ const A={
   attSave:async()=>{const k=U.attDate+"|"+U.attGroup;await save(()=>db.doc("att/"+U.attDate+"_"+U.attGroup).set({date:U.attDate,groupId:U.attGroup,marks:U.draft[k]}),"تم حفظ الحضور")},
   stuNew:()=>stuSheet(),
   stuOpen:d=>stuProfile(d.id),
+  stuReport:d=>{const s=S.students.find(x=>x.id===d.id);if(!s)return;openSheet(`<h2>التقرير الشامل · ${esc(s.name)}</h2>${card(summary(s))}${studentFullReportHtml(s)}<div class="acts"><button class="btn line" data-act="close">إغلاق</button></div>`)},
   stuEdit:d=>stuSheet(S.students.find(s=>s.id===d.id)),
   stuSave:async d=>{
     const name=val("sN");if(!name)return toast("اكتب اسم الطالب");
@@ -533,7 +546,7 @@ const A={
     A._c=null;const rows=S.grades.filter(x=>x.examId===EX.id);
     if(await save(async()=>{for(const r of rows)await db.doc("grades/"+r.id).delete()},"تم الحذف"))closeSheet();
   },
-  pay:async d=>{if(userRole!=="teacher")return toast("المصاريف للمدرّس فقط");const s=S.students.find(x=>x.id===d.id);await save(()=>db.doc("pays/"+d.id+"_"+U.payMonth).set({studentId:d.id,month:U.payMonth,amount:s.fee,date:today()}),"تم تسجيل الدفع")},
+  pay:async d=>{if(!["teacher","secretary"].includes(userRole))return toast("غير مسموح");const s=S.students.find(x=>x.id===d.id);if(!s)return;await save(()=>db.doc("pays/"+d.id+"_"+U.payMonth).set({studentId:d.id,month:U.payMonth,amount:s.fee,date:today()}),"تم تسجيل الدفع")},
   unpay:async d=>{if(userRole!=="teacher")return toast("المصاريف للمدرّس فقط");await save(()=>db.doc("pays/"+d.id+"_"+U.payMonth).delete(),"تم الإلغاء")},
   portalPush:async()=>{if(userRole!=="teacher")return toast("تحديث البوابة للمدرّس فقط");
     await save(async()=>{for(const s of S.students){let c=s.code;if(!c){c=newCode();await db.doc("students/"+s.id).update({code:c})}await db.doc("portal/"+c).set(summary(s))}},"تم تحديث البوابة");
@@ -591,8 +604,7 @@ async function loadCloudData(){
  if(userRole==="student"){const {data,error}=await client.rpc("get_my_student_portal");studentSummary=error?null:data;render();return}
  studentSummary=null;U.ready=0;U.slow=false;render();
  const slow=setTimeout(()=>{U.slow=true;render()},12000);
- const collections=userRole==="secretary"?["students","groups","att","grades"]:["students","groups","att","grades","pays"];
- if(userRole==="secretary")S.pays=[];
+ const collections=["students","groups","att","grades","pays"];
  collections.forEach(n=>{
   let first=true;
   db.collection(n).onSnapshot(sn=>{S[n]=sn.docs.map(d=>({id:d.id,...d.data()}));if(first){first=false;U.ready++;if(U.ready>=collections.length)clearTimeout(slow)}render()},()=>{if(first){first=false;U.ready++}render()});
