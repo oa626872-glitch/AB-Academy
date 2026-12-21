@@ -174,7 +174,7 @@ const newCode=()=>{const a="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=
 
 const S={students:[],groups:[],att:[],grades:[],pays:[]};
 const U={tab:"home",attGroup:"",attDate:today(),draft:{},q:"",payMonth:curMonth(),payFilter:"all",grFilter:"all",ready:0,slow:false};
-let db=null,teacher=false,dirty=false,portalDoc=null,portalMsg="",demoMode=false,demoRole="",userRole="";
+let db=null,teacher=false,dirty=false,portalDoc=null,portalMsg="",demoMode=false,demoRole="",userRole="",studentSummary=null;
 
 const DEMO_KEY="ab_academy_demo_v1";
 let demoMemory={students:{},groups:{},att:{},grades:{},pays:{},portal:{}};
@@ -324,6 +324,7 @@ function vPor(){
   <div class="list">${S.students.length?S.students.slice().sort((a,b)=>a.name.localeCompare(b.name,"ar")).map(s=>`<div class="row"><div class="grow"><div class="t">${esc(s.name)}</div><span class="code">${esc(s.code||"—")}</span></div><button class="btn sm ghost" data-act="sendCode" data-id="${esc(s.id)}">نسخ رسالة</button></div>`).join(""):`<div class="card empty">أضف طلاب الأول.</div>`}</div>`;
 }
 function vDemoStudent(){const s=S.students.find(x=>x.phone==="01000000001");return s?(`<div class="sec"><h2>حساب الطالب التجريبي</h2><span class="chip ok">طالب</span></div>`+card(summary(s))+`<div class="card"><div class="s">ده حساب تجريبي للعرض فقط. بياناته محفوظة على نفس الجهاز.</div></div>`):`<div class="card empty">ملف الطالب التجريبي غير موجود.</div>`}
+function vStudentAccount(){return studentSummary?(`<div class="sec"><h2>بوابة الطالب</h2><span class="chip ok">طالب</span></div>`+card(studentSummary)):`<div class="card empty"><h3>ملف الطالب غير مربوط</h3><p>تواصل مع المدرّس للتأكد من تسجيل رقم موبايلك في ملف الطالب.</p></div>`;}
 function vGuest(){
   return `<div class="card"><div class="t">متابعة الطالب</div><p class="s" style="margin:4px 0 10px">ادخل كود المتابعة اللي استلمته من المدرس.</p>
   <div style="display:flex;gap:8px"><input class="search" id="gCode" dir="ltr" placeholder="مثال: k7m2xa" autocomplete="off" autocapitalize="none"><button class="btn" data-act="gLook">عرض</button></div>
@@ -339,7 +340,7 @@ function render(){
   if(out)out.hidden=!db;
   if(out&&!out.dataset.bound){out.dataset.bound="1";out.addEventListener("click",async()=>{out.disabled=true;out.textContent="جاري الخروج…";try{const client=window.ABCloud&&window.ABCloud.client;if(!client)throw Error("خدمة الدخول غير جاهزة");const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;showLogin("تم تسجيل الخروج من هذا الجهاز.");toast("تم تسجيل الخروج")}catch(e){out.disabled=false;out.textContent="تسجيل خروج";toast("تعذّر تسجيل الخروج")}})}
   if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>سجّل الدخول ببريد المدرّس لفتح الأكاديمية.</p></div>`;return}
-  if(!teacher){M.innerHTML=demoMode&&demoRole==="student"?vDemoStudent():vGuest();return}
+  if(!teacher){M.innerHTML=userRole==="student"?vStudentAccount():(demoMode&&demoRole==="student"?vDemoStudent():vGuest());return}
   $("#tabs").hidden=false;
   $("#tabs .tabs-in").innerHTML=TABS.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}">${l}</button>`).join("")+(userRole==="teacher"?`<button class="tab" data-act="accountNew">الحسابات</button>`:"");
   const loadingNote=U.ready<5?`<div class="card s">جاري تحميل البيانات السحابية… يمكنك استخدام واجهة الأكاديمية الآن.</div>`:"";
@@ -513,7 +514,9 @@ async function loadCloudData(){
  const {data:profile,error:profileError}=await client.from("academy_profiles").select("role,active,display_name").eq("user_id",userData.user.id).single();
  if(profileError||!profile?.active){await client.auth.signOut();showLogin("الحساب غير مفعّل أو غير مسجل في الأكاديمية.");return}
  userRole=profile.role;teacher=profile.role==="teacher"||profile.role==="secretary";
- db=window.ABAcademyDB;U.ready=0;U.slow=false;render();
+ db=window.ABAcademyDB;
+ if(userRole==="student"){const {data,error}=await client.rpc("get_my_student_portal");studentSummary=error?null:data;render();return}
+ studentSummary=null;U.ready=0;U.slow=false;render();
  const slow=setTimeout(()=>{U.slow=true;render()},12000);
  ["students","groups","att","grades","pays"].forEach(n=>{
   let first=true;
