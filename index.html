@@ -103,10 +103,10 @@ button.row{cursor:pointer}
 <script>
 /* AB Academy cloud storage adapter. Public browser key only; access is enforced by RLS. */
 (function(){
- const client=window.supabase.createClient(
+ const client=window.supabase?.createClient ? window.supabase.createClient(
   "https://kascqjttxklbffwapifm.supabase.co",
   "sb_publishable_M9cs09zq-bVDRJDwYMYE5A_iHFWaA1-"
- );
+ ) : null;
  window.ABCloud={client};
  const parts=p=>String(p).split("/");
  const doc=path=>({
@@ -447,14 +447,22 @@ document.addEventListener("submit",async e=>{
  const {error}=await window.ABCloud.client.auth.signInWithOtp({email,options:{emailRedirectTo:"https://oa626872-glitch.github.io/AB-Academy/"}});
  msg.textContent=error?("تعذّر الإرسال: "+error.message):"تم الإرسال. افتح بريدك واضغط رابط الدخول، ثم ارجع للأكاديمية.";
 });
+showLogin();
 (async()=>{
- render();
- const {data:{session},error}=await window.ABCloud.client.auth.getSession();
- if(error||!session){showLogin();return}
- await loadCloudData();
- window.ABCloud.client.auth.onAuthStateChange(async(event,newSession)=>{
-  if(newSession)await loadCloudData();else showLogin("انتهت الجلسة. سجّل الدخول مرة أخرى.");
- });
+ const client=window.ABCloud&&window.ABCloud.client;
+ if(!client)return;
+ try{
+  const {data:{session},error}=await client.auth.getSession();
+  if(demoMode)return;
+  if(error||!session)return;
+  await loadCloudData();
+  client.auth.onAuthStateChange(async(event,newSession)=>{
+   if(demoMode)return;
+   if(newSession)await loadCloudData();else showLogin("انتهت الجلسة. سجّل الدخول مرة أخرى.");
+  });
+ }catch(e){
+  if(!demoMode)showLogin("تعذّر الاتصال بالحساب السحابي. يمكنك استخدام الدخول التجريبي.");
+ }
 })();
 </script>
 
