@@ -160,7 +160,7 @@ if(window.supabase?.createClient)window.__abInitCloud();
 <script>
 const DAYS=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 const GRADES=["الصف الأول الثانوي","الصف الثاني الثانوي","الصف الثالث الثانوي","أخرى"];
-const TABS=[["home","الرئيسية"],["att","الحصص"],["stu","الطلاب"],["gr","الدرجات"],["pay","المصاريف"],["por","البوابة"]];
+const TABS=[["home","الرئيسية"],["att","الحصص"],["stu","الطلاب"],["gr","الدرجات"],["pay","المصاريف"],["por","البوابة"],["reports","التقارير"]];
 const pad=n=>String(n).padStart(2,"0");
 const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 const today=()=>ymd(new Date());
@@ -174,7 +174,7 @@ const newCode=()=>{const a="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=
 
 const S={students:[],groups:[],att:[],grades:[],pays:[]};
 const U={tab:"home",attGroup:"",attDate:today(),draft:{},q:"",payMonth:curMonth(),payFilter:"all",grFilter:"all",ready:0,slow:false};
-let db=null,teacher=false,dirty=false,portalDoc=null,portalMsg="",demoMode=false,demoRole="",userRole="",studentSummary=null;
+let db=null,teacher=false,dirty=false,portalDoc=null,portalMsg="",demoMode=false,demoRole="",userRole="",studentSummary=null,reportSecretaryTotal=null;
 
 const DEMO_KEY="ab_academy_demo_v1";
 let demoMemory={students:{},groups:{},att:{},grades:{},pays:{},portal:{}};
@@ -238,7 +238,7 @@ function reportText(x){
   if(x.group)L.push("المجموعة: "+x.group);
   L.push(x.total?"الحضور: "+x.present+" من "+x.total+" حصة ("+x.attPct+"%)":"الحضور: لم تُسجَّل حصص بعد");
   if(x.avg!=null){L.push("متوسط الدرجات: "+x.avg+"%");x.grades.slice(0,5).forEach(g=>L.push("• "+g.title+": "+g.score+"/"+g.max))}
-  if(x.fee)L.push("مصاريف الشهر: "+(x.paid?"مدفوعة":"لم تُدفع بعد"));
+  if(x.fee&&userRole!=="secretary")L.push("مصاريف الشهر: "+(x.paid?"مدفوعة":"لم تُدفع بعد"));
   L.push("AB Academy");return L.join("\n");
 }
 function card(x){
@@ -247,7 +247,7 @@ function card(x){
    <div class="stat"><b class="mono">${x.attPct==null?"—":x.attPct+"%"}</b><span>نسبة الحضور${x.total?" ("+x.present+"/"+x.total+")":""}</span></div>
    <div class="stat"><b class="mono">${x.avg==null?"—":x.avg+"%"}</b><span>متوسط الدرجات</span></div></div>
   ${x.recent.length?`<div class="s" style="margin:12px 0 6px">آخر الحصص (الأحدث أولاً)</div><div class="dots">${x.recent.map(r=>`<span class="dot ${r.p?"":"a"}" title="${esc(fmtD(r.d))}"></span>`).join("")}</div>`:""}
-  ${x.fee?`<div style="margin-top:12px">مصاريف الشهر: <span class="chip ${x.paid?"ok":"bad"}">${x.paid?"مدفوعة":"لم تُدفع"}</span></div>`:""}
+  ${x.fee&&userRole!=="secretary"?`<div style="margin-top:12px">مصاريف الشهر: <span class="chip ${x.paid?"ok":"bad"}">${x.paid?"مدفوعة":"لم تُدفع"}</span></div>`:""}
   ${x.grades.length?`<div class="s" style="margin:12px 0 6px">آخر الدرجات</div><div class="list">${x.grades.map(g=>`<div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(g.title)} <span class="s">${esc(fmtD(g.date))}</span></span><b class="mono">${esc(g.score)}/${esc(g.max)}</b></div>`).join("")}</div>`:""}
   </div>`;
 }
@@ -262,16 +262,16 @@ function vHome(){
   if(!S.students.length&&!S.groups.length)return `<div class="card empty"><h3>ابدأ بإضافة أول مجموعة</h3><p>أنشئ مجموعة بمواعيدها، وبعدها أضف الطلاب، وكل حصة تسجل حضورها في ثواني.</p>
    <div class="acts" style="justify-content:center"><button class="btn" data-act="groupNew">مجموعة جديدة</button><button class="btn ghost" data-act="sample">تحميل بيانات تجريبية</button></div></div>`;
   return `<div class="s">${esc(new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"}))}</div>
-  <div class="stats"><div class="stat"><b class="mono">${S.students.length}</b><span>طالب</span></div>
+  <div class="stats"><div class="stat"><b class="mono">${S.students.length}</b><span>إجمالي الطلاب</span></div>
    <div class="stat"><b class="mono">${todays.length}</b><span>حصة اليوم</span></div>
-   <div class="stat"><b class="mono">${unpaid.length}</b><span>لم يدفعوا هذا الشهر</span></div>
-   <div class="stat"><b class="mono">${collected}</b><span>محصّل هذا الشهر (ج)</span></div></div>
+   <div class="stat"><b class="mono">${S.groups.length}</b><span>إجمالي المجموعات</span></div>
+   ${userRole==="teacher"?`<div class="stat"><b class="mono">${unpaid.length}</b><span>لم يدفعوا هذا الشهر</span></div><div class="stat"><b class="mono">${collected}</b><span>محصّل هذا الشهر (ج)</span></div>`:""}</div>
   <div class="sec"><h2>حصص اليوم</h2></div>
   <div class="list">${todays.length?todays.map(g=>{const done=S.att.some(a=>a.groupId===g.id&&a.date===today());
     return `<div class="row"><div class="grow"><div class="t">${esc(g.name)}</div><div class="s">${esc(fmtT(g.time))} · ${S.students.filter(s=>s.groupId===g.id).length} طالب</div></div>
     ${done?`<span class="chip ok">تم التسجيل</span>`:`<button class="btn sm" data-act="takeAtt" data-g="${esc(g.id)}">تسجيل الحضور</button>`}</div>`}).join(""):`<div class="card s">مفيش حصص مجدولة اليوم.</div>`}</div>
   ${alerts.length?`<div class="sec"><h2>غايبين آخر حصتين</h2></div><div class="list">${alerts.map(s=>`<button class="row" data-act="stuOpen" data-id="${esc(s.id)}"><div class="grow t">${esc(s.name)}</div><span class="chip bad">متابعة</span></button>`).join("")}</div>`:""}
-  ${unpaid.length?`<div class="sec"><h2>مصاريف متأخرة</h2><button class="btn sm ghost" data-act="tab" data-t="pay">كل المصاريف</button></div><div class="list">${unpaid.slice(0,5).map(s=>`<div class="row"><div class="grow t">${esc(s.name)}</div><span class="s mono">${esc(s.fee)} ج</span></div>`).join("")}</div>`:""}`;
+  ${userRole==="teacher"&&unpaid.length?`<div class="sec"><h2>مصاريف متأخرة</h2><button class="btn sm ghost" data-act="tab" data-t="pay">كل المصاريف</button></div><div class="list">${unpaid.slice(0,5).map(s=>`<div class="row"><div class="grow t">${esc(s.name)}</div><span class="s mono">${esc(s.fee)} ج</span></div>`).join("")}</div>`:""}`;
 }
 function vAtt(){
   if(!S.groups.length)return `<div class="card empty"><h3>مفيش مجموعات لسه</h3><p>أضف مجموعة بمواعيدها وبعدها سجّل الحضور.</p><button class="btn" data-act="groupNew">مجموعة جديدة</button></div>`;
@@ -293,7 +293,7 @@ function stuListHtml(){
   if(!list.length)return `<div class="card empty">${S.students.length?"مفيش نتيجة.":"لسه مفيش طلاب."}</div>`;
   return list.map(s=>{const g=grp(s.groupId);return `<button class="row" data-act="stuOpen" data-id="${esc(s.id)}"><span class="av">${esc(s.name.trim()[0]||"؟")}</span>
    <div class="grow"><div class="t">${esc(s.name)}</div><div class="s">${esc(g?g.name:"بدون مجموعة")}</div></div>
-   ${(s.fee||0)>0?`<span class="chip ${isPaid(s.id,m)?"ok":"bad"}">${isPaid(s.id,m)?"مدفوع":"متأخر"}</span>`:""}</button>`}).join("");
+   ${userRole!=="secretary"&&(s.fee||0)>0?`<span class="chip ${isPaid(s.id,m)?"ok":"bad"}">${isPaid(s.id,m)?"مدفوع":"متأخر"}</span>`:""}</button>`}).join("");
 }
 function vStu(){
   return `<div style="display:flex;gap:8px"><input class="search" id="stuQ" type="search" placeholder="ابحث باسم الطالب" value="${esc(U.q)}"><button class="btn" data-act="stuNew">طالب جديد</button></div>
@@ -318,6 +318,32 @@ function vPay(){
   <div class="list">${list.length?list.map(s=>{const p=S.pays.find(x=>x.studentId===s.id&&x.month===m);return `<div class="row"><div class="grow"><div class="t">${esc(s.name)}</div><div class="s mono">${esc(s.fee)} ج${p?" · "+esc(fmtD(p.date)):""}</div></div>
     ${p?`<span class="chip ok">مدفوع</span><button class="btn sm line" data-act="unpay" data-id="${esc(s.id)}">إلغاء</button>`:`<button class="btn sm" data-act="pay" data-id="${esc(s.id)}">تسجيل دفع</button>`}</div>`}).join(""):`<div class="card empty">${payers.length?"مفيش حاجة في العرض ده.":"حدد مصاريف شهرية للطلاب من ملف كل طالب."}</div>`}</div>`;
 }
+
+function vReports(){
+  if(userRole!=="teacher")return `<div class="card empty">التقارير متاحة للمدرّس فقط.</div>`;
+  const month=curMonth();
+  const collected=S.pays.filter(p=>p.month===month).reduce((sum,p)=>sum+(Number(p.amount)||0),0);
+  const attendanceMarks=S.att.reduce((sum,a)=>sum+Object.keys(a.marks||{}).length,0);
+  const presentMarks=S.att.reduce((sum,a)=>sum+Object.values(a.marks||{}).filter(v=>v==="p").length,0);
+  const attendanceRate=attendanceMarks?Math.round(presentMarks/attendanceMarks*100):0;
+  const groupRows=S.groups.map(g=>({name:g.name,students:S.students.filter(s=>s.groupId===g.id).length,sessions:S.att.filter(a=>a.groupId===g.id).length}));
+  return `
+    <div class="sec"><h2>التقارير والإحصائيات</h2><span class="chip ok">مباشر</span></div>
+    <div class="stats">
+      <div class="stat"><b class="mono">${S.students.length}</b><span>إجمالي الطلاب</span></div>
+      <div class="stat"><b class="mono">${reportSecretaryTotal===null?"—":reportSecretaryTotal}</b><span>إجمالي السكرتارية النشطة</span></div>
+      <div class="stat"><b class="mono">${S.groups.length}</b><span>إجمالي المجموعات</span></div>
+      <div class="stat"><b class="mono">${S.att.length}</b><span>إجمالي الحصص المسجلة</span></div>
+      <div class="stat"><b class="mono">${S.grades.length}</b><span>إجمالي الدرجات المسجلة</span></div>
+      <div class="stat"><b class="mono">${attendanceRate}%</b><span>نسبة الحضور الإجمالية</span></div>
+      <div class="stat"><b class="mono">${collected.toLocaleString("en-US")}</b><span>تحصيل الشهر الحالي (ج)</span></div>
+      <div class="stat"><b class="mono">${S.pays.filter(p=>p.month===month).length}</b><span>عمليات الدفع هذا الشهر</span></div>
+    </div>
+    <div class="sec"><h2>تفاصيل المجموعات</h2></div>
+    <div class="list">${groupRows.length?groupRows.map(g=>`<div class="row"><div class="grow"><div class="t">${esc(g.name)}</div><div class="s">${g.students} طالب · ${g.sessions} حصة مسجلة</div></div></div>`).join(""):`<div class="card empty">لا توجد مجموعات مسجلة حتى الآن.</div>`}</div>
+    <div class="s">يتم تحديث الأرقام تلقائيًا عند تحميل بيانات الأكاديمية.</div>`;
+}
+
 function vPor(){
   return `<div class="card"><div class="t">بوابة الطالب وولي الأمر</div><p class="s" style="margin:6px 0 0">كل طالب له كود متابعة. ولي الأمر يفتح رابط التطبيق، يدخل الكود، ويشوف الحضور والدرجات والمصاريف. اضغط تحديث بعد أي تسجيل جديد عشان يظهر لهم.</p>
   <div class="acts"><button class="btn" data-act="portalPush">تحديث بيانات البوابة</button><button class="btn ghost" data-act="copyLink">نسخ رابط التطبيق</button><button class="btn line" data-act="backup">تنزيل نسخة احتياطية</button><button class="btn line" data-act="restore">استعادة نسخة</button><input id="backupFile" type="file" accept="application/json,.json" hidden></div><p class="s">مهم: البيانات محفوظة على هذا المتصفح فقط. لا تنتقل تلقائيًا إلى هاتف آخر أو جهاز ولي الأمر إلا بعد إعداد قاعدة بيانات سحابية.</p></div>
@@ -342,9 +368,12 @@ function render(){
   if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>سجّل الدخول ببريد المدرّس لفتح الأكاديمية.</p></div>`;return}
   if(!teacher){M.innerHTML=userRole==="student"?vStudentAccount():(demoMode&&demoRole==="student"?vDemoStudent():vGuest());return}
   $("#tabs").hidden=false;
-  $("#tabs .tabs-in").innerHTML=TABS.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}">${l}</button>`).join("")+(userRole==="teacher"?`<button class="tab" data-act="accountNew">الحسابات</button>`:"");
-  const loadingNote=U.ready<5?`<div class="card s">جاري تحميل البيانات السحابية… يمكنك استخدام واجهة الأكاديمية الآن.</div>`:"";
-  const v={home:vHome,att:vAtt,stu:vStu,gr:vGr,pay:vPay,por:vPor}[U.tab];
+  const visibleTabs=userRole==="secretary"?TABS.filter(([k])=>!["pay","por","reports"].includes(k)):TABS;
+  if(userRole==="secretary"&&["pay","por","reports"].includes(U.tab))U.tab="home";
+  $("#tabs .tabs-in").innerHTML=visibleTabs.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}">${l}</button>`).join("")+(userRole==="teacher"?`<button class="tab" data-act="accountNew">الحسابات</button>`:"");
+  const expectedReady=userRole==="secretary"?4:5;
+  const loadingNote=U.ready<expectedReady?`<div class="card s">جاري تحميل البيانات السحابية… يمكنك استخدام واجهة الأكاديمية الآن.</div>`:"";
+  const v={home:vHome,att:vAtt,stu:vStu,gr:vGr,pay:vPay,por:vPor,reports:vReports}[U.tab]||vHome;
   M.innerHTML=loadingNote+(U.slow&&U.ready<5?`<div class="card s">الاتصال بالبيانات السحابية بطيء؛ قد لا تظهر البيانات حتى يكتمل الاتصال.</div>`:"")+v();
 }
 document.addEventListener("focusout",()=>{setTimeout(()=>{if(dirty)render()},50)});
@@ -370,7 +399,7 @@ function stuSheet(s){
   <div class="field"><label for="sG">المجموعة</label><select id="sG"><option value="">بدون مجموعة</option>${S.groups.map(g=>`<option value="${esc(g.id)}" ${g.id===s.groupId?"selected":""}>${esc(g.name)}</option>`).join("")}</select></div>
   <div class="two"><div class="field"><label for="sP">موبايل الطالب</label><input id="sP" type="tel" dir="ltr" value="${esc(s.phone||"")}"></div>
   <div class="field"><label for="sPP">موبايل ولي الأمر</label><input id="sPP" type="tel" dir="ltr" value="${esc(s.parentPhone||"")}"></div></div>
-  <div class="field"><label for="sF">المصاريف الشهرية (ج)</label><input id="sF" type="number" inputmode="numeric" min="0" value="${esc(s.fee||"")}"></div>
+  ${userRole!=="secretary"?`<div class="field"><label for="sF">المصاريف الشهرية (ج)</label><input id="sF" type="number" inputmode="numeric" min="0" value="${esc(s.fee||"")}"></div>`:""}
   <div class="acts"><button class="btn" data-act="stuSave" data-id="${esc(s.id||"")}">حفظ</button><button class="btn line" data-act="close">إلغاء</button></div>`);
 }
 function stuProfile(id){
@@ -401,10 +430,10 @@ function eList(){
 
 /* ---------- actions ---------- */
 const A={
-  accountNew:()=>openSheet(`<h2>إضافة حساب جديد</h2><div class="field"><label for="aName">الاسم</label><input id="aName" required autocomplete="name" placeholder="اسم السكرتيرة أو الطالب"></div><div class="field"><label for="aRole">نوع الحساب</label><select id="aRole"><option value="secretary">سكرتارية</option><option value="student">طالب</option></select></div><div class="field"><label for="aPhone">رقم الموبايل (11 رقم)</label><input id="aPhone" type="tel" inputmode="numeric" dir="ltr" required maxlength="11" placeholder="01xxxxxxxxx"></div><div class="field"><label for="aPassword">كلمة المرور (8 أحرف على الأقل)</label><input id="aPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="اكتب كلمة مرور قوية"></div><p class="s">لازم رقم الموبايل وكلمة المرور يكونوا موجودين علشان الحساب يتعمل ويقدر يسجل دخول.</p><button class="btn" data-act="accountCreate">إنشاء الحساب</button><button class="btn line" data-act="close">إلغاء</button>`),
-  accountCreate:async()=>{const client=window.ABCloud?.client;if(!client)return toast("خدمة الدخول غير جاهزة");const name=val("aName"),phone=val("aPhone").replace(/[\s()-]/g,""),password=val("aPassword"),role=val("aRole");if(!name)return toast("اكتب اسم السكرتيرة");if(!/^01[0125]\d{8}$/.test(phone))return toast("اكتب رقم موبايل مصري صحيح من 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015");if(password.length<8)return toast("كلمة المرور لازم تكون 8 أحرف على الأقل");const btn=document.querySelector("[data-act=accountCreate]");if(btn){btn.disabled=true;btn.textContent="جاري إنشاء الحساب…"}const {data,error}=await client.functions.invoke("academy-auth",{body:{action:"create_user",display_name:name,role,phone,password}});if(error||data?.error){if(btn){btn.disabled=false;btn.textContent="إنشاء الحساب"}const msg=data?.error||error.message||"خطأ غير معروف";const ar=msg.includes("already")?"رقم الموبايل ده عليه حساب بالفعل":msg.includes("student_record")?"أضف الطالب في قائمة الطلاب الأول وبعدها أنشئ حسابه":msg.includes("teacher_only")?"لازم تدخل بحساب المدرّس":msg.includes("invalid_egyptian_phone")?"رقم الموبايل غير صحيح":msg.includes("password")?"كلمة المرور قصيرة":msg;return toast("تعذّر إنشاء الحساب: "+ar)}toast("تم إنشاء حساب "+name+" بنجاح");closeSheet();},
+  accountNew:()=>{if(userRole!=="teacher")return toast("إضافة الحسابات للمدرّس فقط");openSheet(`<h2>إضافة حساب جديد</h2><div class="field"><label for="aName">الاسم</label><input id="aName" required autocomplete="name" placeholder="اسم السكرتيرة أو الطالب"></div><div class="field"><label for="aRole">نوع الحساب</label><select id="aRole"><option value="secretary">سكرتارية</option><option value="student">طالب</option></select></div><div class="field"><label for="aPhone">رقم الموبايل (11 رقم)</label><input id="aPhone" type="tel" inputmode="numeric" dir="ltr" required maxlength="11" placeholder="01xxxxxxxxx"></div><div class="field"><label for="aPassword">كلمة المرور (8 أحرف على الأقل)</label><input id="aPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="اكتب كلمة مرور قوية"></div><p class="s">لازم رقم الموبايل وكلمة المرور يكونوا موجودين علشان الحساب يتعمل ويقدر يسجل دخول.</p><button class="btn" data-act="accountCreate">إنشاء الحساب</button><button class="btn line" data-act="close">إلغاء</button>`);},
+  accountCreate:async()=>{if(userRole!=="teacher")return toast("إضافة الحسابات للمدرّس فقط");{const client=window.ABCloud?.client;if(!client)return toast("خدمة الدخول غير جاهزة");const name=val("aName"),phone=val("aPhone").replace(/[\s()-]/g,""),password=val("aPassword"),role=val("aRole");if(!name)return toast("اكتب اسم السكرتيرة");if(!/^01[0125]\d{8}$/.test(phone))return toast("اكتب رقم موبايل مصري صحيح من 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015");if(password.length<8)return toast("كلمة المرور لازم تكون 8 أحرف على الأقل");const btn=document.querySelector("[data-act=accountCreate]");if(btn){btn.disabled=true;btn.textContent="جاري إنشاء الحساب…"}const {data,error}=await client.functions.invoke("academy-auth",{body:{action:"create_user",display_name:name,role,phone,password}});if(error||data?.error){if(btn){btn.disabled=false;btn.textContent="إنشاء الحساب"}const msg=data?.error||error.message||"خطأ غير معروف";const ar=msg.includes("already")?"رقم الموبايل ده عليه حساب بالفعل":msg.includes("student_record")?"أضف الطالب في قائمة الطلاب الأول وبعدها أنشئ حسابه":msg.includes("teacher_only")?"لازم تدخل بحساب المدرّس":msg.includes("invalid_egyptian_phone")?"رقم الموبايل غير صحيح":msg.includes("password")?"كلمة المرور قصيرة":msg;return toast("تعذّر إنشاء الحساب: "+ar)}toast("تم إنشاء حساب "+name+" بنجاح");closeSheet();},
   close:()=>closeSheet(),
-  tab:d=>{U.tab=d.t;render();scrollTo(0,0)},
+  tab:d=>{if(userRole==="secretary"&&["pay","por","reports"].includes(d.t))return toast("القسم ده متاح للمدرّس فقط");U.tab=d.t;render();scrollTo(0,0)},
   groupNew:()=>groupSheet(),
   groupEdit:d=>groupSheet(grp(d.id)),
   groupSave:async d=>{
@@ -434,7 +463,7 @@ const A={
   stuSave:async d=>{
     const name=val("sN");if(!name)return toast("اكتب اسم الطالب");
     const old=S.students.find(s=>s.id===d.id)||{},id=d.id||uid("s");
-    const o={name,groupId:val("sG"),phone:val("sP"),parentPhone:val("sPP"),fee:Number(val("sF"))||0,code:old.code||newCode()};
+    const o={name,groupId:val("sG"),phone:val("sP"),parentPhone:val("sPP"),fee:userRole==="secretary"?(old.fee||0):(Number(val("sF"))||0),code:old.code||newCode()};
     if(await save(()=>db.doc("students/"+id).set(o),"تم الحفظ"))closeSheet();
   },
   stuDel:async d=>{
@@ -463,14 +492,14 @@ const A={
     A._c=null;const rows=S.grades.filter(x=>x.examId===EX.id);
     if(await save(async()=>{for(const r of rows)await db.doc("grades/"+r.id).delete()},"تم الحذف"))closeSheet();
   },
-  pay:async d=>{const s=S.students.find(x=>x.id===d.id);await save(()=>db.doc("pays/"+d.id+"_"+U.payMonth).set({studentId:d.id,month:U.payMonth,amount:s.fee,date:today()}),"تم تسجيل الدفع")},
-  unpay:async d=>{await save(()=>db.doc("pays/"+d.id+"_"+U.payMonth).delete(),"تم الإلغاء")},
-  portalPush:async()=>{
+  pay:async d=>{if(userRole!=="teacher")return toast("المصاريف للمدرّس فقط");const s=S.students.find(x=>x.id===d.id);await save(()=>db.doc("pays/"+d.id+"_"+U.payMonth).set({studentId:d.id,month:U.payMonth,amount:s.fee,date:today()}),"تم تسجيل الدفع")},
+  unpay:async d=>{if(userRole!=="teacher")return toast("المصاريف للمدرّس فقط");await save(()=>db.doc("pays/"+d.id+"_"+U.payMonth).delete(),"تم الإلغاء")},
+  portalPush:async()=>{if(userRole!=="teacher")return toast("تحديث البوابة للمدرّس فقط");
     await save(async()=>{for(const s of S.students){let c=s.code;if(!c){c=newCode();await db.doc("students/"+s.id).update({code:c})}await db.doc("portal/"+c).set(summary(s))}},"تم تحديث البوابة");
   },
   copyLink:()=>copyText(location.href.split("#")[0]),
-  backup:async()=>{try{const raw=await db.exportData();const blob=new Blob([raw],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="AB-Academy-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("تم تنزيل النسخة الاحتياطية")}catch(e){toast("تعذّر إنشاء النسخة الاحتياطية")}},
-  restore:()=>$("#backupFile").click(),
+  backup:async()=>{if(userRole!=="teacher")return toast("النسخ الاحتياطي للمدرّس فقط");try{const raw=await db.exportData();const blob=new Blob([raw],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="AB-Academy-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("تم تنزيل النسخة الاحتياطية")}catch(e){toast("تعذّر إنشاء النسخة الاحتياطية")}},
+  restore:()=>{if(userRole!=="teacher")return toast("استعادة النسخة للمدرّس فقط");$("#backupFile").click()},
   sendCode:d=>{const s=S.students.find(x=>x.id===d.id);copyText("كود متابعة "+s.name+" في AB Academy: "+s.code+"\nافتح الرابط وادخل الكود:\n"+location.href.split("#")[0])},
   gLook:async()=>{
     const c=val("gCode").toLowerCase();portalDoc=null;portalMsg="";
@@ -515,10 +544,14 @@ async function loadCloudData(){
  if(profileError||!profile?.active){await client.auth.signOut();showLogin("الحساب غير مفعّل أو غير مسجل في الأكاديمية.");return}
  userRole=profile.role;teacher=profile.role==="teacher"||profile.role==="secretary";
  db=window.ABAcademyDB;
+ reportSecretaryTotal=null;
+ if(userRole==="teacher"){const {count,error}=await client.from("academy_profiles").select("user_id",{count:"exact",head:true}).eq("academy_id",profile.academy_id).eq("role","secretary").eq("active",true);reportSecretaryTotal=error?null:(count??0);}
  if(userRole==="student"){const {data,error}=await client.rpc("get_my_student_portal");studentSummary=error?null:data;render();return}
  studentSummary=null;U.ready=0;U.slow=false;render();
  const slow=setTimeout(()=>{U.slow=true;render()},12000);
- ["students","groups","att","grades","pays"].forEach(n=>{
+ const collections=userRole==="secretary"?["students","groups","att","grades"]:["students","groups","att","grades","pays"];
+ if(userRole==="secretary")S.pays=[];
+ collections.forEach(n=>{
   let first=true;
   db.collection(n).onSnapshot(sn=>{S[n]=sn.docs.map(d=>({id:d.id,...d.data()}));if(first){first=false;U.ready++;if(U.ready>=5)clearTimeout(slow)}render()},()=>{if(first){first=false;U.ready++}render()});
  });
