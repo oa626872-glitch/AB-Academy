@@ -374,7 +374,7 @@ function render(){
   const expectedReady=userRole==="secretary"?4:5;
   const loadingNote=U.ready<expectedReady?`<div class="card s">جاري تحميل البيانات السحابية… يمكنك استخدام واجهة الأكاديمية الآن.</div>`:"";
   const v={home:vHome,att:vAtt,stu:vStu,gr:vGr,pay:vPay,por:vPor,reports:vReports}[U.tab]||vHome;
-  M.innerHTML=loadingNote+(U.slow&&U.ready<5?`<div class="card s">الاتصال بالبيانات السحابية بطيء؛ قد لا تظهر البيانات حتى يكتمل الاتصال.</div>`:"")+v();
+  M.innerHTML=loadingNote+(U.slow&&U.ready<expectedReady?`<div class="card s">الاتصال بالبيانات السحابية بطيء؛ قد لا تظهر البيانات حتى يكتمل الاتصال.</div>`:"")+v();
 }
 document.addEventListener("focusout",()=>{setTimeout(()=>{if(dirty)render()},50)});
 
@@ -405,7 +405,7 @@ function stuSheet(s){
 function stuProfile(id){
   const s=S.students.find(x=>x.id===id);if(!s)return;const x=summary(s);
   openSheet(`<h2>ملف الطالب</h2>${card(x)}
-  <div class="card" style="margin-top:10px"><div class="s">موبايل الطالب: <span class="mono">${esc(s.phone||"—")}</span></div><div class="s">موبايل ولي الأمر: <span class="mono">${esc(s.parentPhone||"—")}</span></div><div class="s">كود المتابعة: <span class="code">${esc(s.code||"")}</span></div></div>
+  <div class="card" style="margin-top:10px"><div class="s">موبايل الطالب: <span class="mono">${esc(s.phone||"—")}</span></div><div class="s">موبايل ولي الأمر: <span class="mono">${esc(s.parentPhone||"—")}</span></div>${userRole==="teacher"?`<div class="s">كود المتابعة: <span class="code">${esc(s.code||"")}</span></div>`:""}</div>
   <div class="acts"><button class="btn" data-act="copyRep" data-id="${esc(id)}">نسخ التقرير</button><button class="btn ghost" data-act="stuEdit" data-id="${esc(id)}">تعديل</button><button class="btn line" data-act="close">إغلاق</button></div>
   <div class="acts"><button class="btn danger sm" data-act="stuDel" data-id="${esc(id)}">حذف الطالب</button></div>`);
 }
@@ -431,7 +431,7 @@ function eList(){
 /* ---------- actions ---------- */
 const A={
   accountNew:()=>{if(userRole!=="teacher")return toast("إضافة الحسابات للمدرّس فقط");openSheet(`<h2>إضافة حساب جديد</h2><div class="field"><label for="aName">الاسم</label><input id="aName" required autocomplete="name" placeholder="اسم السكرتيرة أو الطالب"></div><div class="field"><label for="aRole">نوع الحساب</label><select id="aRole"><option value="secretary">سكرتارية</option><option value="student">طالب</option></select></div><div class="field"><label for="aPhone">رقم الموبايل (11 رقم)</label><input id="aPhone" type="tel" inputmode="numeric" dir="ltr" required maxlength="11" placeholder="01xxxxxxxxx"></div><div class="field"><label for="aPassword">كلمة المرور (8 أحرف على الأقل)</label><input id="aPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="اكتب كلمة مرور قوية"></div><p class="s">لازم رقم الموبايل وكلمة المرور يكونوا موجودين علشان الحساب يتعمل ويقدر يسجل دخول.</p><button class="btn" data-act="accountCreate">إنشاء الحساب</button><button class="btn line" data-act="close">إلغاء</button>`);},
-  accountCreate:async()=>{if(userRole!=="teacher")return toast("إضافة الحسابات للمدرّس فقط");{const client=window.ABCloud?.client;if(!client)return toast("خدمة الدخول غير جاهزة");const name=val("aName"),phone=val("aPhone").replace(/[\s()-]/g,""),password=val("aPassword"),role=val("aRole");if(!name)return toast("اكتب اسم السكرتيرة");if(!/^01[0125]\d{8}$/.test(phone))return toast("اكتب رقم موبايل مصري صحيح من 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015");if(password.length<8)return toast("كلمة المرور لازم تكون 8 أحرف على الأقل");const btn=document.querySelector("[data-act=accountCreate]");if(btn){btn.disabled=true;btn.textContent="جاري إنشاء الحساب…"}const {data,error}=await client.functions.invoke("academy-auth",{body:{action:"create_user",display_name:name,role,phone,password}});if(error||data?.error){if(btn){btn.disabled=false;btn.textContent="إنشاء الحساب"}const msg=data?.error||error.message||"خطأ غير معروف";const ar=msg.includes("already")?"رقم الموبايل ده عليه حساب بالفعل":msg.includes("student_record")?"أضف الطالب في قائمة الطلاب الأول وبعدها أنشئ حسابه":msg.includes("teacher_only")?"لازم تدخل بحساب المدرّس":msg.includes("invalid_egyptian_phone")?"رقم الموبايل غير صحيح":msg.includes("password")?"كلمة المرور قصيرة":msg;return toast("تعذّر إنشاء الحساب: "+ar)}toast("تم إنشاء حساب "+name+" بنجاح");closeSheet();},
+  accountCreate:async()=>{if(userRole!=="teacher")return toast("إضافة الحسابات للمدرّس فقط");const client=window.ABCloud?.client;if(!client)return toast("خدمة الدخول غير جاهزة");const name=val("aName"),phone=val("aPhone").replace(/[\s()-]/g,""),password=val("aPassword"),role=val("aRole");if(!name)return toast("اكتب اسم السكرتيرة");if(!/^01[0125]\d{8}$/.test(phone))return toast("اكتب رقم موبايل مصري صحيح من 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015");if(password.length<8)return toast("كلمة المرور لازم تكون 8 أحرف على الأقل");const btn=document.querySelector("[data-act=accountCreate]");if(btn){btn.disabled=true;btn.textContent="جاري إنشاء الحساب…"}const {data,error}=await client.functions.invoke("academy-auth",{body:{action:"create_user",display_name:name,role,phone,password}});if(error||data?.error){if(btn){btn.disabled=false;btn.textContent="إنشاء الحساب"}const msg=data?.error||error.message||"خطأ غير معروف";const ar=msg.includes("already")?"رقم الموبايل ده عليه حساب بالفعل":msg.includes("student_record")?"أضف الطالب في قائمة الطلاب الأول وبعدها أنشئ حسابه":msg.includes("teacher_only")?"لازم تدخل بحساب المدرّس":msg.includes("invalid_egyptian_phone")?"رقم الموبايل غير صحيح":msg.includes("password")?"كلمة المرور قصيرة":msg;return toast("تعذّر إنشاء الحساب: "+ar)}toast("تم إنشاء حساب "+name+" بنجاح");closeSheet();},
   close:()=>closeSheet(),
   tab:d=>{if(userRole==="secretary"&&["pay","por","reports"].includes(d.t))return toast("القسم ده متاح للمدرّس فقط");U.tab=d.t;render();scrollTo(0,0)},
   groupNew:()=>groupSheet(),
@@ -469,7 +469,7 @@ const A={
   stuDel:async d=>{
     if(A._c!==d.id){A._c=d.id;document.querySelector('[data-act=stuDel]').textContent="اضغط للتأكيد";return}
     A._c=null;const s=S.students.find(x=>x.id===d.id);
-    if(await save(async()=>{await db.doc("students/"+d.id).delete();if(s&&s.code)await db.doc("portal/"+s.code).delete()},"تم الحذف"))closeSheet();
+    if(await save(async()=>{await db.doc("students/"+d.id).delete();if(s&&s.code&&userRole==="teacher")await db.doc("portal/"+s.code).delete()},"تم الحذف"))closeSheet();
   },
   copyRep:d=>copyText(reportText(summary(S.students.find(s=>s.id===d.id)))),
   exNew:()=>S.groups.length?examSheet():toast("أضف مجموعة الأول"),
@@ -540,7 +540,7 @@ async function loadCloudData(){
  const client=window.ABCloud&&window.ABCloud.client;if(!client)return;
  const {data:userData,error:userError}=await client.auth.getUser();
  if(userError||!userData.user){showLogin("سجّل الدخول مرة أخرى.");return}
- const {data:profile,error:profileError}=await client.from("academy_profiles").select("role,active,display_name").eq("user_id",userData.user.id).single();
+ const {data:profile,error:profileError}=await client.from("academy_profiles").select("role,active,display_name,academy_id").eq("user_id",userData.user.id).single();
  if(profileError||!profile?.active){await client.auth.signOut();showLogin("الحساب غير مفعّل أو غير مسجل في الأكاديمية.");return}
  userRole=profile.role;teacher=profile.role==="teacher"||profile.role==="secretary";
  db=window.ABAcademyDB;
