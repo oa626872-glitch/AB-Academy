@@ -28,7 +28,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 0 10px}
-.brand-lockup{display:flex;align-items:center;gap:10px;min-width:0;flex:none}.brand-logo{width:66px;height:66px;flex:none;object-fit:contain;border-radius:10px}.brand-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0}.top h1{font-size:19px;font-weight:800;line-height:1.2;margin:0}.top small{display:block;color:var(--muted);font-size:13px;line-height:1.25;margin-top:2px;direction:ltr;text-align:left}
+.brand-lockup{display:flex;align-items:center;gap:9px;min-width:0;flex:none}.brand-logo{width:58px;height:58px;flex:none;object-fit:contain}.brand-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0}.top h1{font-size:19px;font-weight:800;line-height:1.2;margin:0;white-space:nowrap;direction:ltr}.top small{display:block;color:var(--muted);font-size:13px;line-height:1.25;margin-top:2px;direction:ltr;text-align:left}
 .top h1{font-size:19px;font-weight:800;line-height:1.2}
 .top small{display:block;color:var(--muted);font-size:13px}
 .top .sp{flex:1}
@@ -88,7 +88,7 @@ button.row{cursor:pointer}
 
 <div id="app" dir="rtl" lang="ar">
   <div class="top">
-    <div class="brand-lockup"><img class="brand-logo" src="./assets/ab-academy-logo.jpg" alt="AB Academy logo"><div class="brand-copy"><h1>AB Academy</h1><small id="sub" dir="ltr">where Minds evolve</small></div></div>
+    <div class="brand-lockup"><img class="brand-logo" src="./assets/ab-academy-logo.png" alt="AB Academy logo"><div class="brand-copy"><h1>AB Academy</h1><small id="sub" dir="ltr">where Minds evolve</small></div></div>
     <button class="btn line sm" id="abLogout" type="button" hidden style="flex:none;white-space:nowrap">تسجيل خروج</button>
   </div>
   <main id="main" class="view"><div class="empty">جاري التحميل…</div></main>
@@ -458,8 +458,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden
 /* ---------- cloud authentication and boot ---------- */
 function showLogin(message="") {
   demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;db=null;$("#tabs").hidden=true;$("#abLogout").hidden=true;
-  $("#main").innerHTML=`<div class="card"><h2>دخول تجريبي مجاني</h2><p class="s">اختبر التطبيق بدون رسائل SMS. اختر نوع الحساب واستخدم الرقم وكلمة المرور التجريبيين.</p><form id="abDemoLogin"><div class="field"><label for="abRole">نوع الحساب</label><select id="abRole"><option value="teacher">مدرّس</option><option value="student">طالب</option></select></div><div class="field"><label for="abPhone">رقم الموبايل</label><input id="abPhone" type="tel" inputmode="numeric" dir="ltr" required placeholder="01000000000"></div><div class="field"><label for="abPassword">كلمة المرور</label><input id="abPassword" type="password" required autocomplete="current-password" placeholder="123456"></div><button class="btn" type="submit">دخول تجريبي</button></form><p class="s" style="margin-bottom:0">المدرّس: 01000000000 / 123456<br>الطالب: 01000000001 / 123456</p></div><div class="card"><h2>دخول المدرّس بالحساب السحابي</h2><p class="s">اكتب بريدك الإلكتروني المسجل في الأكاديمية، وسنرسل لك رابط دخول آمن.</p><form id="abLogin"><div class="field"><label for="abEmail">البريد الإلكتروني</label><input id="abEmail" type="email" required autocomplete="email" placeholder="name@example.com"></div><button class="btn" type="submit">إرسال رابط الدخول</button></form><button class="btn line" id="abLogoutLogin" type="button" style="width:100%;margin-top:10px">تسجيل خروج من هذا الجهاز</button><p class="s" id="abLoginMsg">${esc(message)}</p></div>`;
-  const out=$("#abLogoutLogin");out.addEventListener("click",async()=>{out.disabled=true;out.textContent="جاري تسجيل الخروج…";try{const client=window.ABCloud&&window.ABCloud.client;if(!client)throw Error("خدمة الدخول غير جاهزة");const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;showLogin("تم تسجيل الخروج من هذا الجهاز.");toast("تم تسجيل الخروج")}catch(e){out.disabled=false;out.textContent="تسجيل خروج من هذا الجهاز";toast("تعذّر تسجيل الخروج")}});
+  $("#main").innerHTML=`<div class="card"><h2>دخول تجريبي مجاني</h2><p class="s">اختبر التطبيق بدون رسائل SMS. اختر نوع الحساب واستخدم الرقم وكلمة المرور التجريبيين.</p><form id="abDemoLogin"><div class="field"><label for="abRole">نوع الحساب</label><select id="abRole"><option value="teacher">مدرّس</option><option value="student">طالب</option></select></div><div class="field"><label for="abPhone">رقم الموبايل</label><input id="abPhone" type="tel" inputmode="numeric" dir="ltr" required placeholder="01000000000"></div><div class="field"><label for="abPassword">كلمة المرور</label><input id="abPassword" type="password" required autocomplete="current-password" placeholder="123456"></div><button class="btn" type="submit">دخول تجريبي</button></form><p class="s" style="margin-bottom:0">المدرّس: 01000000000 / 123456<br>الطالب: 01000000001 / 123456</p></div>`;
 }
 async function loadCloudData(){
  teacher=true;db=window.ABAcademyDB;U.ready=0;U.slow=false;render();
@@ -471,10 +470,7 @@ async function loadCloudData(){
 }
 document.addEventListener("submit",async e=>{
  if(e.target.id==="abDemoLogin"){e.preventDefault();const role=$("#abRole").value,phone=$("#abPhone").value.replace(/\s+/g,""),password=$("#abPassword").value;const valid=(role==="teacher"&&phone==="01000000000"&&password==="123456")||(role==="student"&&phone==="01000000001"&&password==="123456");if(!valid){$("#abDemoLogin").querySelector("button[type=submit]").textContent="الرقم أو كلمة المرور غير صحيحة";return}startDemo(role);toast("تم الدخول التجريبي");return}
- if(e.target.id!=="abLogin")return;
- e.preventDefault();const email=$("#abEmail").value.trim();const msg=$("#abLoginMsg");const client=window.ABCloud&&window.ABCloud.client;if(!client){msg.textContent="خدمة الدخول السحابي غير متاحة حاليًا؛ استخدم الدخول التجريبي.";return}msg.textContent="جاري إرسال رابط الدخول…";
- const {error}=await client.auth.signInWithOtp({email,options:{emailRedirectTo:"https://oa626872-glitch.github.io/AB-Academy/"}});
- msg.textContent=error?("تعذّر الإرسال: "+error.message):"تم الإرسال. افتح بريدك واضغط رابط الدخول، ثم ارجع للأكاديمية.";
+ return;
 });
 showLogin();
 let cloudAuthBound=false;
