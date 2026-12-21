@@ -456,7 +456,7 @@ function stuSheet(s){
   <div class="field"><label for="sPP">موبايل ولي الأمر</label><input id="sPP" type="tel" dir="ltr" value="${esc(s.parentPhone||"")}"></div></div>
   ${userRole!=="secretary"?`<div class="field"><label for="sF">المصاريف الشهرية (ج)</label><input id="sF" type="number" inputmode="numeric" min="0" value="${esc(s.fee||"")}"></div>`:""}
   <div class="field"><label for="sLoginPass">كلمة مرور دخول الطالب ${s.id?"(اتركها فارغة لو مش هتغيرها)":"(مطلوبة لإنشاء الدخول)"}</label><input id="sLoginPass" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="8 أحرف على الأقل" ${s.id?"":"required"}></div>
-  <div class="field"><label for="sStudentNote">ملاحظة تظهر للطالب وولي الأمر</label><textarea id="sStudentNote" rows="3" placeholder="ملاحظة من المدرس">${esc(s.studentNote||"")}</textarea></div>
+  ${userRole==="teacher"?`<div class="field"><label for="sStudentNote">ملاحظة تظهر للطالب وولي الأمر</label><textarea id="sStudentNote" rows="3" placeholder="ملاحظة من المدرس">${esc(s.studentNote||"")}</textarea></div>`:""}
   <div class="acts"><button class="btn" data-act="stuSave" data-id="${esc(s.id||"")}">حفظ</button><button class="btn line" data-act="close">إلغاء</button></div>`);
 }
 function studentFullReportHtml(s){
@@ -615,7 +615,7 @@ function showLogin(message="") {
   ${message?`<p class="s" style="color:var(--bad)">${esc(message)}</p>`:""}
   <form id="abAuthForm"><div class="field"><label for="abMode">نوع العملية</label><select id="abMode"><option value="login">تسجيل الدخول</option><option value="bootstrap">تفعيل حساب المدرّس لأول مرة</option></select></div>
   <div class="field" id="abNameWrap" hidden><label for="abName">اسم المدرّس</label><input id="abName" autocomplete="name" placeholder="اسم المدرّس"></div>
-  <div class="field"><label for="abPhone">رقم الموبايل</label><input id="abPhone" type="tel" inputmode="numeric" dir="ltr" required placeholder="011xxxxxxxx" value="01122138595"></div>
+  <div class="field"><label for="abPhone">رقم الموبايل</label><input id="abPhone" type="tel" inputmode="numeric" dir="ltr" required placeholder="011xxxxxxxx" ></div>
   <div class="field"><label for="abPassword">كلمة المرور</label><input id="abPassword" type="password" required autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل"></div>
   <div class="field" id="abTokenWrap" hidden><label for="abToken">رمز التفعيل لمرة واحدة</label><input id="abToken" dir="ltr" autocomplete="off" placeholder="رمز التفعيل"></div>
   <button class="btn" id="abAuthSubmit" type="submit">دخول</button></form></div>`;
