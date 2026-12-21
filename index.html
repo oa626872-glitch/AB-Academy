@@ -96,6 +96,28 @@ button.row{cursor:pointer}
 <div id="sheet" dir="rtl" lang="ar" hidden><div class="scrim" data-act="close"></div><div class="panel" id="panel"></div></div>
 <div class="toast" id="toast" dir="rtl"></div>
 
+
+<script>
+/* AB Academy local-first storage adapter. Data stays in this browser until cloud credentials are configured. */
+(function(){
+ const KEY="ab_academy_v1";
+ const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||"{}")}catch(e){return {}}};
+ let state=read(), listeners={};
+ const persist=()=>{localStorage.setItem(KEY,JSON.stringify(state));Object.values(listeners).flat().forEach(fn=>{try{fn()}catch(e){}})};
+ const parts=p=>String(p).split("/");
+ const doc=(path)=>({
+  async set(data){const [c,id]=parts(path);state[c]=state[c]||{};state[c][id]=JSON.parse(JSON.stringify(data));persist()},
+  async update(data){const [c,id]=parts(path);state[c]=state[c]||{};state[c][id]={...(state[c][id]||{}),...JSON.parse(JSON.stringify(data))};persist()},
+  async delete(){const [c,id]=parts(path);if(state[c])delete state[c][id];persist()},
+  async get(){const [c,id]=parts(path),v=state[c]?.[id];return {exists:!!v,data:()=>v?JSON.parse(JSON.stringify(v)):undefined}}
+ });
+ const collection=(name)=>({
+  onSnapshot(next,error){const fn=()=>next({docs:Object.entries(state[name]||{}).map(([id,data])=>({id,data:()=>JSON.parse(JSON.stringify(data))}))});listeners[name]=listeners[name]||[];listeners[name].push(fn);fn();return()=>{listeners[name]=listeners[name].filter(x=>x!==fn)}}
+ });
+ window.ABAcademyDB={doc,collection,exportData:()=>JSON.stringify(state,null,2),importData(raw){const v=JSON.parse(raw);if(!v||typeof v!=="object"||Array.isArray(v))throw Error("invalid backup");state=v;persist()}};
+})();
+</script>
+
 <script>
 const DAYS=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 const GRADES=["الصف الأول الثانوي","الصف الثاني الثانوي","الصف الثالث الثانوي","أخرى"];
@@ -217,7 +239,7 @@ function vPay(){
 }
 function vPor(){
   return `<div class="card"><div class="t">بوابة الطالب وولي الأمر</div><p class="s" style="margin:6px 0 0">كل طالب له كود متابعة. ولي الأمر يفتح رابط التطبيق، يدخل الكود، ويشوف الحضور والدرجات والمصاريف. اضغط تحديث بعد أي تسجيل جديد عشان يظهر لهم.</p>
-  <div class="acts"><button class="btn" data-act="portalPush">تحديث بيانات البوابة</button><button class="btn ghost" data-act="copyLink">نسخ رابط التطبيق</button></div></div>
+  <div class="acts"><button class="btn" data-act="portalPush">تحديث بيانات البوابة</button><button class="btn ghost" data-act="copyLink">نسخ رابط التطبيق</button><button class="btn line" data-act="backup">تنزيل نسخة احتياطية</button><button class="btn line" data-act="restore">استعادة نسخة</button><input id="backupFile" type="file" accept="application/json,.json" hidden></div><p class="s">مهم: البيانات محفوظة على هذا المتصفح فقط. لا تنتقل تلقائيًا إلى هاتف آخر أو جهاز ولي الأمر إلا بعد إعداد قاعدة بيانات سحابية.</p></div>
   <div class="list">${S.students.length?S.students.slice().sort((a,b)=>a.name.localeCompare(b.name,"ar")).map(s=>`<div class="row"><div class="grow"><div class="t">${esc(s.name)}</div><span class="code">${esc(s.code||"—")}</span></div><button class="btn sm ghost" data-act="sendCode" data-id="${esc(s.id)}">نسخ رسالة</button></div>`).join(""):`<div class="card empty">أضف طلاب الأول.</div>`}</div>`;
 }
 function vGuest(){
@@ -359,6 +381,8 @@ const A={
     await save(async()=>{for(const s of S.students){let c=s.code;if(!c){c=newCode();await db.doc("students/"+s.id).update({code:c})}await db.doc("portal/"+c).set(summary(s))}},"تم تحديث البوابة");
   },
   copyLink:()=>copyText(location.href.split("#")[0]),
+  backup:()=>{const blob=new Blob([window.ABAcademyDB.exportData()],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="AB-Academy-backup-"+today()+".json";a.click();URL.revokeObjectURL(a.href);toast("تم تنزيل النسخة الاحتياطية")},
+  restore:()=>$("#backupFile").click(),
   sendCode:d=>{const s=S.students.find(x=>x.id===d.id);copyText("كود متابعة "+s.name+" في AB Academy: "+s.code+"\nافتح الرابط وادخل الكود:\n"+location.href.split("#")[0])},
   gLook:async()=>{
     const c=val("gCode").toLowerCase();portalDoc=null;portalMsg="";
@@ -378,12 +402,13 @@ document.addEventListener("change",e=>{
   else if(i==="eG"&&EX){document.querySelectorAll("[data-sc]").forEach(x=>{if(x.value!=="")EX.vals[x.dataset.sc]=x.value});EX.groupId=e.target.value;eList()}
 });
 document.addEventListener("input",e=>{if(e.target.id==="stuQ"){U.q=e.target.value;$("#stuList").innerHTML=stuListHtml()}});
+document.addEventListener("change",e=>{if(e.target.id==="backupFile"&&e.target.files?.[0]){const file=e.target.files[0],reader=new FileReader();reader.onload=()=>{try{window.ABAcademyDB.importData(String(reader.result));toast("تمت استعادة النسخة");e.target.value=""}catch(err){toast("ملف النسخة غير صالح")}};reader.readAsText(file)}});
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet();if(e.key==="Enter"&&e.target.id==="gCode")A.gLook()});
 
 /* ---------- boot ---------- */
 (async()=>{
   render();
-  try{const user=await window.claude?.use("user");teacher=(await user?.canEdit())??false;db=await window.claude?.use("db")}catch(e){}
+  try{teacher=true;db=window.ABAcademyDB}catch(e){db=null}
   if(!db){render();return}
   if(!teacher){$("#sub").textContent="متابعة الطالب";render();return}
   const slow=setTimeout(()=>{U.slow=true;render()},10000);
