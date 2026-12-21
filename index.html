@@ -173,7 +173,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const newCode=()=>{const a="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
 
 const S={students:[],groups:[],att:[],grades:[],pays:[]};
-const U={tab:"home",attGroup:"",attDate:today(),draft:{},q:"",payMonth:curMonth(),payFilter:"all",grFilter:"all",groupView:"",ready:0,slow:false};
+const U={tab:"home",attGroup:"",attDate:today(),draft:{},q:"",payMonth:curMonth(),payFilter:"all",grFilter:"all",groupView:"",scheduleMonth:"2026-12",ready:0,slow:false};
 let db=null,teacher=false,dirty=false,portalDoc=null,portalMsg="",demoMode=false,demoRole="",userRole="",studentSummary=null,reportSecretaryTotal=null;
 
 const DEMO_KEY="ab_academy_demo_v1";
@@ -326,6 +326,21 @@ function attendanceStats(studentId,groupId){
  const present=marks.filter(x=>x==="p").length,absent=marks.filter(x=>x==="a").length,total=present+absent;
  return {present,absent,total,pct:total?Math.round(present/total*100):0};
 }
+function monthSessionDates(g,month){
+ const [yy,mm]=String(month||"2026-12").split("-").map(Number),days=new Set((g.days||[]).map(Number)),out=[];
+ if(!yy||!mm)return out;
+ const total=new Date(yy,mm,0).getDate();
+ for(let day=1;day<=total;day++){const d=new Date(yy,mm-1,day);if(days.has(d.getDay()))out.push(ymd(d));}
+ return out;
+}
+function scheduleAttendanceSheet(g,date,preserve=false){
+ const key=date+"|"+g.id,saved=S.att.find(a=>a.id===date+"_"+g.id);
+ U.attGroup=g.id;U.attDate=date;
+ if(!preserve)U.draft[key]={...(saved?saved.marks||{}:{})};
+ const marks=U.draft[key]||{},students=S.students.filter(s=>s.groupId===g.id).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+ const pc=students.filter(s=>marks[s.id]==="p").length,ac=students.filter(s=>marks[s.id]==="a").length;
+ openSheet('<h2>حضور '+esc(g.name)+'</h2><div class="s">'+esc(new Date(date+"T12:00:00").toLocaleDateString("ar-EG",{weekday:"long",year:"numeric",month:"long",day:"numeric"}))+(g.time?" · "+esc(fmtT(g.time)):"")+'</div><div class="sec"><h2>'+pc+' حاضر · '+ac+' غائب</h2><button class="btn sm ghost" data-act="scheduleAllP">الكل حاضر</button></div><div class="list">'+(students.length?students.map(s=>'<div class="row"><div class="grow t">'+esc(s.name)+'</div><div class="seg"><button class="p '+(marks[s.id]==="p"?"on":"")+'" data-act="scheduleMark" data-id="'+esc(s.id)+'" data-v="p">حاضر</button><button class="a '+(marks[s.id]==="a"?"on":"")+'" data-act="scheduleMark" data-id="'+esc(s.id)+'" data-v="a">غائب</button></div></div>').join(""):'<div class="card empty">لا يوجد طلاب في المجموعة.</div>')+'</div><div class="acts"><button class="btn" data-act="scheduleSave">حفظ الحضور</button><button class="btn line" data-act="close">إغلاق</button></div>');
+}
 function groupReportHtml(g){
  const students=S.students.filter(s=>s.groupId===g.id),sessions=S.att.filter(a=>a.groupId===g.id).sort((a,b)=>(a.date||"")<(b.date||"")?1:-1);
  const ranked=students.map(s=>{const st=attendanceStats(s.id,g.id),grades=S.grades.filter(x=>x.studentId===s.id&&x.groupId===g.id);return {s,...st,avg:grades.length?Math.round(grades.reduce((n,x)=>n+(Number(x.score)||0)/(Number(x.max)||1),0)/grades.length*100):null};});
@@ -336,7 +351,13 @@ function groupReportHtml(g){
  let html='<button class="btn line sm" data-act="groupBack">← كل المجموعات</button><div class="sec"><h2>'+esc(g.name)+'</h2><span class="chip ok">'+esc(g.grade||"مجموعة")+'</span></div>';
  html+='<div class="card"><div class="s">'+((g.days||[]).map(d=>DAYS[d]).join(" و ")||"الأيام غير محددة")+(g.time?" · "+esc(fmtT(g.time)):"")+'</div><div class="acts"><button class="btn ghost sm" data-act="groupEdit" data-id="'+esc(g.id)+'">تعديل المجموعة</button></div></div>';
  html+='<div class="stats"><div class="stat"><b>'+students.length+'</b><span>عدد الطلاب</span></div><div class="stat"><b>'+sessions.length+'</b><span>عدد الحصص</span></div><div class="stat"><b>'+rate+'%</b><span>نسبة الحضور</span></div><div class="stat"><b>'+absent+'</b><span>مرات الغياب</span></div><div class="stat"><b>'+(avg===null?"—":avg+"%")+'</b><span>متوسط الدرجات</span></div><div class="stat"><b>'+paid+'/'+students.length+'</b><span>مدفوعات الشهر</span></div><div class="stat"><b>'+collectedFees.toLocaleString("en-US")+'</b><span>المحصّل من '+expectedFees.toLocaleString("en-US")+' ج</span></div></div>';
- html+='<div class="sec"><h2>أبرز الطلاب</h2></div><div class="list">';
+ const monthDates=monthSessionDates(g,U.scheduleMonth),monthDone=monthDates.filter(date=>S.att.some(a=>a.id===date+"_"+g.id)).length;
+ html+='<div class="sec"><h2>جدول الحصص الشهري</h2><span class="chip">'+monthDone+'/'+monthDates.length+' مسجل</span></div><div class="field"><label for="scheduleM">الشهر</label><input id="scheduleM" type="month" value="'+esc(U.scheduleMonth)+'"></div>';
+ html+='<div class="card s">المواعيد بتتولد تلقائيًا من أيام وميعاد المجموعة. تقدر تدخل بيانات الحضور الورقية لأي يوم في الشهر، وتعدلها بعد كده أنت والسكرتارية.</div><div class="list">';
+ if(monthDates.length)monthDates.forEach(date=>{const a=S.att.find(x=>x.id===date+"_"+g.id),marks=a?.marks||{},p=Object.values(marks).filter(v=>v==="p").length,ab=Object.values(marks).filter(v=>v==="a").length,weekday=new Date(date+"T12:00:00").toLocaleDateString("ar-EG",{weekday:"long"});html+='<button class="row" data-act="scheduleEdit" data-date="'+date+'" data-id="'+esc(g.id)+'"><div class="grow"><div class="t">'+fmtD(date)+' · '+weekday+(date===today()?' <span class="chip ok">اليوم</span>':'')+'</div><div class="s">'+(g.time?esc(fmtT(g.time))+' · ':'')+(a?p+' حاضر · '+ab+' غائب':'لم يسجل الحضور بعد')+'</div></div><span class="chip '+(a?'ok':'warn')+'">'+(a?'تعديل':'تسجيل')+'</span></button>';});
+ else html+='<div class="card empty">حدد أيام الحصص من تعديل المجموعة لعرض الجدول.</div>';
+ html+='</div><div class="sec"><h2>أبرز الطلاب</h2></div><div class="list">';
+
  if(topP)html+='<div class="row"><div class="grow"><div class="t">الأكثر حضورًا: '+esc(topP.s.name)+'</div><div class="s">'+topP.present+' حضور · '+topP.pct+'%</div></div></div>';
  if(topA)html+='<div class="row"><div class="grow"><div class="t">الأكثر غيابًا: '+esc(topA.s.name)+'</div><div class="s">'+topA.absent+' غياب · '+topA.pct+'% حضور</div></div></div>';
  if(topG)html+='<div class="row"><div class="grow"><div class="t">أعلى متوسط درجات: '+esc(topG.s.name)+'</div><div class="s">'+topG.avg+'%</div></div></div>';
@@ -372,7 +393,7 @@ function vGuest(){
 /* ---------- render ---------- */
 function render(){
   const a=document.activeElement;
-  if(a&&a.closest&&a.closest("#main")&&/INPUT|TEXTAREA/.test(a.tagName)&&a.id!=="attD"&&a.id!=="payM"){dirty=true;return}
+  if(a&&a.closest&&a.closest("#main")&&/INPUT|TEXTAREA/.test(a.tagName)&&a.id!=="attD"&&a.id!=="payM"&&a.id!=="scheduleM"){dirty=true;return}
   dirty=false;const M=$("#main");
   const out=$("#abLogout");
   if(out)out.hidden=!db;
@@ -469,6 +490,10 @@ const A={
         await db.doc("students/"+uid("s")).set({name:n,groupId:gid,phone:"",parentPhone:"",fee:300,code:newCode()});
     },"تمت إضافة بيانات تجريبية");
   },
+  scheduleEdit:d=>{const g=grp(d.id);if(g)scheduleAttendanceSheet(g,d.date)},
+  scheduleMark:d=>{const key=U.attDate+"|"+U.attGroup,m=U.draft[key]||(U.draft[key]={});m[d.id]=m[d.id]===d.v?undefined:d.v;if(!m[d.id])delete m[d.id];const g=grp(U.attGroup);if(g)scheduleAttendanceSheet(g,U.attDate,true)},
+  scheduleAllP:()=>{const key=U.attDate+"|"+U.attGroup,m=U.draft[key]||(U.draft[key]={});S.students.filter(s=>s.groupId===U.attGroup).forEach(s=>m[s.id]="p");const g=grp(U.attGroup);if(g)scheduleAttendanceSheet(g,U.attDate,true)},
+  scheduleSave:async()=>{const key=U.attDate+"|"+U.attGroup,g=grp(U.attGroup);if(!g)return;const ok=await save(()=>db.doc("att/"+U.attDate+"_"+U.attGroup).set({date:U.attDate,groupId:U.attGroup,marks:U.draft[key]||{}}),"تم حفظ الحضور");if(ok){closeSheet();render()}},
   takeAtt:d=>{U.attGroup=d.g;U.attDate=today();U.tab="att";render();scrollTo(0,0)},
   mark:d=>{const k=U.attDate+"|"+U.attGroup,m=U.draft[k];m[d.id]=m[d.id]===d.v?undefined:d.v;if(!m[d.id])delete m[d.id];render()},
   allP:()=>{const k=U.attDate+"|"+U.attGroup;S.students.filter(s=>s.groupId===U.attGroup).forEach(s=>U.draft[k][s.id]="p");render()},
@@ -530,6 +555,7 @@ document.addEventListener("change",e=>{
   if(i==="attG"){U.attGroup=e.target.value;render()}
   else if(i==="attD"){U.attDate=e.target.value||today();render()}
   else if(i==="payM"){U.payMonth=e.target.value||curMonth();render()}
+  else if(i==="scheduleM"){U.scheduleMonth=e.target.value||"2026-12";render()}
   else if(i==="payF"){U.payFilter=e.target.value;render()}
   else if(i==="grF"){U.grFilter=e.target.value;render()}
   else if(i==="eG"&&EX){document.querySelectorAll("[data-sc]").forEach(x=>{if(x.value!=="")EX.vals[x.dataset.sc]=x.value});EX.groupId=e.target.value;eList()}
