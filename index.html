@@ -544,9 +544,9 @@ const A={
   stuSave:async d=>{
     const name=val("sN");if(!name)return toast("اكتب اسم الطالب");
     const old=S.students.find(s=>s.id===d.id)||{},id=d.id||uid("s");
-    const o={name,groupId:val("sG"),phone:val("sP").replace(/[\\s()-]/g,""),parentPhone:val("sPP").replace(/[\\s()-]/g,""),fee:userRole==="secretary"?(old.fee||0):(Number(val("sF"))||0),code:old.code||newCode(),studentNote:userRole==="teacher"?val("sStudentNote"):old.studentNote||""};
+    const o={name,groupId:val("sG"),phone:val("sP").replace(/[\s()-]/g,""),parentPhone:val("sPP").replace(/[\s()-]/g,""),fee:userRole==="secretary"?(old.fee||0):(Number(val("sF"))||0),code:old.code||newCode(),studentNote:userRole==="teacher"?val("sStudentNote"):old.studentNote||""};
     const password=val("sLoginPass");
-    if(!/^01[0125]\\d{8}$/.test(o.phone))return toast("اكتب رقم موبايل الطالب المصري الصحيح");
+    if(!/^01[0125]\d{8}$/.test(o.phone))return toast("اكتب رقم موبايل الطالب المصري الصحيح");
     if(!d.id&&password.length<8)return toast("اكتب كلمة مرور 8 أحرف على الأقل");
     if(password&&password.length<8)return toast("كلمة المرور لازم تكون 8 أحرف على الأقل");
     if(await save(async()=>{await db.doc("students/"+id).set(o);if(password){const client=window.ABCloud?.client;if(!client)throw Error("خدمة الدخول غير جاهزة");const {data,error}=await client.functions.invoke("academy-auth",{body:{action:"set_student_password",student_id:id,phone:o.phone,password,display_name:name}});if(error||data?.error)throw Error(data?.error||error.message||"student_login_failed")}},"تم حفظ بيانات الطالب وتجهيز الدخول"))closeSheet();
@@ -645,7 +645,7 @@ document.addEventListener("submit",async e=>{
  if(e.target.id!=="abAuthForm")return;
  e.preventDefault();
  const client=window.ABCloud&&window.ABCloud.client;if(!client)return toast("خدمة الدخول لسه بتحمّل");
- const mode=$("#abMode").value,phone=$("#abPhone").value.replace(/[\\s()-]/g,""),password=$("#abPassword").value,email=phone+"@abacademy.invalid",button=$("#abAuthSubmit");
+ const mode=$("#abMode").value,phone=$("#abPhone").value.replace(/[\s()-]/g,""),password=$("#abPassword").value,email=phone+"@abacademy.invalid",button=$("#abAuthSubmit");
  button.disabled=true;button.textContent="جاري التنفيذ…";
  try{
   if(mode==="bootstrap"){
