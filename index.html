@@ -394,7 +394,18 @@ function vPor(){
   <div class="list">${S.students.length?S.students.slice().sort((a,b)=>a.name.localeCompare(b.name,"ar")).map(s=>`<div class="row"><div class="grow"><div class="t">${esc(s.name)}</div><span class="code">${esc(s.code||"—")}</span></div><button class="btn sm ghost" data-act="sendCode" data-id="${esc(s.id)}">نسخ رسالة</button></div>`).join(""):`<div class="card empty">أضف طلاب الأول.</div>`}</div>`;
 }
 function vDemoStudent(){const s=S.students.find(x=>x.phone==="01000000001");return s?(`<div class="sec"><h2>حساب الطالب التجريبي</h2><span class="chip ok">طالب</span></div>`+card(summary(s))+`<div class="card"><div class="s">ده حساب تجريبي للعرض فقط. بياناته محفوظة على نفس الجهاز.</div></div>`):`<div class="card empty">ملف الطالب التجريبي غير موجود.</div>`}
-function vStudentAccount(){return studentSummary?(`<div class="sec"><h2>بوابة الطالب</h2><span class="chip ok">طالب</span></div>`+card(studentSummary)):`<div class="card empty"><h3>ملف الطالب غير مربوط</h3><p>تواصل مع المدرّس للتأكد من تسجيل رقم موبايلك في ملف الطالب.</p></div>`;}
+function vStudentAccount(){
+ if(!studentSummary)return `<div class="card empty"><h3>ملف الطالب غير مربوط</h3><p>تواصل مع المدرّس أو السكرتارية للتأكد من رقم الموبايل المسجل.</p></div>`;
+ const x=studentSummary,days=Array.isArray(x.groupDays)?x.groupDays:[],dayNames=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+ const att=x.attendance||[],grades=x.grades||[],payments=x.payments||[];
+ const rows=(arr,empty,renderRow)=>arr.length?arr.map(renderRow).join(""):`<div class="card empty">${empty}</div>`;
+ return `<div class="sec"><h2>بوابة الطالب وولي الأمر</h2><span class="chip ok">عرض بياناتك</span></div>
+ ${card({name:x.name,group:x.group,present:x.present,total:x.total,attPct:x.attPct,fee:x.fee,paid:x.paidCurrentMonth})}
+ <div class="card"><h3>بيانات الطالب</h3><div class="s">رقم الطالب: <b class="mono">${esc(x.phone||"—")}</b></div><div class="s">رقم ولي الأمر: <b class="mono">${esc(x.parentPhone||"—")}</b></div><div class="s">المجموعة: <b>${esc(x.group||"غير محددة")}</b></div><div class="s">مواعيد الحصص: <b>${days.length?days.map(d=>dayNames[Number(d)]||"").filter(Boolean).join(" - "):"غير محددة"} ${x.groupTime?" · "+esc(fmtT(x.groupTime)):""}</b></div><div class="s">المصاريف الشهرية: <b>${Number(x.fee)||0} ج</b> · ${x.paidCurrentMonth?"مدفوعة هذا الشهر":"لم تُسدد هذا الشهر"}</div>${x.studentNote?`<div class="divider"></div><h3>ملاحظة المدرس</h3><p>${esc(x.studentNote)}</p>`:""}</div>
+ <div class="sec"><h3>سجل الحضور والغياب</h3><span class="chip">${att.length} حصة</span></div><div class="list">${rows(att,"لا يوجد سجل حضور حتى الآن.",a=>`<div class="row"><div class="grow"><div class="t">${esc(fmtD(a.date))}</div><div class="s">${esc(a.groupName||"")}</div></div><span class="chip ${a.present?"ok":"bad"}">${a.present?"حاضر":"غائب"}</span></div>`)}</div>
+ <div class="sec"><h3>الدرجات والتقييمات</h3><span class="chip">${grades.length} تقييم</span></div><div class="list">${rows(grades,"لا توجد درجات مسجلة.",g=>`<div class="row"><div class="grow"><div class="t">${esc(g.title||"تقييم")}</div><div class="s">${esc(fmtD(g.date))}</div></div><b class="mono">${esc(g.score??"—")}/${esc(g.max??"—")}</b></div>`)}</div>
+ <div class="sec"><h3>سجل المدفوعات</h3><span class="chip">${payments.length} عملية</span></div><div class="list">${rows(payments,"لا توجد مدفوعات مسجلة.",p=>`<div class="row"><div class="grow"><div class="t">${esc(p.month||"")}</div><div class="s">${p.date?esc(fmtD(p.date)):""}</div></div><b class="mono">${Number(p.amount)||0} ج</b></div>`)}</div>`;
+}
 function vGuest(){
   return `<div class="card"><div class="t">متابعة الطالب</div><p class="s" style="margin:4px 0 10px">ادخل كود المتابعة اللي استلمته من المدرس.</p>
   <div style="display:flex;gap:8px"><input class="search" id="gCode" dir="ltr" placeholder="مثال: k7m2xa" autocomplete="off" autocapitalize="none"><button class="btn" data-act="gLook">عرض</button></div>
@@ -444,6 +455,8 @@ function stuSheet(s){
   <div class="two"><div class="field"><label for="sP">موبايل الطالب</label><input id="sP" type="tel" dir="ltr" value="${esc(s.phone||"")}"></div>
   <div class="field"><label for="sPP">موبايل ولي الأمر</label><input id="sPP" type="tel" dir="ltr" value="${esc(s.parentPhone||"")}"></div></div>
   ${userRole!=="secretary"?`<div class="field"><label for="sF">المصاريف الشهرية (ج)</label><input id="sF" type="number" inputmode="numeric" min="0" value="${esc(s.fee||"")}"></div>`:""}
+  <div class="field"><label for="sLoginPass">كلمة مرور دخول الطالب ${s.id?"(اتركها فارغة لو مش هتغيرها)":"(مطلوبة لإنشاء الدخول)"}</label><input id="sLoginPass" type="password" minlength="8" maxlength="72" autocomplete="new-password" placeholder="8 أحرف على الأقل" ${s.id?"":"required"}></div>
+  <div class="field"><label for="sStudentNote">ملاحظة تظهر للطالب وولي الأمر</label><textarea id="sStudentNote" rows="3" placeholder="ملاحظة من المدرس">${esc(s.studentNote||"")}</textarea></div>
   <div class="acts"><button class="btn" data-act="stuSave" data-id="${esc(s.id||"")}">حفظ</button><button class="btn line" data-act="close">إلغاء</button></div>`);
 }
 function studentFullReportHtml(s){
@@ -531,8 +544,12 @@ const A={
   stuSave:async d=>{
     const name=val("sN");if(!name)return toast("اكتب اسم الطالب");
     const old=S.students.find(s=>s.id===d.id)||{},id=d.id||uid("s");
-    const o={name,groupId:val("sG"),phone:val("sP"),parentPhone:val("sPP"),fee:userRole==="secretary"?(old.fee||0):(Number(val("sF"))||0),code:old.code||newCode()};
-    if(await save(()=>db.doc("students/"+id).set(o),"تم الحفظ"))closeSheet();
+    const o={name,groupId:val("sG"),phone:val("sP").replace(/[\\s()-]/g,""),parentPhone:val("sPP").replace(/[\\s()-]/g,""),fee:userRole==="secretary"?(old.fee||0):(Number(val("sF"))||0),code:old.code||newCode(),studentNote:userRole==="teacher"?val("sStudentNote"):old.studentNote||""};
+    const password=val("sLoginPass");
+    if(!/^01[0125]\\d{8}$/.test(o.phone))return toast("اكتب رقم موبايل الطالب المصري الصحيح");
+    if(!d.id&&password.length<8)return toast("اكتب كلمة مرور 8 أحرف على الأقل");
+    if(password&&password.length<8)return toast("كلمة المرور لازم تكون 8 أحرف على الأقل");
+    if(await save(async()=>{await db.doc("students/"+id).set(o);if(password){const client=window.ABCloud?.client;if(!client)throw Error("خدمة الدخول غير جاهزة");const {data,error}=await client.functions.invoke("academy-auth",{body:{action:"set_student_password",student_id:id,phone:o.phone,password,display_name:name}});if(error||data?.error)throw Error(data?.error||error.message||"student_login_failed")}},"تم حفظ بيانات الطالب وتجهيز الدخول"))closeSheet();
   },
   stuDel:async d=>{
     if(A._c!==d.id){A._c=d.id;document.querySelector('[data-act=stuDel]').textContent="اضغط للتأكيد";return}
