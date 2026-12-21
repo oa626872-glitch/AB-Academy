@@ -129,7 +129,7 @@ window.__abInitCloud=function(){
  window.ABAcademyDB={doc,collection,
   async exportData(){
    const ctx=await academyContext();
-   const backup={students:{},groups:{},att:{},grades:{},pays:{},portal:{}};
+   const backup={students:{},groups:{},att:{},grades:{},pays:{},portal:{},staff_notes:{}};
    for(const name of Object.keys(backup)){
     const {data,error}=await client.from("records").select("id,data").eq("owner_id",ctx.ownerId).eq("collection",name);
     if(error)throw error;
@@ -138,7 +138,7 @@ window.__abInitCloud=function(){
    return JSON.stringify(backup,null,2);
   },
   async importData(raw){
-   const v=JSON.parse(raw),allowed=["students","groups","att","grades","pays","portal"];
+   const v=JSON.parse(raw),allowed=["students","groups","att","grades","pays","portal","staff_notes"];
    if(!v||typeof v!=="object"||Array.isArray(v)||!allowed.some(k=>v[k]&&typeof v[k]==="object"&&!Array.isArray(v[k])))throw Error("invalid backup");
    const ctx=await academyContext();
    for(const name of allowed){
