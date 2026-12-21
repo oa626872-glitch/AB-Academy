@@ -278,9 +278,9 @@ function render(){
   if(!teacher){M.innerHTML=demoMode&&demoRole==="student"?vDemoStudent():vGuest();return}
   $("#tabs").hidden=false;
   $("#tabs .tabs-in").innerHTML=TABS.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}">${l}</button>`).join("");
-  if(U.ready<5&&!U.slow){M.innerHTML=`<div class="empty">جاري التحميل…</div>`;return}
+  const loadingNote=U.ready<5?`<div class="card s">جاري تحميل البيانات السحابية… يمكنك استخدام واجهة الأكاديمية الآن.</div>`:"";
   const v={home:vHome,att:vAtt,stu:vStu,gr:vGr,pay:vPay,por:vPor}[U.tab];
-  M.innerHTML=(U.slow&&U.ready<5?`<div class="card s">التحميل أبطأ من المعتاد، البيانات ممكن تكون قديمة.</div>`:"")+v();
+  M.innerHTML=loadingNote+(U.slow&&U.ready<5?`<div class="card s">الاتصال بالبيانات السحابية بطيء؛ قد لا تظهر البيانات حتى يكتمل الاتصال.</div>`:"")+v();
 }
 document.addEventListener("focusout",()=>{setTimeout(()=>{if(dirty)render()},50)});
 
