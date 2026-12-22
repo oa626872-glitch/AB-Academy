@@ -88,6 +88,16 @@ button.row{cursor:pointer}
 .mono{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:plaintext}
 .code{font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;font-weight:700;direction:ltr;display:inline-block}
 @media (prefers-reduced-motion:no-preference){.panel{animation:up .2s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.4}}}
+
+/* Mobile chemistry tutor */
+#chemFab{position:fixed;z-index:35;right:max(16px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 78px);border:0;border-radius:999px;padding:12px 17px;background:#10201f;color:#fff;font-weight:800;box-shadow:0 7px 24px #0003;cursor:pointer}
+#chemLog{height:min(42vh,390px);overflow:auto;display:flex;flex-direction:column;gap:10px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.chem-bubble{max-width:92%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
+.chem-bubble.user{align-self:flex-start;background:var(--accent-soft);color:var(--fg);border-bottom-right-radius:4px}
+.chem-bubble.model{align-self:flex-end;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px}
+.chem-meta{font-size:11px;color:var(--muted);margin-bottom:3px}
+#chemInput{width:100%;min-height:76px;resize:vertical;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font:inherit}
+.chem-actions{display:flex;gap:8px;align-items:center}
 </style>
 
 <div id="app" dir="rtl" lang="ar">
@@ -98,6 +108,7 @@ button.row{cursor:pointer}
   <main id="main" class="view"><div class="empty">جاري التحميل…</div></main>
   <nav class="tabs" id="tabs" hidden><div class="tabs-in"></div></nav>
 </div>
+<button id="chemFab" type="button" data-act="chemOpen" hidden>🧪 مساعد الكيمياء</button>
 <div id="sheet" dir="rtl" lang="ar" hidden><div class="scrim" data-act="close"></div><div class="panel" id="panel"></div></div>
 <div class="toast" id="toast" dir="rtl"></div>
 
@@ -514,7 +525,7 @@ function render(){
   const a=document.activeElement;
   if(a&&a.closest&&a.closest("#main")&&/INPUT|TEXTAREA/.test(a.tagName)&&a.id!=="attD"&&a.id!=="payM"&&a.id!=="scheduleM"){dirty=true;return}
   dirty=false;const M=$("#main");
-  const out=$("#abLogout");
+  const chemFab=$("#chemFab");if(chemFab)chemFab.hidden=!db||demoMode;const out=$("#abLogout");
   if(out)out.hidden=!db;const pushButton=$("#abPushToggle");if(pushButton){pushButton.hidden=!db||demoMode;if(!pushButton.dataset.bound){pushButton.dataset.bound="1";pushButton.addEventListener("click",toggleDeviceNotifications)}}
   if(out&&!out.dataset.bound){out.dataset.bound="1";out.addEventListener("click",async()=>{out.disabled=true;out.textContent="جاري الخروج…";try{const client=window.ABCloud&&window.ABCloud.client;if(!client)throw Error("خدمة الدخول غير جاهزة");const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;showLogin("تم تسجيل الخروج من هذا الجهاز.");toast("تم تسجيل الخروج")}catch(e){out.disabled=false;out.textContent="تسجيل خروج";toast("تعذّر تسجيل الخروج")}})}
   if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>سجّل الدخول ببريد المدرّس لفتح الأكاديمية.</p></div>`;return}
@@ -594,8 +605,47 @@ function eList(){
   $("#eList").innerHTML=stu.length?stu.map(s=>`<div class="row" style="margin-bottom:6px"><div class="grow t">${esc(s.name)}</div><input type="number" inputmode="decimal" step="0.5" min="0" class="search" style="width:84px" data-sc="${esc(s.id)}" aria-label="درجة ${esc(s.name)}" value="${EX.vals[s.id]??""}"></div>`).join(""):`<div class="card empty">مفيش طلاب في المجموعة دي.</div>`;
 }
 
+/* ---------- chemistry tutor ---------- */
+let chemMessages=[],chemGrade=GRADES[2],chemBusy=false;
+function chemPaint(){
+ const log=$("#chemLog");if(!log)return;
+ const rows=chemMessages.length?chemMessages:[{role:"model",content:"أهلًا بيك في مساعد الكيمياء بتاع AB Academy 🧪\nاختار صفك واسألني في أي نقطة كيمياء، وهشرحلك بالمصري خطوة بخطوة مع المصطلحات العلمية بالإنجليزي."}];
+ log.innerHTML=rows.map(m=>'<div class="chem-bubble '+(m.role==="user"?"user":"model")+'"><div class="chem-meta">'+(m.role==="user"?"أنت":"مساعد الكيمياء")+'</div>'+esc(m.content)+'</div>').join("");
+ log.scrollTop=log.scrollHeight;
+}
+function chemOpen(){
+ if(!db||demoMode)return toast("سجّل الدخول بحساب الأكاديمية لاستخدام مساعد الكيمياء");
+ const roleLabel={teacher:"المدرّس",secretary:"الاسيستانت",student:"الطالب"}[userRole]||"مستخدم";
+ openSheet('<h2>🧪 مساعد الكيمياء</h2><div class="s">حساب '+roleLabel+' · شرح بالمصري ومصطلحات علمية بالإنجليزي</div><div class="field" style="margin-top:10px"><label for="chemGrade">الصف الدراسي</label><select id="chemGrade">'+GRADES.slice(0,3).map((g,i)=>'<option value="'+i+'" '+(chemGrade===g?'selected':'')+'>'+esc(g)+'</option>').join("")+'</select></div><div id="chemLog" aria-live="polite"></div><div class="field" style="margin-top:10px"><label for="chemInput">اكتب سؤالك في الكيمياء</label><textarea id="chemInput" rows="3" placeholder="مثال: اشرحلي الاتزان الكيميائي وحل مسألة عليه…"></textarea></div><div class="chem-actions"><button class="btn" id="chemSendBtn" data-act="chemSend">إرسال</button><button class="btn line" data-act="chemClear">محادثة جديدة</button><button class="btn line" data-act="close">إغلاق</button></div><p class="s" style="margin-top:8px">مساعد تعليمي؛ راجع خطوات المسائل مع المنهج وملاحظات المدرّس.</p>');
+ chemPaint();
+}
+async function chemSend(){
+ if(chemBusy)return;
+ const input=$("#chemInput"),question=input?.value.trim();
+ if(!question)return toast("اكتب سؤالك الأول");
+ if(question.length>3000)return toast("السؤال طويل جدًا؛ اختصره شوية");
+ const client=window.ABCloud?.client;if(!client)return toast("خدمة الدخول غير جاهزة");
+ chemGrade=$("#chemGrade")?.value==="0"?GRADES[0]:$("#chemGrade")?.value==="1"?GRADES[1]:GRADES[2];
+ chemMessages.push({role:"user",content:question});input.value="";chemPaint();
+ chemBusy=true;const btn=$("#chemSendBtn");if(btn){btn.disabled=true;btn.textContent="بيفكر…"}
+ try{
+  const {data,error}=await client.functions.invoke("chemistry-tutor",{body:{grade:chemGrade,messages:chemMessages.slice(-12)}});
+  if(error||data?.error)throw Error(data?.error||error?.message||"تعذّر الاتصال");
+  if(!data?.reply)throw Error("المساعد لم يرجع إجابة");
+  chemMessages.push({role:"model",content:String(data.reply)});
+ }catch(e){
+  chemMessages.pop();
+  const msg=String(e?.message||"");
+  toast(msg.includes("429")||msg.toLowerCase().includes("quota")?"وصلنا للحد المجاني المؤقت. جرّب بعد شوية.":"مساعد الكيمياء مش متصل حاليًا؛ راجع إعداد الخدمة وجرب تاني.");
+ }finally{
+  chemBusy=false;chemPaint();const b=$("#chemSendBtn");if(b){b.disabled=false;b.textContent="إرسال"}$("#chemInput")?.focus();
+ }
+}
 /* ---------- actions ---------- */
 const A={
+  chemOpen:()=>chemOpen(),
+  chemSend:()=>chemSend(),
+  chemClear:()=>{chemMessages=[];chemPaint();toast("بدأنا محادثة جديدة")},
   accountNew:()=>{if(userRole!=="teacher")return toast("إضافة الحسابات للمدرّس فقط");openSheet(`<h2>إدارة الحسابات</h2><button class="btn ghost" data-act="accountManage">عرض وحذف الحسابات الحالية</button><div style="height:12px"></div><h3>إضافة حساب جديد</h3><div class="field"><label for="aName">الاسم</label><input id="aName" required autocomplete="name" placeholder="اسم السكرتيرة أو الطالب"></div><div class="field"><label for="aRole">نوع الحساب</label><select id="aRole"><option value="secretary">سكرتارية</option><option value="student">طالب</option></select></div><div class="field"><label for="aPhone">رقم الموبايل (11 رقم)</label><input id="aPhone" type="tel" inputmode="numeric" dir="ltr" required maxlength="11" placeholder="01xxxxxxxxx"></div><div class="field"><label for="aPassword">كلمة المرور (8 أحرف على الأقل)</label><input id="aPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="اكتب كلمة مرور قوية"></div><p class="s">لازم رقم الموبايل وكلمة المرور يكونوا موجودين علشان الحساب يتعمل ويقدر يسجل دخول.</p><button class="btn" data-act="accountCreate">إنشاء الحساب</button><button class="btn line" data-act="close">إلغاء</button>`);},
   accountCreate:async()=>{if(userRole!=="teacher")return toast("إضافة الحسابات للمدرّس فقط");const client=window.ABCloud?.client;if(!client)return toast("خدمة الدخول غير جاهزة");const name=val("aName"),phone=val("aPhone").replace(/[\s()-]/g,""),password=val("aPassword"),role=val("aRole");if(!name)return toast("اكتب اسم السكرتيرة");if(!/^01[0125]\d{8}$/.test(phone))return toast("اكتب رقم موبايل مصري صحيح من 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015");if(password.length<8)return toast("كلمة المرور لازم تكون 8 أحرف على الأقل");const btn=document.querySelector("[data-act=accountCreate]");if(btn){btn.disabled=true;btn.textContent="جاري إنشاء الحساب…"}const {data,error}=await client.functions.invoke("academy-auth",{body:{action:"create_user",display_name:name,role,phone,password}});if(error||data?.error){if(btn){btn.disabled=false;btn.textContent="إنشاء الحساب"}const msg=data?.error||error.message||"خطأ غير معروف";const ar=msg.includes("already")?"رقم الموبايل ده عليه حساب بالفعل":msg.includes("student_record")?"أضف الطالب في قائمة الطلاب الأول وبعدها أنشئ حسابه":msg.includes("teacher_only")?"لازم تدخل بحساب المدرّس":msg.includes("invalid_egyptian_phone")?"رقم الموبايل غير صحيح":msg.includes("password")?"كلمة المرور قصيرة":msg;return toast("تعذّر إنشاء الحساب: "+ar)}toast("تم إنشاء حساب "+name+" بنجاح");closeSheet();},
   close:()=>closeSheet(),
@@ -712,7 +762,7 @@ document.addEventListener("change",e=>{
 });
 document.addEventListener("input",e=>{if(e.target.id==="stuQ"){U.q=e.target.value;$("#stuList").innerHTML=stuListHtml()}});
 document.addEventListener("change",e=>{if(e.target.id==="backupFile"&&e.target.files?.[0]){const file=e.target.files[0],reader=new FileReader();reader.onload=async()=>{try{await db.importData(String(reader.result));toast("تمت استعادة النسخة");e.target.value=""}catch(err){toast("تعذّرت استعادة النسخة: راجع الملف والاتصال")}};reader.readAsText(file)}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet();if(e.key==="Enter"&&e.target.id==="gCode")A.gLook()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet();if(e.key==="Enter"&&e.target.id==="gCode")A.gLook();if(e.key==="Enter"&&e.target.id==="chemInput"&&!e.shiftKey){e.preventDefault();A.chemSend()}});
 
 /* ---------- cloud authentication and boot ---------- */
 function showLogin(message="") {
