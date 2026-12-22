@@ -1,4 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102b3a"/><stop offset="1" stop-color="#087f78"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0b3"/><stop offset="1" stop-color="#e8b95c"/></linearGradient><filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#041c25" flood-opacity=".28"/></filter></defs>
-<rect width="512" height="512" rx="116" fill="url(#bg)"/><circle cx="256" cy="245" r="174" fill="none" stroke="#ffffff" stroke-opacity=".12" stroke-width="3"/><path d="M110 354V166q0-18 18-18h256q18 0 18 18v188q0 18-18 18H128q-18 0-18-18Z" fill="#ffffff" fill-opacity=".07" stroke="#ffffff" stroke-opacity=".22" stroke-width="4"/>
-<g filter="url(#shadow)"><path d="M151 184q57-23 105 13 48-36 105-13v146q-57-22-105 14-48-36-105-14Z" fill="none" stroke="#fff" stroke-width="13" stroke-linejoin="round"/><path d="M256 198v146" stroke="url(#gold)" stroke-width="9" stroke-linecap="round"/><path d="M179 220q30-9 53 2M179 250q30-9 53 2M280 222q24-11 53-2M280 252q24-11 53-2" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="7" stroke-linecap="round"/><path d="m350 111 9 25 25 9-25 9-9 25-9-25-25-9 25-9Z" fill="url(#gold)"/></g><text x="256" y="430" text-anchor="middle" font-family="Arial,sans-serif" font-size="42" font-weight="800" letter-spacing="5" fill="#fff">AB</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+<title id="title">AB — Ahmed Blasy</title><desc id="desc">An original infinity-inspired monogram combining the initials A and B for Ahmed Blasy.</desc>
+<defs>
+ <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8fffea"/><stop offset=".24" stop-color="#16d5c2"/><stop offset=".62" stop-color="#087d91"/><stop offset="1" stop-color="#063b63"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1bd"/><stop offset=".28" stop-color="#f4c66c"/><stop offset=".68" stop-color="#bd812e"/><stop offset="1" stop-color="#fff0b1"/></linearGradient>
+ <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#163c69"/><stop offset=".5" stop-color="#071b3d"/><stop offset="1" stop-color="#020d25"/></linearGradient>
+ <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".75"/><stop offset=".42" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18"/></filter>
+</defs>
+<ellipse cx="510" cy="815" rx="330" ry="45" fill="#00bcae" opacity=".18" filter="url(#shadow)"/>
+<!-- A: sculpted, unmistakable left initial -->
+<path d="M145 744 365 235 Q390 176 431 235 L625 681 Q644 728 603 750 Q560 771 538 723 L472 576 317 576 258 724 Q237 775 188 759 Q130 745 145 744Z" fill="url(#gold)" stroke="#fff0bd" stroke-width="9" stroke-linejoin="round"/>
+<path d="M331 526 395 373 459 526Z" fill="#071b3d"/>
+<path d="M286 606 472 606 493 652 267 652Z" fill="url(#gold)" opacity=".95"/>
+<!-- B: continuous twin-bowl letter on the right -->
+<path d="M535 245 Q535 196 586 196 H725 Q884 196 884 333 Q884 432 804 466 Q918 493 918 618 Q918 777 746 777 H572 Q520 777 520 725Z" fill="url(#navy)" stroke="url(#gold)" stroke-width="13" stroke-linejoin="round"/>
+<path d="M632 296 H727 Q803 296 803 355 Q803 414 726 414 H632Z M632 515 H746 Q827 515 827 595 Q827 675 744 675 H632Z" fill="#06172f" stroke="#147f91" stroke-width="7"/>
+<!-- Infinity ribbon crossing both initials, the evolving / connected learning idea -->
+<path d="M104 536 C196 324 363 322 510 520 C658 718 824 719 919 506 C824 294 658 294 510 492 C363 690 196 690 104 536Z" fill="none" stroke="#03152f" stroke-width="91" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M104 536 C196 324 363 322 510 520 C658 718 824 719 919 506 C824 294 658 294 510 492 C363 690 196 690 104 536Z" fill="none" stroke="url(#teal)" stroke-width="69" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M112 520 C204 341 360 342 500 528 C657 737 824 710 911 508" fill="none" stroke="url(#shine)" stroke-width="9" stroke-linecap="round" opacity=".75"/>
+<path d="M111 548 C207 704 365 675 510 492 C661 302 817 302 910 493" fill="none" stroke="#b9fff4" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+</svg>
