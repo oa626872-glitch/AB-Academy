@@ -549,11 +549,12 @@ function closeSheet(){$("#sheet").hidden=true;$("#panel").innerHTML=""}
 const val=id=>{const e=$("#"+id);return e?e.value.trim():""};
 
 function groupSheet(g){
-  g=g||{};const ds=g.days||[];
+  g=g||{};const ds=(g.days||[]).map(Number);
   openSheet(`<h2>${g.id?"تعديل المجموعة":"مجموعة جديدة"}</h2>
   <div class="field"><label for="gN">اسم المجموعة</label><input id="gN" value="${esc(g.name||"")}" placeholder="مثال: ثالثة ثانوي - السبت والثلاثاء"></div>
   <div class="field"><label for="gG">الصف</label><select id="gG">${GRADES.map(x=>`<option ${x===g.grade?"selected":""}>${x}</option>`).join("")}</select></div>
-  <div class="field"><label>أيام الحصة</label><div class="days">${DAYS.map((d,i)=>`<label><input type="checkbox" name="gd" value="${i}" ${ds.includes(i)?"checked":""}> ${d}</label>`).join("")}</div></div>
+  <div class="field"><label>أيام الحصة</label><div class="days">${DAYS.map((d,i)=>i===5?"":`<label><input type="checkbox" name="gd" value="${i}" ${ds.includes(i)?"checked":""}> ${d}</label>`).join("")}</div></div>
+  <div class="field"><label style="display:flex;align-items:center;gap:8px"><input id="gFriday" type="checkbox" ${ds.includes(5)?"checked":""}> حصة الجمعة (اختياري)</label><small class="s">فعّلها للمجموعة التي لديها حصة يوم الجمعة فقط.</small></div>
   <div class="field"><label for="gT">الميعاد</label><input id="gT" type="time" value="${esc(g.time||"")}"></div>
   <div class="acts"><button class="btn" data-act="groupSave" data-id="${esc(g.id||"")}">حفظ</button><button class="btn line" data-act="close">إلغاء</button>${g.id?`<button class="btn danger" data-act="groupDel" data-id="${esc(g.id)}">حذف</button>`:""}</div>`);
 }
@@ -668,7 +669,7 @@ const A={
   groupEdit:d=>groupSheet(grp(d.id)),
   groupSave:async d=>{
     const name=val("gN");if(!name)return toast("اكتب اسم المجموعة");
-    const days=[...document.querySelectorAll('input[name=gd]:checked')].map(c=>+c.value),id=d.id||uid("g");
+    const days=[...document.querySelectorAll('input[name=gd]:checked')].map(c=>+c.value);if($("#gFriday")?.checked)days.push(5);const id=d.id||uid("g");
     if(await save(()=>db.doc("groups/"+id).set({name,grade:val("gG"),days,time:val("gT")}),"تم الحفظ")){U.attGroup=id;closeSheet()}
   },
   groupDel:async d=>{
