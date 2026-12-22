@@ -173,7 +173,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const newCode=()=>{const a="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
 
 const S={students:[],groups:[],att:[],grades:[],pays:[],staffNotes:[]};
-const U={tab:"home",attGroup:"",attDate:today(),draft:{},q:"",payMonth:curMonth(),payFilter:"all",payGroup:"all",grFilter:"all",groupView:"",scheduleMonth:"2026-12",ready:0,slow:false};
+const U={tab:"home",attGroup:"",attDate:today(),draft:{},q:"",payMonth:curMonth(),payFilter:"all",payGroup:"all",grFilter:"all",groupView:"",scheduleMonth:"2026-12",absMonth:curMonth(),ready:0,slow:false};
 let db=null,teacher=false,dirty=false,portalDoc=null,portalMsg="",demoMode=false,demoRole="",userRole="",studentSummary=null,reportSecretaryTotal=null;
 
 const DEMO_KEY="ab_academy_demo_v1";
@@ -320,6 +320,22 @@ function vGr(){
   return `<div style="display:flex;gap:8px"><select class="search" id="grF" aria-label="المجموعة"><option value="all">كل المجموعات</option>${S.groups.map(g=>`<option value="${esc(g.id)}" ${g.id===U.grFilter?"selected":""}>${esc(g.name)}</option>`).join("")}</select><button class="btn" data-act="exNew">امتحان جديد</button></div>
   <div class="list">${ex.length?ex.map(e=>{const g=grp(e.groupId);return `<button class="row" data-act="exOpen" data-id="${esc(e.id)}"><div class="grow"><div class="t">${esc(e.title)}</div><div class="s">${esc(g?g.name:"")} · ${esc(fmtD(e.date))} · من ${esc(e.max)}</div></div><div style="text-align:left"><b class="mono">${Math.round(e.sum/e.n*100)}%</b><div class="s">${e.n} طالب</div></div></button>`}).join(""):`<div class="card empty"><h3>مفيش امتحانات</h3><p>سجّل كويز أو امتحان وادخل درجات الطلاب مرة واحدة.</p></div>`}</div>`;
 }
+function vAbsences(){
+ const month=U.absMonth||curMonth();
+ let html='<div class="sec"><h2>غياب الطلاب بالتواريخ</h2><span class="chip">'+esc(month)+'</span></div><div class="field"><label for="absM">الشهر</label><input id="absM" type="month" value="'+esc(month)+'"></div>';
+ if(!S.groups.length)return html+'<div class="card empty">لا توجد مجموعات مسجلة.</div>';
+ S.groups.forEach(g=>{
+  const dates=monthSessionDates(g,month),students=S.students.filter(s=>s.groupId===g.id).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+  html+='<div class="card"><div class="sec"><h3>'+esc(g.name)+'</h3><span class="chip">'+dates.length+' حصة</span></div><div class="s">'+((g.days||[]).map(d=>DAYS[d]).join(' و ')||'الأيام غير المحددة')+(g.time?' · '+esc(fmtT(g.time)):'')+'</div><div class="list">';
+  if(!dates.length)html+='<div class="s">لا توجد أيام حصة محددة لهذه المجموعة خلال الشهر.</div>';
+  dates.forEach(date=>{
+   const a=S.att.find(x=>x.id===date+'_'+g.id),marks=a?.marks||{},absent=students.filter(s=>marks[s.id]==='a'),present=students.filter(s=>marks[s.id]==='p').length,weekday=new Date(date+'T12:00:00').toLocaleDateString('ar-EG',{weekday:'long'});
+   html+='<button class="row" data-act="scheduleEdit" data-date="'+date+'" data-id="'+esc(g.id)+'"><div class="grow"><div class="t">'+fmtD(date)+' · '+weekday+'</div><div class="s">'+(a?(absent.length?('الغائبون: '+absent.map(s=>esc(s.name)).join('، ')):'لا يوجد غياب مسجل'):'لم يتم تسجيل الحضور بعد')+'</div></div><span class="chip '+(a?(absent.length?'bad':'ok'):'warn')+'">'+(a?(absent.length+' غياب · '+present+' حضور'):'تسجيل')+'</span></button>';
+  });
+  html+='</div></div>';
+ });
+ return html;
+}
 function vPay(){
   const m=U.payMonth,allStudents=[...S.students].sort((a,b)=>a.name.localeCompare(b.name,"ar")),payers=allStudents.filter(s=>(Number(s.fee)||0)>0);
   const exp=payers.reduce((a,s)=>a+(Number(s.fee)||0),0),got=S.pays.filter(p=>p.month===m).reduce((a,p)=>a+(Number(p.amount)||0),0);
@@ -424,12 +440,12 @@ function render(){
   if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>سجّل الدخول ببريد المدرّس لفتح الأكاديمية.</p></div>`;return}
   if(!teacher){M.innerHTML=userRole==="student"?vStudentAccount():(demoMode&&demoRole==="student"?vDemoStudent():vGuest());return}
   $("#tabs").hidden=false;
-  const visibleTabs=userRole==="secretary"?TABS.filter(([k])=>k!=="por"):TABS;
+  const visibleTabs=userRole==="secretary"?[...TABS.filter(([k])=>k!=="por"),["abs","الغياب"]]:TABS;
   if(userRole==="secretary"&&U.tab==="por")U.tab="home";
   $("#tabs .tabs-in").innerHTML=visibleTabs.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}">${l}</button>`).join("")+(userRole==="teacher"?`<button class="tab" data-act="accountNew">الحسابات</button>`:"");
   const expectedReady=6;
   const loadingNote=U.ready<expectedReady?`<div class="card s">جاري تحميل البيانات السحابية… يمكنك استخدام واجهة الأكاديمية الآن.</div>`:"";
-  const v={home:vHome,groups:vGroups,att:vAtt,stu:vStu,gr:vGr,pay:vPay,por:vPor}[U.tab]||vHome;
+  const v={home:vHome,groups:vGroups,att:vAtt,stu:vStu,gr:vGr,pay:vPay,por:vPor,abs:vAbsences}[U.tab]||vHome;
   M.innerHTML=loadingNote+(U.slow&&U.ready<expectedReady?`<div class="card s">الاتصال بالبيانات السحابية بطيء؛ قد لا تظهر البيانات حتى يكتمل الاتصال.</div>`:"")+v();
 }
 document.addEventListener("focusout",()=>{setTimeout(()=>{if(dirty)render()},50)});
@@ -602,6 +618,7 @@ document.addEventListener("change",e=>{
   else if(i==="attD"){U.attDate=e.target.value||today();render()}
   else if(i==="payM"){U.payMonth=e.target.value||curMonth();render()}
   else if(i==="scheduleM"){U.scheduleMonth=e.target.value||"2026-12";render()}
+   else if(i==="absM"){U.absMonth=e.target.value||curMonth();render()}
   else if(i==="payF"){U.payFilter=e.target.value;render()}
   else if(i==="payG"){U.payGroup=e.target.value;render()}
   else if(i==="grF"){U.grFilter=e.target.value;render()}
