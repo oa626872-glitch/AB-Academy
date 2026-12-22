@@ -1,4 +1,4 @@
-const CACHE="ab-academy-v9";
+const CACHE="ab-academy-v10";
 const CORE=["./","./index.html","./manifest.webmanifest","./icon.svg"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)));
