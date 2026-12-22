@@ -1,23 +1,17 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
-<title id="title">AB — Ahmed Blasy</title><desc id="desc">An original infinity-inspired monogram combining the initials A and B for Ahmed Blasy.</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="t d">
+<title id="t">AB Academy emblem</title><desc id="d">A crisp teal infinity-inspired AB monogram with an orange inner loop. No text or book.</desc>
 <defs>
- <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8fffea"/><stop offset=".24" stop-color="#16d5c2"/><stop offset=".62" stop-color="#087d91"/><stop offset="1" stop-color="#063b63"/></linearGradient>
- <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff1bd"/><stop offset=".28" stop-color="#f4c66c"/><stop offset=".68" stop-color="#bd812e"/><stop offset="1" stop-color="#fff0b1"/></linearGradient>
- <linearGradient id="navy" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#163c69"/><stop offset=".5" stop-color="#071b3d"/><stop offset="1" stop-color="#020d25"/></linearGradient>
- <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".75"/><stop offset=".42" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
- <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="18"/></filter>
+ <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#18d5d1"/><stop offset=".42" stop-color="#087f91"/><stop offset="1" stop-color="#062b49"/></linearGradient>
+ <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe66b"/><stop offset=".42" stop-color="#ff9d00"/><stop offset="1" stop-color="#e85b00"/></linearGradient>
+ <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".72"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+ <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="13" result="b"/><feOffset dy="15" result="o"/><feColorMatrix in="o" type="matrix" values="0 0 0 0 .01 0 0 0 0 .12 0 0 0 0 .2 0 0 0 .38 0" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 </defs>
-<ellipse cx="510" cy="815" rx="330" ry="45" fill="#00bcae" opacity=".18" filter="url(#shadow)"/>
-<!-- A: sculpted, unmistakable left initial -->
-<path d="M145 744 365 235 Q390 176 431 235 L625 681 Q644 728 603 750 Q560 771 538 723 L472 576 317 576 258 724 Q237 775 188 759 Q130 745 145 744Z" fill="url(#gold)" stroke="#fff0bd" stroke-width="9" stroke-linejoin="round"/>
-<path d="M331 526 395 373 459 526Z" fill="#071b3d"/>
-<path d="M286 606 472 606 493 652 267 652Z" fill="url(#gold)" opacity=".95"/>
-<!-- B: continuous twin-bowl letter on the right -->
-<path d="M535 245 Q535 196 586 196 H725 Q884 196 884 333 Q884 432 804 466 Q918 493 918 618 Q918 777 746 777 H572 Q520 777 520 725Z" fill="url(#navy)" stroke="url(#gold)" stroke-width="13" stroke-linejoin="round"/>
-<path d="M632 296 H727 Q803 296 803 355 Q803 414 726 414 H632Z M632 515 H746 Q827 515 827 595 Q827 675 744 675 H632Z" fill="#06172f" stroke="#147f91" stroke-width="7"/>
-<!-- Infinity ribbon crossing both initials, the evolving / connected learning idea -->
-<path d="M104 536 C196 324 363 322 510 520 C658 718 824 719 919 506 C824 294 658 294 510 492 C363 690 196 690 104 536Z" fill="none" stroke="#03152f" stroke-width="91" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M104 536 C196 324 363 322 510 520 C658 718 824 719 919 506 C824 294 658 294 510 492 C363 690 196 690 104 536Z" fill="none" stroke="url(#teal)" stroke-width="69" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M112 520 C204 341 360 342 500 528 C657 737 824 710 911 508" fill="none" stroke="url(#shine)" stroke-width="9" stroke-linecap="round" opacity=".75"/>
-<path d="M111 548 C207 704 365 675 510 492 C661 302 817 302 910 493" fill="none" stroke="#b9fff4" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+<g filter="url(#shadow)" stroke="#06364b" stroke-width="13" stroke-linejoin="round">
+ <path d="M500 520 C420 650 315 720 205 660 C75 590 48 405 120 255 C190 110 380 85 505 205 L710 420 C790 505 880 470 895 365 C910 255 835 170 735 175 C650 178 600 240 550 310 L410 510 C340 610 250 580 220 500" fill="none" stroke="url(#teal)" stroke-width="104" stroke-linecap="round"/>
+ <path d="M505 520 C590 390 690 270 785 285 C860 300 880 390 825 445 C785 485 735 475 700 440" fill="none" stroke="url(#orange)" stroke-width="66" stroke-linecap="round"/>
+ <path d="M500 520 L615 675 L430 675 Z" fill="url(#teal)" stroke-width="12"/>
+</g>
+<path d="M150 270 C210 140 370 130 470 225" fill="none" stroke="url(#shine)" stroke-width="20" stroke-linecap="round" opacity=".85"/>
+<path d="M725 205 C805 180 865 250 870 325" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="13" stroke-linecap="round"/>
+<path d="M730 320 C790 295 835 340 815 385" fill="none" stroke="#fff5c9" stroke-opacity=".8" stroke-width="12" stroke-linecap="round"/>
 </svg>
