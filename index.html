@@ -268,7 +268,7 @@ function askPushChoice(){
   layer.style.cssText="position:fixed;inset:0;z-index:99999;background:#0009;display:grid;place-items:center;padding:20px";
   layer.innerHTML='<section style="width:min(100%,390px);background:var(--card,#fff);color:var(--text,#111);border-radius:20px;padding:24px;text-align:center;box-shadow:0 18px 60px #0004"><div style="font-size:30px;margin-bottom:8px">🔔</div><h2 style="margin:0 0 10px">إشعارات AB Academy</h2><p style="line-height:1.8;margin:0 0 20px">هل تريد أن تصلك إشعارات الأكاديمية على جهازك، حتى عندما لا يكون التطبيق مفتوحًا؟</p><div style="display:flex;gap:10px"><button type="button" id="abPushYes" class="btn" style="flex:1">أيوه، فعّل الإشعارات</button><button type="button" id="abPushNo" class="btn ghost" style="flex:1">لا، شكرًا</button></div></section>';
   document.body.appendChild(layer);
-  layer.querySelector("#abPushYes").addEventListener("click",async()=>{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);const installed=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;layer.remove();const enabled=await toggleDeviceNotifications();if(enabled)localStorage.setItem(key,"yes")});
+  layer.querySelector("#abPushYes").addEventListener("click",async()=>{layer.remove();const enabled=await toggleDeviceNotifications();if(enabled)localStorage.setItem(key,"yes")});
   layer.querySelector("#abPushNo").addEventListener("click",()=>{localStorage.setItem(key,"no");layer.remove()});
  });
 }
