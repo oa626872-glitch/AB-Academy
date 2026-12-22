@@ -1,17 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="t d">
-<title id="t">AB Academy emblem</title><desc id="d">A crisp teal infinity-inspired AB monogram with an orange inner loop. No text or book.</desc>
-<defs>
- <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#18d5d1"/><stop offset=".42" stop-color="#087f91"/><stop offset="1" stop-color="#062b49"/></linearGradient>
- <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe66b"/><stop offset=".42" stop-color="#ff9d00"/><stop offset="1" stop-color="#e85b00"/></linearGradient>
- <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".72"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
- <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feGaussianBlur in="SourceAlpha" stdDeviation="13" result="b"/><feOffset dy="15" result="o"/><feColorMatrix in="o" type="matrix" values="0 0 0 0 .01 0 0 0 0 .12 0 0 0 0 .2 0 0 0 .38 0" result="s"/><feMerge><feMergeNode in="s"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
-</defs>
-<g filter="url(#shadow)" stroke="#06364b" stroke-width="13" stroke-linejoin="round">
- <path d="M500 520 C420 650 315 720 205 660 C75 590 48 405 120 255 C190 110 380 85 505 205 L710 420 C790 505 880 470 895 365 C910 255 835 170 735 175 C650 178 600 240 550 310 L410 510 C340 610 250 580 220 500" fill="none" stroke="url(#teal)" stroke-width="104" stroke-linecap="round"/>
- <path d="M505 520 C590 390 690 270 785 285 C860 300 880 390 825 445 C785 485 735 475 700 440" fill="none" stroke="url(#orange)" stroke-width="66" stroke-linecap="round"/>
- <path d="M500 520 L615 675 L430 675 Z" fill="url(#teal)" stroke-width="12"/>
-</g>
-<path d="M150 270 C210 140 370 130 470 225" fill="none" stroke="url(#shine)" stroke-width="20" stroke-linecap="round" opacity=".85"/>
-<path d="M725 205 C805 180 865 250 870 325" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="13" stroke-linecap="round"/>
-<path d="M730 320 C790 295 835 340 815 385" fill="none" stroke="#fff5c9" stroke-opacity=".8" stroke-width="12" stroke-linecap="round"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-label="AB Academy app icon"><rect width="1024" height="1024" rx="220" fill="#000"/><g fill="#fff"><path d="M512 650 C455 735 376 795 287 795 C148 795 80 666 80 512 C80 358 148 229 287 229 C378 229 449 299 512 392 C575 299 646 229 737 229 C876 229 944 358 944 512 C944 666 876 795 737 795 C648 795 569 735 512 650 Z M512 650 C448 548 384 390 287 390 C216 390 184 450 184 512 C184 574 216 634 287 634 C384 634 448 476 512 374 C576 476 640 634 737 634 C808 634 840 574 840 512 C840 450 808 390 737 390 C640 390 576 548 512 650 Z" fill="currentColor" fill-rule="evenodd" transform="translate(0 0)"/></g></svg>
