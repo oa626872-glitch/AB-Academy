@@ -1,4 +1,4 @@
-const CACHE="ab-academy-v19";
+const CACHE="ab-academy-v20";
 const CORE=["./","./index.html","./manifest.webmanifest","./icon.svg","./assets/ab-academy-logo-transparent.svg","./apple-touch-icon.png","./assets/academy-hero.jpg","./assets/teacher-profile.jpg","./assets/secretary-avatars.jpg"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)));
@@ -24,4 +24,32 @@ self.addEventListener("fetch",e=>{
     if(res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(req,copy));}
     return res;
   })));
+});
+self.addEventListener("push",event=>{
+  let data={};
+  try{data=event.data?event.data.json():{}}catch(_){data={body:event.data?.text?.()||""}}
+  const title=String(data.title||"AB Academy");
+  const options={
+    body:String(data.body||"لديك إشعار جديد من الأكاديمية"),
+    icon:"./icon.svg",
+    badge:"./icon.svg",
+    tag:String(data.tag||"ab-academy-notification"),
+    data:{url:String(data.url||"./")}
+  };
+  event.waitUntil(self.registration.showNotification(title,options));
+});
+self.addEventListener("notificationclick",event=>{
+  event.notification.close();
+  const target=new URL(event.notification.data?.url||"./",self.location.origin).href;
+  event.waitUntil((async()=>{
+    const clientsList=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+    for(const client of clientsList){
+      if(client.url.startsWith(self.location.origin)){
+        await client.focus();
+        if("navigate" in client)await client.navigate(target);
+        return;
+      }
+    }
+    if(self.clients.openWindow)await self.clients.openWindow(target);
+  })());
 });

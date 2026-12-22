@@ -93,7 +93,7 @@ button.row{cursor:pointer}
 <div id="app" dir="rtl" lang="ar">
   <div class="top">
     <div class="brand-lockup"><img class="brand-logo" src="./assets/ab-academy-logo-transparent.svg" alt="AB monogram — initials of Ahmed Blasy"><div class="brand-copy"><h1>AB Academy</h1><small id="sub" dir="ltr">أحمد بلاسي · Where Minds Evolve</small></div></div>
-    <button class="btn line sm" id="abLogout" type="button" hidden style="flex:none;white-space:nowrap">تسجيل خروج</button>
+    <button class="btn ghost sm" id="abPushToggle" type="button" hidden style="flex:none;white-space:nowrap">إشعارات</button><button class="btn line sm" id="abLogout" type="button" hidden style="flex:none;white-space:nowrap">تسجيل خروج</button>
   </div>
   <main id="main" class="view"><div class="empty">جاري التحميل…</div></main>
   <nav class="tabs" id="tabs" hidden><div class="tabs-in"></div></nav>
@@ -222,6 +222,33 @@ function makeDemoDB(){
 }
 const demoListeners={};let demoUnsubs=[];
 function startDemo(role){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=true;demoRole=role;db=makeDemoDB();demoSeed();teacher=role==="teacher"||role==="secretary";U.ready=6;U.slow=false;["students","groups","att","grades","pays","expenses","staff_notes","student_messages"].forEach(n=>demoUnsubs.push(db.collection(n).onSnapshot(sn=>{S[n==="staff_notes"?"staffNotes":n]=sn.docs.map(d=>({id:d.id,...d.data()}));render()})));render()}
+const AB_VAPID_PUBLIC_KEY="BJE-OC7tQ059VaUNYbLQ1pURvZQszFwqbHhi_neUx5PHocLkf-xnIZyWScS0CQq4WFzFWI8dxPH1wC7Qm49lZhs";
+function abBase64UrlBytes(value){const pad="=".repeat((4-value.length%4)%4),raw=atob((value+pad).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
+async function toggleDeviceNotifications(){
+ const client=window.ABCloud?.client;if(!client||!db)return toast("سجّل الدخول أولًا");
+ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ const installed=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+ if(isIOS&&!installed)return toast("على iPhone: افتح AB Academy من Safari ثم مشاركة ← إضافة إلى الشاشة الرئيسية، وافتح الأيقونة الجديدة لتفعيل الإشعارات");
+ if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return toast("المتصفح ده لا يدعم إشعارات الجهاز");
+ try{
+  const permission=Notification.permission==="granted"?"granted":await Notification.requestPermission();
+  if(permission!=="granted")return toast("لم يتم السماح بإشعارات الجهاز");
+  const reg=await navigator.serviceWorker.ready,existing=await reg.pushManager.getSubscription();
+  const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user)throw Error("session");
+  if(existing){
+   const {error}=await client.from("push_subscriptions").delete().eq("user_id",user.id).eq("endpoint",existing.endpoint);if(error)throw error;
+   await existing.unsubscribe();$("#abPushToggle").textContent="إشعارات";return toast("تم إيقاف إشعارات هذا الجهاز");
+  }
+  const subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:abBase64UrlBytes(AB_VAPID_PUBLIC_KEY)});
+  const {data:profile,error:profileError}=await client.from("academy_profiles").select("academy_id,active").eq("user_id",user.id).single();
+  if(profileError||!profile?.active)throw Error("profile");
+  const keys=subscription.toJSON().keys||{};
+  const {error:saveError}=await client.from("push_subscriptions").upsert({user_id:user.id,academy_id:profile.academy_id,endpoint:subscription.endpoint,p256dh:keys.p256dh,auth:keys.auth},{onConflict:"user_id,endpoint"});
+  if(saveError)throw saveError;
+  $("#abPushToggle").textContent="إيقافها";toast("تم تفعيل إشعارات الجهاز على هذا الموبايل");
+ }catch(error){console.error("AB Academy push setup failed",error);toast("تعذّر تفعيل الإشعارات. حدّث الصفحة وحاول مرة أخرى")}
+}
+async function sendDevicePush(payload){try{const client=window.ABCloud?.client;if(!client)return;const {data,error}=await client.functions.invoke("academy-push",{body:payload});if(error||data?.error)console.warn("AB Academy device push unavailable",data?.error||error?.message)}catch(error){console.warn("AB Academy device push failed",error)}}
 function toast(m){const t=$("#toast");t.innerHTML="<span>"+esc(m)+"</span>";clearTimeout(toast.h);toast.h=setTimeout(()=>t.innerHTML="",2200)}
 async function save(fn,ok){try{await fn();if(ok)toast(ok);return true}catch(e){console.error("AB Academy save error:",e);toast(e?.userMessage||"تعذّر الحفظ: "+(e?.message||"راجع الاتصال والبيانات"));return false}}
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast("تم النسخ")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("تم النسخ")}catch(_){toast("انسخ النص يدويًا")}a.remove()}}
@@ -487,7 +514,7 @@ function render(){
   if(a&&a.closest&&a.closest("#main")&&/INPUT|TEXTAREA/.test(a.tagName)&&a.id!=="attD"&&a.id!=="payM"&&a.id!=="scheduleM"){dirty=true;return}
   dirty=false;const M=$("#main");
   const out=$("#abLogout");
-  if(out)out.hidden=!db;
+  if(out)out.hidden=!db;const pushButton=$("#abPushToggle");if(pushButton){pushButton.hidden=!db||demoMode;if(!pushButton.dataset.bound){pushButton.dataset.bound="1";pushButton.addEventListener("click",toggleDeviceNotifications)}}
   if(out&&!out.dataset.bound){out.dataset.bound="1";out.addEventListener("click",async()=>{out.disabled=true;out.textContent="جاري الخروج…";try{const client=window.ABCloud&&window.ABCloud.client;if(!client)throw Error("خدمة الدخول غير جاهزة");const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;showLogin("تم تسجيل الخروج من هذا الجهاز.");toast("تم تسجيل الخروج")}catch(e){out.disabled=false;out.textContent="تسجيل خروج";toast("تعذّر تسجيل الخروج")}})}
   if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>سجّل الدخول ببريد المدرّس لفتح الأكاديمية.</p></div>`;return}
   if(!teacher){M.innerHTML=userRole==="student"?vStudentAccount():(demoMode&&demoRole==="student"?vDemoStudent():vGuest());return}
@@ -573,9 +600,9 @@ const A={
   close:()=>closeSheet(),
   accountManage:async()=>{if(userRole!=="teacher")return toast("للمدرّس فقط");const client=window.ABCloud?.client;if(!client)return toast("خدمة الدخول غير جاهزة");const {data,error}=await client.functions.invoke("academy-auth",{body:{action:"list_users"}});if(error||data?.error)return toast("تعذّر تحميل الحسابات");const users=data.users||[];let html='<h2>حسابات الطلاب والسكرتارية</h2><p class="s">حذف الحساب يوقف تسجيل الدخول فقط؛ ملف الطالب ودرجاته وسجل حضوره يظل محفوظًا.</p><div class="list">';if(users.length)users.forEach(u=>{html+='<div class="row"><div class="grow"><div class="t">'+esc(u.display_name||"بدون اسم")+'</div><div class="s">'+(u.role==="secretary"?"سكرتارية":"طالب")+' · <span class="mono">'+esc(u.phone||"")+'</span></div></div><button class="btn danger sm" data-act="accountDelete" data-id="'+esc(u.user_id)+'">حذف</button></div>';});else html+='<div class="card empty">لا توجد حسابات إضافية.</div>';html+='</div><div class="acts"><button class="btn line" data-act="staffNoteCompose">ملاحظة للسكرتارية</button><button class="btn line" data-act="accountNew">إضافة حساب آخر</button><button class="btn line" data-act="close">إغلاق</button></div>';openSheet(html);},
   messageCompose:()=>{if(userRole!=="teacher")return toast("للمدرّس فقط");openSheet(`<h2>رسالة جديدة</h2><div class="field"><label for="messageAudience">إرسال إلى</label><select id="messageAudience"><option value="secretaries">السكرتارية</option><option value="students">كل الطلاب</option><option value="individual">طالب محدد</option></select></div><div class="field" id="messageStudentWrap" hidden><label for="messageStudent">اختار الطالب</label><select id="messageStudent"><option value="">-- اختار الطالب --</option>${S.students.slice().sort((a,b)=>a.name.localeCompare(b.name,"ar")).map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${esc(s.phone||"بدون رقم")}</option>`).join("")}</select></div><div class="field"><label for="messageText">نص الرسالة</label><textarea id="messageText" rows="6" placeholder="اكتب الرسالة هنا"></textarea></div><p class="s">الرسالة الجماعية تظهر لكل الطلاب. أما الرسالة الفردية فتظهر في حساب الطالب المختار فقط.</p><div class="acts"><button class="btn" data-act="messageSave">إرسال الرسالة</button><button class="btn line" data-act="close">إلغاء</button></div>`);},
-  messageSave:async()=>{if(userRole!=="teacher")return toast("للمدرّس فقط");const body=val("messageText").trim(),aud=val("messageAudience");if(!body)return toast("اكتب نص الرسالة أولًا");const sentAt=Date.now(),updated=today();if(aud==="individual"){const sid=val("messageStudent"),student=S.students.find(s=>s.id===sid);if(!student)return toast("اختار الطالب الأول");if(await save(()=>db.doc("student_messages/"+sid).set({text:body,updated,sentAt,personal:true,studentId:sid,studentName:student.name}),"تم إرسال الرسالة إلى "+student.name+" فقط"))closeSheet();return;}const doc=aud==="secretaries"?"staff_notes/current":"student_messages/current",data={text:body,updated,sentAt,...(aud==="secretaries"?{renewWeekly:true}:{permanent:true})};if(await save(()=>db.doc(doc).set(data),"تم إرسال الرسالة بنجاح"))closeSheet();},
+  messageSave:async()=>{if(userRole!=="teacher")return toast("للمدرّس فقط");const body=val("messageText").trim(),aud=val("messageAudience");if(!body)return toast("اكتب نص الرسالة أولًا");const sentAt=Date.now(),updated=today();if(aud==="individual"){const sid=val("messageStudent"),student=S.students.find(s=>s.id===sid);if(!student)return toast("اختار الطالب الأول");if(await save(()=>db.doc("student_messages/"+sid).set({text:body,updated,sentAt,personal:true,studentId:sid,studentName:student.name}),"تم إرسال الرسالة إلى "+student.name+" فقط")){await sendDevicePush({audience:"individual",student_id:sid,event:"message"});closeSheet()}return;}const doc=aud==="secretaries"?"staff_notes/current":"student_messages/current",data={text:body,updated,sentAt,...(aud==="secretaries"?{renewWeekly:true}:{permanent:true})};if(await save(()=>db.doc(doc).set(data),"تم إرسال الرسالة بنجاح")){await sendDevicePush({audience:aud==="secretaries"?"secretaries":"students",event:aud==="secretaries"?"staff_note":"message"});closeSheet()}},
   staffNoteCompose:()=>{if(userRole!=="teacher")return toast("للمدرّس فقط");const raw=S.staffNotes.find(n=>n.id==="current");const note=raw||null;openSheet(`<h2>ملاحظة للسكرتارية</h2><div class="field"><label for="staffNoteText">اكتب الملاحظة أو التعليمات</label><textarea id="staffNoteText" rows="5" placeholder="اكتب رسالة تظهر عند السكرتارية في الرئيسية">${esc(note?.text||"")}</textarea><div class="s">الملاحظة هتتجدد تلقائيًا كل أسبوع وتفضل ظاهرة لحد ما تبعت ملاحظة جديدة أو تحذفها.</div></div><div class="acts"><button class="btn" data-act="staffNoteSave">إرسال الملاحظة</button>${note?.text?`<button class="btn danger" data-act="staffNoteClear">حذف الملاحظة</button>`:""}<button class="btn line" data-act="close">إلغاء</button></div>`);},
-  staffNoteSave:async()=>{if(userRole!=="teacher")return toast("للمدرّس فقط");const textNote=val("staffNoteText");if(!textNote)return toast("اكتب الملاحظة أولًا");const sentAt=Date.now();if(await save(()=>db.doc("staff_notes/current").set({text:textNote,updated:today(),sentAt,renewWeekly:true}),"تم إرسال الملاحظة للسكرتارية، وهتتجدد تلقائيًا كل أسبوع"))closeSheet();},
+  staffNoteSave:async()=>{if(userRole!=="teacher")return toast("للمدرّس فقط");const textNote=val("staffNoteText");if(!textNote)return toast("اكتب الملاحظة أولًا");const sentAt=Date.now();if(await save(()=>db.doc("staff_notes/current").set({text:textNote,updated:today(),sentAt,renewWeekly:true}),"تم إرسال الملاحظة للسكرتارية، وهتتجدد تلقائيًا كل أسبوع")){await sendDevicePush({audience:"secretaries",event:"staff_note"});closeSheet()}},
   staffNoteClear:async()=>{if(userRole!=="teacher")return toast("للمدرّس فقط");if(await save(()=>db.doc("staff_notes/current").delete(),"تم حذف الملاحظة"))closeSheet();},
   accountDelete:async d=>{if(userRole!=="teacher")return toast("للمدرّس فقط");if(A._c!==d.id){A._c=d.id;const b=[...document.querySelectorAll('[data-act="accountDelete"]')].find(x=>x.dataset.id===d.id);if(b)b.textContent="تأكيد الحذف";return toast("اضغط حذف مرة ثانية للتأكيد");}A._c=null;const client=window.ABCloud?.client;if(!client)return toast("خدمة الدخول غير جاهزة");const {data,error}=await client.functions.invoke("academy-auth",{body:{action:"delete_user",user_id:d.id}});if(error||data?.error)return toast("تعذّر حذف الحساب");toast("تم حذف حساب الدخول");A.accountManage();},
   groupOpen:d=>{U.groupView=d.id;U.tab="groups";render();scrollTo(0,0)},
@@ -603,11 +630,11 @@ const A={
   scheduleEdit:d=>{const g=grp(d.id);if(g)scheduleAttendanceSheet(g,d.date)},
   scheduleMark:d=>{const key=U.attDate+"|"+U.attGroup,m=U.draft[key]||(U.draft[key]={});m[d.id]=m[d.id]===d.v?undefined:d.v;if(!m[d.id])delete m[d.id];const g=grp(U.attGroup);if(g)scheduleAttendanceSheet(g,U.attDate,true)},
   scheduleAllP:()=>{const key=U.attDate+"|"+U.attGroup,m=U.draft[key]||(U.draft[key]={});S.students.filter(s=>s.groupId===U.attGroup).forEach(s=>m[s.id]="p");const g=grp(U.attGroup);if(g)scheduleAttendanceSheet(g,U.attDate,true)},
-  scheduleSave:async()=>{const key=U.attDate+"|"+U.attGroup,g=grp(U.attGroup);if(!g)return;const ok=await save(()=>db.doc("att/"+U.attDate+"_"+U.attGroup).set({date:U.attDate,groupId:U.attGroup,marks:U.draft[key]||{}}),"تم حفظ الحضور");if(ok){closeSheet();render()}},
+  scheduleSave:async()=>{const key=U.attDate+"|"+U.attGroup,g=grp(U.attGroup);if(!g)return;const marks=U.draft[key]||{},absent=Object.entries(marks).filter(([,v])=>v==="a").map(([id])=>id);const ok=await save(()=>db.doc("att/"+U.attDate+"_"+U.attGroup).set({date:U.attDate,groupId:U.attGroup,marks}),"تم حفظ الحضور");if(ok){if(absent.length)await sendDevicePush({audience:"student_ids",student_ids:absent,event:"absence"});closeSheet();render()}},
   takeAtt:d=>{U.attGroup=d.g;U.attDate=today();U.tab="att";render();scrollTo(0,0)},
   mark:d=>{const k=U.attDate+"|"+U.attGroup,m=U.draft[k];m[d.id]=m[d.id]===d.v?undefined:d.v;if(!m[d.id])delete m[d.id];render()},
   allP:()=>{const k=U.attDate+"|"+U.attGroup;S.students.filter(s=>s.groupId===U.attGroup).forEach(s=>U.draft[k][s.id]="p");render()},
-  attSave:async()=>{const k=U.attDate+"|"+U.attGroup;await save(()=>db.doc("att/"+U.attDate+"_"+U.attGroup).set({date:U.attDate,groupId:U.attGroup,marks:U.draft[k]}),"تم حفظ الحضور")},
+  attSave:async()=>{const k=U.attDate+"|"+U.attGroup,marks=U.draft[k]||{},absent=Object.entries(marks).filter(([,v])=>v==="a").map(([id])=>id);if(await save(()=>db.doc("att/"+U.attDate+"_"+U.attGroup).set({date:U.attDate,groupId:U.attGroup,marks}),"تم حفظ الحضور"))if(absent.length)await sendDevicePush({audience:"student_ids",student_ids:absent,event:"absence"})},
   stuNew:()=>stuSheet(),
   stuOpen:d=>stuProfile(d.id),
   stuReport:d=>{const s=S.students.find(x=>x.id===d.id);if(!s)return;openSheet(`<h2>التقرير الشامل · ${esc(s.name)}</h2>${card(summary(s))}${studentFullReportHtml(s)}<div class="acts"><button class="btn line" data-act="close">إغلاق</button></div>`)},
@@ -642,7 +669,7 @@ const A={
         else await ref.set({examId:EX.id,title,groupId:EX.groupId,studentId:sid,score:Number(i.value),max,date});
       }
     },"تم حفظ الدرجات");
-    if(ok)closeSheet();
+    if(ok){const recipients=inputs.filter(i=>i.value!=="").map(i=>i.dataset.sc);if(recipients.length)await sendDevicePush({audience:"student_ids",student_ids:recipients,event:"grade"});closeSheet()}
   },
   exDel:async()=>{
     if(!A._c){A._c="ex";document.querySelector('[data-act=exDel]').textContent="اضغط للتأكيد";return}
@@ -687,7 +714,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden
 
 /* ---------- cloud authentication and boot ---------- */
 function showLogin(message="") {
-  demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;userRole="";db=null;$("#tabs").hidden=true;$("#abLogout").hidden=true;
+  demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;userRole="";db=null;$("#tabs").hidden=true;$("#abLogout").hidden=true;$("#abPushToggle").hidden=true;
   $("#main").innerHTML=`<div class="card"><h2>تسجيل الدخول إلى AB Academy</h2><p class="s">اكتب رقم الموبايل وكلمة المرور. لا تحتاج إلى بريد إلكتروني.</p>
   ${message?`<p class="s" style="color:var(--bad)">${esc(message)}</p>`:""}
   <form id="abAuthForm">
