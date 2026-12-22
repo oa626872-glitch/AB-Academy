@@ -158,6 +158,29 @@ button.row{cursor:pointer}
 .chem-chat-send:disabled{opacity:.55}
 .chem-chat-note{flex:none;text-align:center;padding:3px 8px 6px;background:#f5f3ee;color:#77817c;font-size:10px}
 @media(min-width:641px){#sheet.chem-chat-open{background:#0008}#sheet.chem-chat-open .panel{height:100%;border-radius:0;box-shadow:0 0 30px #0003}}
+
+/* Blasy assistant — full dark conversation surface */
+#sheet.chem-chat-open{color-scheme:dark}
+#sheet.chem-chat-open .panel{background:#0b1118;color:#e8eef5}
+#sheet.chem-chat-open .chem-chat-head{background:#101923;border-bottom:1px solid #263545;box-shadow:none}
+#sheet.chem-chat-open .chem-chat-status{color:#9eb4c8}
+#sheet.chem-chat-open .chem-chat-grade{background:#111c27;border-bottom:1px solid #273746}
+#sheet.chem-chat-open .chem-chat-grade select{background:#172330;color:#eaf1f7;border:1px solid #35485b}
+#sheet.chem-chat-open #chemLog{background:#0b1118;background-image:radial-gradient(#263747 0.55px,transparent .55px);border:0}
+#sheet.chem-chat-open .chem-bubble{color:#e8eef5;box-shadow:0 5px 18px #0004}
+#sheet.chem-chat-open .chem-bubble.user{background:#164d46;color:#effffb;border:1px solid #287568}
+#sheet.chem-chat-open .chem-bubble.model{background:#172330;color:#e8eef5;border:1px solid #2b3c4e}
+#sheet.chem-chat-open .chem-meta{color:#9bb1c5}
+#sheet.chem-chat-open .chem-chat-compose{background:#101923;border-top:1px solid #263747}
+#sheet.chem-chat-open #chemInput{background:#172330;color:#f2f6fa;border:1px solid #35485b;box-shadow:none}
+#sheet.chem-chat-open #chemInput::placeholder{color:#8fa3b7}
+#sheet.chem-chat-open .chem-chat-send{background:#18a58e;color:#041713}
+#sheet.chem-chat-open .chem-chat-note{background:#101923;color:#8297aa}
+.library-pager{display:flex;align-items:center;justify-content:center;gap:14px;padding:16px 0}
+.library-note{margin-top:12px;font-size:12px;line-height:1.8}
+.library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:760px){.library-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 </style>
 
 <div id="app" dir="rtl" lang="ar">
@@ -234,6 +257,7 @@ window.__abSupabaseFailed=()=>{window.dispatchEvent(new Event("ab-cloud-failed")
 if(window.supabase?.createClient)window.__abInitCloud();
 </script>
 
+<script src="./library-articles.js?v=1"></script>
 <script>
 const DAYS=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
 const GRADES=["الصف الأول الثانوي","الصف الثاني الثانوي","الصف الثالث الثانوي","أخرى"];
@@ -452,7 +476,26 @@ const CHEM_LIBRARY=[
 {id:"kitchen",cat:"daily",title:"الكيمياء في المطبخ",desc:"سر فقاعات الكيك وتكوّن ثاني أكسيد الكربون",icon:"🥧",body:["عند تفاعل بيكربونات الصوديوم مع حمض مناسب يتكون غاز ثاني أكسيد الكربون.","تساعد فقاعات الغاز العجين على الارتفاع أثناء الخَبز؛ وهكذا تفسر الكيمياء تغير المواد في مواقف يومية."]},
 {id:"ice",cat:"curious",title:"لماذا يطفو الجليد فوق الماء؟",desc:"خاصية مدهشة مرتبطة بالروابط الهيدروجينية",icon:"🧊",body:["عندما يتجمد الماء تتكون شبكة بلورية مفتوحة بفعل الروابط الهيدروجينية، فيزداد الحجم وتقل الكثافة مقارنة بالماء السائل.","لذلك يطفو الجليد، وتتجمد البحيرات من السطح غالبًا."]}
 ];
-function libraryCardHtml(x){return '<article class="library-card" data-library-card data-category="'+x.cat+'" data-search="'+esc((x.title+" "+x.desc+" "+x.body.join(" ")).toLowerCase())+'"><div class="library-art">'+(x.img?'<img loading="lazy" src="'+x.img+'" alt="'+esc(x.title)+'">':'<span class="emoji">'+x.icon+'</span>')+'</div><div class="library-card-body"><span class="lab-tag">'+({atlas:"أطلس الصور",concept:"مفاهيم أساسية",daily:"كيمياء حولنا",curious:"موضوعات شيقة"}[x.cat])+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.desc)+'</p><button class="btn line sm" data-act="libraryArticle" data-id="'+x.id+'">اقرأ الموضوع</button></div></article>'}
+CHEM_LIBRARY.push(...(window.AB_LIBRARY_ARTICLES||[]));
+const LIBRARY_CATEGORIES={atlas:"أطلس الصور",concept:"مفاهيم أساسية",daily:"كيمياء حولنا",curious:"موضوعات شيقة",compound:"العناصر والمركبات",application:"تطبيقات صناعية",analysis:"التحليل والكشف",environment:"الكيمياء والبيئة",safety:"السلامة الكيميائية"};
+let libraryPageState=1;
+const LIBRARY_PAGE_SIZE=30;
+let libraryCategoryState="all";
+function libraryRenderGrid(){
+ const grid=$("#libraryGrid");if(!grid)return;
+ const q=($("#librarySearch")?.value||"").trim().toLowerCase();
+ const filtered=CHEM_LIBRARY.filter(x=>(libraryCategoryState==="all"||x.cat===libraryCategoryState)&&(!q||(x.title+" "+x.desc+" "+x.body.join(" ")).toLowerCase().includes(q)));
+ const pages=Math.max(1,Math.ceil(filtered.length/LIBRARY_PAGE_SIZE));
+ libraryPageState=Math.min(Math.max(1,libraryPageState),pages);
+ const start=(libraryPageState-1)*LIBRARY_PAGE_SIZE;
+ grid.innerHTML=filtered.slice(start,start+LIBRARY_PAGE_SIZE).map(libraryCardHtml).join("")||'<div class="card empty">مفيش مقالات مطابقة للبحث.</div>';
+ const pager=$("#libraryPager");
+ if(pager)pager.innerHTML='<button class="btn line sm" data-act="libraryPage" data-page="'+Math.max(1,libraryPageState-1)+'" '+(libraryPageState===1?'disabled':'')+'>السابق</button><span class="s">صفحة '+libraryPageState+' من '+pages+' · '+filtered.length+' مقال</span><button class="btn line sm" data-act="libraryPage" data-page="'+Math.min(pages,libraryPageState+1)+'" '+(libraryPageState===pages?'disabled':'')+'>التالي</button>';
+}
+function libraryCardHtml(x){return '<article class="library-card" data-library-card data-category="'+x.cat+'" data-search="'+esc((x.title+" "+x.desc+" "+x.body.join(" ")).toLowerCase())+'"><div class="library-art">'+(x.img?'<img loading="lazy" src="'+x.img+'" alt="'+esc(x.title)+'">':'<span class="emoji">'+x.icon+'</span>')+'</div><div class="library-card-body"><span class="lab-tag">'+(LIBRARY_CATEGORIES[x.cat]||"كيمياء")+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.desc)+'</p><button class="btn line sm" data-act="libraryArticle" data-id="'+x.id+'">اقرأ المقال</button></div></article>'}
+function libraryDashboardHtml(){return '<div class="library-hero"><div class="eyebrow">AB ACADEMY · CHEMISTRY LIBRARY</div><h2>مكتبة بلاسي</h2><p>موسوعة كيمياء تعليمية تضم '+CHEM_LIBRARY.length.toLocaleString("en-US")+' مقالًا قصيرًا منظمًا، من العناصر والمركبات إلى التطبيقات والتحليل والسلامة.</p></div><div class="stats"><div class="stat"><b>'+CHEM_LIBRARY.length.toLocaleString("en-US")+'</b><span>مقال متاح</span></div><div class="stat"><b>143</b><span>مادة كيميائية حقيقية</span></div><div class="stat"><b>10</b><span>زوايا تعليمية لكل مادة</span></div></div><div class="field"><input id="librarySearch" type="search" placeholder="ابحث باسم المادة أو الصيغة أو الفكرة..." autocomplete="off"></div><div class="library-tools"><button class="library-filter active" data-act="libraryFilter" data-filter="all">الكل</button>'+Object.entries(LIBRARY_CATEGORIES).map(([k,v])=>'<button class="library-filter" data-act="libraryFilter" data-filter="'+k+'">'+v+'</button>').join("")+'</div><div class="library-grid" id="libraryGrid"></div><div class="library-pager" id="libraryPager"></div><div class="card library-note">المقالات تعليمية مختصرة، وروابط المصادر الخارجية تساعدك على مراجعة بيانات المادة. راجع بطاقة بيانات السلامة قبل أي تعامل عملي.</div>'}
+function libraryArticleHtml(x){return '<div class="sec"><h2>مكتبة بلاسي</h2><button class="btn line sm" data-act="libraryOpen">رجوع</button></div><div class="lab-theory-hero"><span>'+x.icon+'</span><div><span class="lab-tag">'+(LIBRARY_CATEGORIES[x.cat]||"كيمياء")+'</span><h2>'+esc(x.title)+'</h2></div></div>'+(x.img?'<img class="library-detail-image" src="'+x.img+'" alt="'+esc(x.title)+'">':'')+'<div class="card library-article">'+x.body.map(p=>'<p>'+esc(p)+'</p>').join("")+'</div>'+(x.source?'<p class="library-source">مصدر للمراجعة: <a href="'+x.source+'" target="_blank" rel="noopener noreferrer">'+esc(x.sourceLabel||"PubChem")+'</a>. قدّمنا ملخصًا تعليميًا ولا يغني عن مراجعة المصدر الأصلي.</p>':x.src?'<p class="library-source">مصدر الصورة: <a href="'+x.src+'" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a> · راجع الترخيص بالمصدر.</p>':'')+'<div class="acts"><button class="btn" data-act="libraryOpen">استكشف موضوعات أخرى</button></div>'}
+function labTheoryHtml(x){return '<article class="library-card" data-library-card data-category="'+x.cat+'" data-search="'+esc((x.title+" "+x.desc+" "+x.body.join(" ")).toLowerCase())+'"><div class="library-art">'+(x.img?'<img loading="lazy" src="'+x.img+'" alt="'+esc(x.title)+'">':'<span class="emoji">'+x.icon+'</span>')+'</div><div class="library-card-body"><span class="lab-tag">'+({atlas:"أطلس الصور",concept:"مفاهيم أساسية",daily:"كيمياء حولنا",curious:"موضوعات شيقة"}[x.cat])+'</span><h3>'+esc(x.title)+'</h3><p>'+esc(x.desc)+'</p><button class="btn line sm" data-act="libraryArticle" data-id="'+x.id+'">اقرأ الموضوع</button></div></article>'}
 function libraryDashboardHtml(){return '<div class="library-hero"><div class="eyebrow">AB ACADEMY · CHEMISTRY LIBRARY</div><h2>مكتبة بلاسي</h2><p>اكتشف الكيمياء بالصور والحكايات والتفسيرات المبسطة.</p></div><div class="stats"><div class="stat"><b>3</b><span>لوحات في أطلس الصور</span></div><div class="stat"><b>'+CHEM_LIBRARY.length+'</b><span>موضوعًا متاحًا الآن</span></div></div><div class="field"><input id="librarySearch" type="search" placeholder="ابحث عن موضوع أو فكرة..." autocomplete="off"></div><div class="library-tools"><button class="library-filter active" data-act="libraryFilter" data-filter="all">الكل</button><button class="library-filter" data-act="libraryFilter" data-filter="atlas">أطلس الصور</button><button class="library-filter" data-act="libraryFilter" data-filter="concept">مفاهيم أساسية</button><button class="library-filter" data-act="libraryFilter" data-filter="daily">كيمياء حولنا</button><button class="library-filter" data-act="libraryFilter" data-filter="curious">موضوعات شيقة</button></div><div class="library-grid" id="libraryGrid">'+CHEM_LIBRARY.map(libraryCardHtml).join("")+'</div>'}
 function libraryArticleHtml(x){return '<div class="sec"><h2>مكتبة بلاسي</h2><button class="btn line sm" data-act="libraryOpen">رجوع</button></div><div class="lab-theory-hero"><span>'+x.icon+'</span><div><span class="lab-tag">'+({atlas:"أطلس الصور",concept:"مفاهيم أساسية",daily:"كيمياء حولنا",curious:"موضوعات شيقة"}[x.cat])+'</span><h2>'+esc(x.title)+'</h2></div></div>'+(x.img?'<img class="library-detail-image" src="'+x.img+'" alt="'+esc(x.title)+'">':'')+'<div class="card library-article">'+x.body.map(p=>'<p>'+esc(p)+'</p>').join("")+'</div>'+(x.src?'<p class="library-source">مصدر الصورة: <a href="'+x.src+'" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a> · راجع الترخيص بالمصدر.</p>':'')+'<div class="acts"><button class="btn" data-act="libraryOpen">استكشف موضوعات أخرى</button></div>'}
 function labTheoryHtml(x){
@@ -896,7 +939,8 @@ const A={
   supportReopen:async d=>{if(userRole!=="teacher")return;const {error}=await window.ABCloud.client.from("student_support_tickets").update({status:"open",updated_at:new Date().toISOString()}).eq("id",d.id);if(error)return toast("تعذّر إعادة فتح المشكلة");await loadSupportData();const t=supportTickets.find(x=>x.id===d.id);if(t)openSheet(supportThreadHtml(t));toast("تم إعادة فتح المشكلة")},
   libraryOpen:()=>{openSheet(libraryDashboardHtml())},
   libraryArticle:d=>{const x=CHEM_LIBRARY.find(a=>a.id===d.id);if(x)openSheet(libraryArticleHtml(x))},
-  libraryFilter:d=>{document.querySelectorAll(".library-filter").forEach(x=>x.classList.toggle("active",x.dataset.filter===d.filter));document.querySelectorAll("#libraryGrid [data-library-card]").forEach(c=>{c.hidden=d.filter!=="all"&&c.dataset.category!==d.filter})},
+  libraryFilter:d=>{libraryCategoryState=d.filter;libraryPageState=1;document.querySelectorAll(".library-filter").forEach(x=>x.classList.toggle("active",x.dataset.filter===d.filter));libraryRenderGrid()},
+  libraryPage:d=>{libraryPageState=Number(d.page)||1;libraryRenderGrid()},
   labOpen:async()=>{try{if(["student","teacher","secretary"].includes(userRole))await labLoadRuns();LAB.current=null;openSheet(labDashboardHtml())}catch(e){toast("تعذّر تحميل المعمل: "+(e.message||"راجع الاتصال"))}},
   labTheory:d=>{const x=labExperiment(d.id);if(x)openSheet(labTheoryHtml(x))},
   labStart:d=>{if(!["student","teacher","secretary"].includes(userRole))return toast("الحساب غير مصرح له بدخول المعمل");const x=labExperiment(d.id);if(!x)return;openSheet('<div class="lab-reward large"><div style="font-size:30px">🏆</div><div><b>قبل ما تبدأ التجربة</b><p>كل تجربة هتعملها هتتسجل على حسابك في معمل بلاسي. هنحتفظ بسجل التنفيذ والنتيجة، والطلاب يشاركوا في تحدي أفضل خمسة.</p></div></div><div class="card"><b>'+esc(x.title)+'</b><p class="s">بضغطك على «موافق وابدأ» هنسجل بداية التجربة ونتابع خطواتك ونتيجتك داخل الأكاديمية.</p></div><div class="acts"><button class="btn" data-act="labConfirmStart" data-id="'+x.id+'">موافق وابدأ التجربة</button><button class="btn line" data-act="labOpen">رجوع</button></div>')},
@@ -1014,7 +1058,7 @@ const A={
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;if(!["groupDel","stuDel","exDel","expenseDel","accountDelete","unpay"].includes(b.dataset.act))A._c=null;const f=A[b.dataset.act];if(f)f(b.dataset)});
 document.addEventListener("input",e=>{
  if(e.target.id==="labSearch"){const q=e.target.value.trim().toLowerCase();document.querySelectorAll("#labGrid .lab-tile").forEach(card=>{card.hidden=!card.dataset.labTitle.includes(q)});return}
-  if(e.target.id==="librarySearch"){const q=e.target.value.trim().toLowerCase();document.querySelectorAll("#libraryGrid [data-library-card]").forEach(card=>{card.hidden=!card.dataset.search.includes(q)});return}
+  if(e.target.id==="librarySearch"){libraryPageState=1;libraryRenderGrid();return}
  if(/^lab(?:Temp|Conc|Volume|Base|GasTemp|GasVolume)$/.test(e.target.id)&&LAB.current){
   const key=e.target.id;LAB.current.parameters=LAB.current.parameters||{};LAB.current.parameters[key]=Number(e.target.value);
   const valueLabel=document.getElementById("labValue_"+key);if(valueLabel)valueLabel.textContent=e.target.value;
