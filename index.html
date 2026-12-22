@@ -89,8 +89,10 @@ button.row{cursor:pointer}
 .code{font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;font-weight:700;direction:ltr;display:inline-block}
 @media (prefers-reduced-motion:no-preference){.panel{animation:up .2s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.4}}}
 
-/* Mobile chemistry tutor */
-#chemFab{position:fixed;z-index:35;right:max(16px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 78px);border:0;border-radius:999px;padding:12px 17px;background:#10201f;color:#fff;font-weight:800;box-shadow:0 7px 24px #0003;cursor:pointer}
+/* Ask Blasy assistant launcher */
+#chemFab{position:fixed;z-index:35;right:max(16px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 78px);border:0;border-radius:999px;padding:9px 15px 9px 11px;background:#101010;color:#fff;font-weight:800;box-shadow:0 7px 24px #0003;cursor:pointer;display:flex;align-items:center;gap:9px;direction:rtl}
+#chemFab .blasy-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#d9d9d9);color:#111;border:2px solid #fff;font:900 13px/1 Arial,sans-serif;letter-spacing:-1px;box-shadow:0 1px 5px #0004}
+#chemFab .blasy-label{font:800 15px var(--font-display);white-space:nowrap}
 #chemLog{height:min(42vh,390px);overflow:auto;display:flex;flex-direction:column;gap:10px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
 .chem-bubble{max-width:92%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
 .chem-bubble.user{align-self:flex-start;background:var(--accent-soft);color:var(--fg);border-bottom-right-radius:4px}
@@ -108,7 +110,7 @@ button.row{cursor:pointer}
   <main id="main" class="view"><div class="empty">جاري التحميل…</div></main>
   <nav class="tabs" id="tabs" hidden><div class="tabs-in"></div></nav>
 </div>
-<button id="chemFab" type="button" data-act="chemOpen" hidden>🧪 مساعد الكيمياء</button>
+<button id="chemFab" type="button" data-act="chemOpen" hidden aria-label="اسأل بلاسي"><span class="blasy-avatar" aria-hidden="true">AB</span><span class="blasy-label">اسأل بلاسي</span></button>
 <div id="sheet" dir="rtl" lang="ar" hidden><div class="scrim" data-act="close"></div><div class="panel" id="panel"></div></div>
 <div class="toast" id="toast" dir="rtl"></div>
 
