@@ -242,11 +242,11 @@ async function toggleDeviceNotifications(){
  const client=window.ABCloud?.client;if(!client||!db)return toast("سجّل الدخول أولًا");
  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  const installed=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
- if(isIOS&&!installed)return toast("على iPhone: افتح AB Academy من Safari ثم مشاركة ← إضافة إلى الشاشة الرئيسية، وافتح الأيقونة الجديدة لتفعيل الإشعارات");
- if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return toast("المتصفح ده لا يدعم إشعارات الجهاز");
+ if(isIOS&&!installed){toast("على iPhone: افتح AB Academy من Safari ثم مشاركة ← إضافة إلى الشاشة الرئيسية، وافتح الأيقونة الجديدة لتفعيل الإشعارات");return false}
+ if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){toast("المتصفح ده لا يدعم إشعارات الجهاز");return false}
  try{
   const permission=Notification.permission==="granted"?"granted":await Notification.requestPermission();
-  if(permission!=="granted")return toast("لم يتم السماح بإشعارات الجهاز");
+  if(permission!=="granted"){toast("لم يتم السماح بإشعارات الجهاز");return false}
   const reg=await navigator.serviceWorker.ready,existing=await reg.pushManager.getSubscription();
   const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user)throw Error("session");
   const {data:profile,error:profileError}=await client.from("academy_profiles").select("academy_id,active").eq("user_id",user.id).single();
@@ -256,8 +256,8 @@ async function toggleDeviceNotifications(){
   const keys=subscription.toJSON().keys||{};
   const {error:saveError}=await client.from("push_subscriptions").upsert({user_id:user.id,academy_id:profile.academy_id,endpoint:subscription.endpoint,p256dh:keys.p256dh,auth:keys.auth},{onConflict:"user_id,endpoint"});
   if(saveError)throw saveError;
-  $("#abPushToggle").textContent="الإشعارات مفعلة";toast("تم تفعيل إشعارات الجهاز على هذا الموبايل");
- }catch(error){console.error("AB Academy push setup failed",error);toast("تعذّر تفعيل الإشعارات. حدّث الصفحة وحاول مرة أخرى")}
+  $("#abPushToggle").textContent="الإشعارات مفعلة";toast("تم تفعيل إشعارات الجهاز على هذا الموبايل");return true;
+ }catch(error){console.error("AB Academy push setup failed",error);toast("تعذّر تفعيل الإشعارات. حدّث الصفحة وحاول مرة أخرى");return false}
 }
 function askPushChoice(){
  const client=window.ABCloud?.client;if(!client||!db||demoMode||!("Notification" in window))return;
@@ -268,7 +268,7 @@ function askPushChoice(){
   layer.style.cssText="position:fixed;inset:0;z-index:99999;background:#0009;display:grid;place-items:center;padding:20px";
   layer.innerHTML='<section style="width:min(100%,390px);background:var(--card,#fff);color:var(--text,#111);border-radius:20px;padding:24px;text-align:center;box-shadow:0 18px 60px #0004"><div style="font-size:30px;margin-bottom:8px">🔔</div><h2 style="margin:0 0 10px">إشعارات AB Academy</h2><p style="line-height:1.8;margin:0 0 20px">هل تريد أن تصلك إشعارات الأكاديمية على جهازك، حتى عندما لا يكون التطبيق مفتوحًا؟</p><div style="display:flex;gap:10px"><button type="button" id="abPushYes" class="btn" style="flex:1">أيوه، فعّل الإشعارات</button><button type="button" id="abPushNo" class="btn ghost" style="flex:1">لا، شكرًا</button></div></section>';
   document.body.appendChild(layer);
-  layer.querySelector("#abPushYes").addEventListener("click",async()=>{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);const installed=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;layer.remove();await toggleDeviceNotifications();if(!(ios&&!installed))localStorage.setItem(key,"yes")});
+  layer.querySelector("#abPushYes").addEventListener("click",async()=>{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);const installed=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;layer.remove();const enabled=await toggleDeviceNotifications();if(enabled)localStorage.setItem(key,"yes")});
   layer.querySelector("#abPushNo").addEventListener("click",()=>{localStorage.setItem(key,"no");layer.remove()});
  });
 }
