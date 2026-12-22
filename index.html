@@ -376,6 +376,7 @@ function notificationCenter(items){
 }
 function teacherNotifications(todays,unpaid,absencesTwice,lowAttendance,lowGrades){
  const items=[];
+ const dailyApproved=S.dailyMessages.some(x=>x.id==="current"&&x.status==="approved"&&x.date===today());if(!dailyApproved)items.push({title:"رسائل اليوم جاهزة للمراجعة",detail:"راجع رسالتي الطلاب والسكرتارية واعتمدهما قبل النشر.",label:"بانتظار موافقتك",kind:"warn"});
  if(todays.length){const missing=todays.filter(g=>!S.att.some(a=>a.groupId===g.id&&a.date===today()));if(missing.length)items.push({title:'تسجيل حضور حصص اليوم',detail:missing.length+' مجموعة لم يُسجل حضورها بعد.',label:'الحضور',kind:'warn'});}
  if(unpaid.length)items.push({title:'متابعة المصروفات الشهرية',detail:unpaid.length+' طالب لم يسددوا مصروفات الشهر الحالي.',label:'مالي',kind:'warn'});
  if(absencesTwice.length)items.push({title:'غياب متكرر',detail:absencesTwice.length+' طالب غابوا في آخر حصتين مسجلتين.',label:'عاجل',kind:'bad'});
@@ -1042,13 +1043,13 @@ async function loadCloudData(){
  db=window.ABAcademyDB;
  reportSecretaryTotal=null;
  if(userRole==="teacher"){const {count,error}=await client.from("academy_profiles").select("user_id",{count:"exact",head:true}).eq("academy_id",profile.academy_id).eq("role","secretary").eq("active",true);reportSecretaryTotal=error?null:(count??0);await loadSupportData();startSupportRealtime()}
- if(userRole==="student"){const [portalResult,leaderResult]=await Promise.all([client.rpc("get_my_student_portal"),client.rpc("get_academy_leaderboard")]);studentSummary=portalResult.error?null:portalResult.data;leaderboardData=leaderResult.error?null:(leaderResult.data||{groups:[],overall:[]});leaderboardLoading=false;await loadSupportData();render();startSupportRealtime();const ticketParam=new URLSearchParams(location.search).get("supportTicket");if(ticketParam){const ticket=supportTickets.find(t=>t.id===ticketParam);if(ticket)openSheet(supportThreadHtml(ticket))}return}
+ if(userRole==="student"){db.collection("daily_messages").onSnapshot(sn=>{S.dailyMessages=sn.docs.map(d=>({id:d.id,...d.data()}));render()});const [portalResult,leaderResult]=await Promise.all([client.rpc("get_my_student_portal"),client.rpc("get_academy_leaderboard")]);studentSummary=portalResult.error?null:portalResult.data;leaderboardData=leaderResult.error?null:(leaderResult.data||{groups:[],overall:[]});leaderboardLoading=false;await loadSupportData();render();startSupportRealtime();const ticketParam=new URLSearchParams(location.search).get("supportTicket");if(ticketParam){const ticket=supportTickets.find(t=>t.id===ticketParam);if(ticket)openSheet(supportThreadHtml(ticket))}return}
  studentSummary=null;leaderboardData=null;leaderboardLoading=true;U.ready=0;U.slow=false;render();refreshLeaderboard(true);
  const slow=setTimeout(()=>{U.slow=true;render()},12000);
  const collections=["students","groups","att","grades","pays","staff_notes","daily_messages"];if(userRole==="teacher")collections.push("expenses","student_messages");
  collections.forEach(n=>{
   let first=true;
-  db.collection(n).onSnapshot(sn=>{S[n==="staff_notes"?"staffNotes":n]=sn.docs.map(d=>({id:d.id,...d.data()}));if(first){first=false;U.ready++;if(U.ready>=collections.length)clearTimeout(slow)}render();if(["students","groups","grades"].includes(n))refreshLeaderboard(true)},()=>{if(first){first=false;U.ready++}render()});
+  db.collection(n).onSnapshot(sn=>{S[n==="staff_notes"?"staffNotes":n==="daily_messages"?"dailyMessages":n]=sn.docs.map(d=>({id:d.id,...d.data()}));if(first){first=false;U.ready++;if(U.ready>=collections.length)clearTimeout(slow)}render();if(["students","groups","grades"].includes(n))refreshLeaderboard(true)},()=>{if(first){first=false;U.ready++}render()});
  });
 }
 document.addEventListener("submit",async e=>{
