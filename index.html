@@ -696,7 +696,7 @@ const A={
     render();
   }
 };
-document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;if(!["groupDel","stuDel","exDel","expenseDel","accountDelete"].includes(b.dataset.act))A._c=null;const f=A[b.dataset.act];if(f)f(b.dataset)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;if(!["groupDel","stuDel","exDel","expenseDel","accountDelete","unpay"].includes(b.dataset.act))A._c=null;const f=A[b.dataset.act];if(f)f(b.dataset)});
 document.addEventListener("change",e=>{
   const i=e.target.id;
   if(i==="attG"){U.attGroup=e.target.value;render()}
