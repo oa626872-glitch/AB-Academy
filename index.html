@@ -261,7 +261,7 @@ const DAILY_STAFF_MESSAGES=["مجهودك وتنظيمك بيفرقوا كل ي�
 function dailyMessage(list){const d=new Date();const start=new Date(d.getFullYear(),0,0);const day=Math.floor((d-start)/86400000);return list[day%list.length]}
 function dailyCard(kind){const student=kind==="student";return '<div class="daily-card"><div class="daily-label">'+(student?"رسالة اليوم ليك 💚":"رسالة تقدير ليكي 🌷")+'</div><div class="daily-quote">'+dailyMessage(student?DAILY_STUDENT_MESSAGES:DAILY_STAFF_MESSAGES)+'</div></div>'}
 function teacherHero(){return '<div class="brand-hero"><img src="./assets/academy-hero.jpg" alt="AB Academy" loading="eager"><div class="hero-caption"><strong>AB Academy</strong><span>Where Minds Evolve · العلم يبدأ بخطوة</span></div></div>'}
-function teacherProfile(){return '<div class="profile-welcome"><img src="./apple-touch-icon.png?v=17" alt="AB Academy" loading="eager"><div><div class="pw-name">دكتور أحمد بلاسي</div><div class="pw-sub">مرحبًا بعودتك إلى أكاديميتك · Where Minds Evolve</div></div></div>'}
+function teacherProfile(){return '<div class="profile-welcome"><img src="./assets/teacher-profile.jpg" alt="دكتور أحمد بلاسي" loading="eager"><div><div class="pw-name">دكتور أحمد بلاسي</div><div class="pw-sub">مرحبًا بعودتك إلى أكاديميتك · Where Minds Evolve</div></div></div>'}
 function secretaryProfile(){const name=String(profileDisplayName||"").trim();const n=/علا|ola/i.test(name)?"علا":/ندى|ندا|ندي|nada/i.test(name)?"ندى":name||"السكرتارية";const img=n==="علا"?"ola":"nada";return '<div class="secretary-profile"><div class="secretary-avatar '+img+'" role="img" aria-label="'+esc(n)+'"></div><div><strong>'+esc(n)+'</strong><small>فريق AB Academy · يومك جميل ومليان إنجاز 🌿</small></div></div>'}
 /* ---------- views ---------- */
 function vHome(){
