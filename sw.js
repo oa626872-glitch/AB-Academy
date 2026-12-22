@@ -1,4 +1,4 @@
-const CACHE="ab-academy-v35"; // Refreshes the optional-Friday and recitation-status update
+const CACHE="ab-academy-v36"; // Refreshes the optional-Friday and recitation-status update
 const CORE=["./","./index.html","./lab3d.js","./manifest.webmanifest","./5A97E1A8-BD89-4A1F-AE44-E9EB3F38B43B.png","./assets/ab-academy-logo-transparent.svg","./5A97E1A8-BD89-4A1F-AE44-E9EB3F38B43B.png","./assets/academy-hero.jpg","./assets/teacher-profile.jpg","./assets/secretary-avatars.jpg"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)));
