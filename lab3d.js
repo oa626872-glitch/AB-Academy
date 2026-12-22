@@ -19,8 +19,8 @@ function draw(m,shape,color,isGlass=false){const vp=matMul(perspective(.78,canva
 let raf=0;function frame(t){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h||!canvas.isConnected){cancelAnimationFrame(raf);return}const dpr=Math.min(devicePixelRatio||1,1.7);if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(.025,.10,.14,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
 const rot=rotateY(t*.00025),root=matMul(translate(0,-.05,0),rot),fill=Math.max(.18,Math.min(.82,Number(canvas.dataset.fill||.35)));
 draw(matMul(root,matMul(translate(0,-.2,0),scale(1.05,.12,1.05))),base,[.15,.45,.5,1]);
-draw(matMul(root,matMul(translate(0,0,0),scale(.72,1.65,.72))),glass,[.55,.9,.94,.42],true);
 draw(matMul(root,matMul(translate(0,-.82+fill*.82,0),scale(.66,fill*1.55,.66))),liquid,canvas.dataset.kind==="precipitate"?[.82,.9,.86,.92]:canvas.dataset.kind==="pink"?[.95,.3,.62,.9]:canvas.dataset.kind==="flame"?[1,.55,.08,.92]:[.12,.72,.78,.88]);
+draw(matMul(root,matMul(translate(0,0,0),scale(.72,1.65,.72))),glass,[.55,.9,.94,.42],true);
 for(let i=0;i<7;i++){const a=t*.001+i*2.4,yy=-.35+((t*.00022+i*.19)%1)*.95;draw(matMul(root,matMul(translate(Math.cos(a)*.25,yy,Math.sin(a)*.25),scale(.035,.035,.035))),ball,[.7,.96,1,.9])}
 for(let i=0;i<3;i++){const a=t*.0005+i*2.09;draw(matMul(root,matMul(translate(Math.cos(a)*1.25,Math.sin(a)*.4,.2),scale(.09,.09,.09))),ball,[.98,.8,.34,1])}
 raf=requestAnimationFrame(frame)}frame(performance.now());
