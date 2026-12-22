@@ -608,7 +608,8 @@ const supportStatus=s=>s==="resolved"?"تم الحل":s==="in_progress"?"جار�
 function supportThreadHtml(t){const msgs=supportMessages.filter(m=>m.ticket_id===t.id);return `<div class="sec"><h2>${esc(t.subject||"مشكلة طالب")}</h2><span class="chip ${t.status==="resolved"?"ok":"warn"}">${supportStatus(t.status)}</span></div><div class="list" style="margin:12px 0">${msgs.map(m=>`<div class="card"><b>${m.sender_role==="teacher"?"دكتور بلاسي":"الطالب"}</b><p style="white-space:pre-wrap">${esc(m.body)}</p><div class="s">${esc(new Date(m.created_at).toLocaleString("ar-EG"))}</div></div>`).join("")}</div>${t.status==="resolved"&&userRole==="student"?"<div class='card s'>تم حل المشكلة.</div>":`<div class="field"><label for="supportReply">اكتب رسالتك</label><textarea id="supportReply" rows="3" maxlength="5000"></textarea></div><div class="acts"><button class="btn" data-act="supportSend" data-id="${t.id}">إرسال</button>${userRole==="teacher"&&t.status!=="resolved"?`<button class="btn line" data-act="supportResolve" data-id="${t.id}">تم حل المشكلة</button>`:""}<button class="btn ghost" data-act="supportRefresh" data-id="${t.id}">تحديث</button></div>`}`}
 function supportStudentSection(){return `<div class="sec"><h2>الدعم والتواصل مع دكتور بلاسي</h2></div><div class="card" style="border:1px solid var(--accent);background:var(--accent-soft)"><div class="t">🛟 احكي المشكلة لدكتور بلاسي</div><p class="s">اكتب المشكلة، ومش هيشوفها غير دكتور بلاسي.</p><button class="btn" data-act="supportNew">احكي مشكلتك</button></div><div class="sec"><h3>مشاكلك السابقة</h3><span class="chip">${supportTickets.length}</span></div><div class="list">${supportTickets.map(t=>`<button class="row" data-act="supportOpen" data-id="${t.id}"><div class="grow"><b>${esc(t.subject)}</b><div class="s">${supportStatus(t.status)} · ${esc((t.created_at||"").slice(0,10))}</div></div><span class="chip">فتح</span></button>`).join("")||'<div class="card s">لا توجد رسائل سابقة.</div>'}</div>`}
 function vSupportInbox(){return `${teacherHero()}<div class="sec"><h2>رسائل ومشكلات الطلاب</h2><span class="chip">${supportTickets.filter(t=>t.status!=="resolved").length} مفتوح</span></div><p class="s">هذا القسم خاص بحساب دكتور بلاسي فقط.</p><div class="list">${supportTickets.map(t=>{const m=supportMessages.filter(x=>x.ticket_id===t.id).slice(-1)[0];return `<button class="row" data-act="supportOpen" data-id="${t.id}"><div class="grow"><b>${esc(t.student_name)} · ${esc(t.subject)}</b><div class="s">${esc(m?.body||"طلب جديد")}</div><div class="s">${supportStatus(t.status)}</div></div><span class="chip">عرض</span></button>`}).join("")||'<div class="card s">لا توجد مشكلات من الطلاب حاليًا.</div>'}</div>`}
-\nfunction vStudentAccount(){
+
+function vStudentAccount(){
  if(!studentSummary)return `<div class="card empty"><h3>ملف الطالب غير مربوط</h3><p>تواصل مع المدرّس أو السكرتارية للتأكد من رقم الموبايل المسجل.</p></div>`;
  const x=studentSummary,days=Array.isArray(x.groupDays)?x.groupDays:[],dayNames=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
  const att=x.attendance||[],grades=x.grades||[],payments=x.payments||[];
@@ -913,7 +914,8 @@ function showLogin(message="") {
 }
 async function loadCloudData(){
  const client=window.ABCloud&&window.ABCloud.client;if(!client)return;
- const {data:userData,error:userError}=await client.auth.getUser();\n currentUserId=userData.user?.id||null;
+ const {data:userData,error:userError}=await client.auth.getUser();
+ currentUserId=userData.user?.id||null;
  if(userError||!userData.user){showLogin("سجّل الدخول مرة أخرى.");return}
  const {data:profile,error:profileError}=await client.from("academy_profiles").select("role,active,display_name,academy_id").eq("user_id",userData.user.id).single();
  if(profileError||!profile?.active){await client.auth.signOut();showLogin("الحساب غير مفعّل أو غير مسجل في الأكاديمية.");return}
