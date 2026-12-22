@@ -1,5 +1,5 @@
 const CACHE="ab-academy-v16";
-const CORE=["./","./index.html","./manifest.webmanifest","./icon.svg","./assets/ab-academy-logo-transparent.svg","./icon-32.png","./apple-touch-icon.png"];
+const CORE=["./","./index.html","./manifest.webmanifest","./icon.svg","./assets/ab-academy-logo-transparent.svg","./apple-touch-icon.png"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)));
   self.skipWaiting();
