@@ -1,4 +1,4 @@
-const CACHE="ab-academy-v30"; // Includes the WebGL chemistry lab renderer
+const CACHE="ab-academy-v31"; // Includes the WebGL chemistry lab renderer
 const CORE=["./","./index.html","./lab3d.js","./manifest.webmanifest","./icon.svg","./assets/ab-academy-logo-transparent.svg","./apple-touch-icon.png","./assets/academy-hero.jpg","./assets/teacher-profile.jpg","./assets/secretary-avatars.jpg"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)));
