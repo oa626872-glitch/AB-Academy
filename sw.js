@@ -1,4 +1,4 @@
-const CACHE="ab-academy-46"; // Adds Blasy Chemistry Library
+const CACHE="ab-academy-47"; // Adds Blasy Chemistry Library
 const CORE=["./","./index.html","./lab3d.js","./library-articles.js","./manifest.webmanifest","./5A97E1A8-BD89-4A1F-AE44-E9EB3F38B43B.png","./assets/ab-academy-logo-transparent.svg","./5A97E1A8-BD89-4A1F-AE44-E9EB3F38B43B.png","./assets/academy-hero.jpg","./assets/teacher-profile.jpg","./assets/secretary-avatars.jpg"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)));
