@@ -206,7 +206,7 @@ window.__abInitCloud=function(){
  window.ABAcademyDB={doc,collection,
   async exportData(){
    const ctx=await academyContext();
-   const backup={students:{},groups:{},att:{},grades:{},pays:{},expenses:{},portal:{},staff_notes:{},student_messages:{}};
+   const backup={students:{},groups:{},att:{},grades:{},pays:{},expenses:{},portal:{},staff_notes:{},student_messages:{},daily_messages:{}};
    for(const name of Object.keys(backup)){
     const {data,error}=await client.from("records").select("id,data").eq("owner_id",ctx.ownerId).eq("collection",name);
     if(error)throw error;
@@ -215,7 +215,7 @@ window.__abInitCloud=function(){
    return JSON.stringify(backup,null,2);
   },
   async importData(raw){
-   const v=JSON.parse(raw),allowed=["students","groups","att","grades","pays","expenses","portal","staff_notes","student_messages"];
+   const v=JSON.parse(raw),allowed=["students","groups","att","grades","pays","expenses","portal","staff_notes","student_messages","daily_messages"];
    if(!v||typeof v!=="object"||Array.isArray(v)||!allowed.some(k=>v[k]&&typeof v[k]==="object"&&!Array.isArray(v[k])))throw Error("invalid backup");
    const ctx=await academyContext();
    for(const name of allowed){
@@ -255,7 +255,7 @@ const U={tab:"home",attGroup:"",attDate:today(),draft:{},q:"",payMonth:curMonth(
 let db=null,teacher=false,dirty=false,portalDoc=null,portalMsg="",demoMode=false,demoRole="",userRole="",studentSummary=null,reportSecretaryTotal=null,profileDisplayName="",currentUserId=null,currentAcademyId=null,supportTickets=[],supportMessages=[],supportRealtimeChannel=null,leaderboardData=null,leaderboardLoading=true,leaderboardRequest=0;
 
 const DEMO_KEY="ab_academy_demo_v1";
-let demoMemory={students:{},groups:{},att:{},grades:{},pays:{},expenses:{},portal:{},staff_notes:{},student_messages:{}};
+let demoMemory={students:{},groups:{},att:{},grades:{},pays:{},expenses:{},portal:{},staff_notes:{},student_messages:{},daily_messages:{}};
 function demoRead(){try{const v=JSON.parse(localStorage.getItem(DEMO_KEY)||"null");if(v&&typeof v==="object")demoMemory=v}catch(e){}return demoMemory}
 function demoWrite(v){demoMemory=v;try{localStorage.setItem(DEMO_KEY,JSON.stringify(v))}catch(e){}}
 function demoSeed(){const v=demoRead();if(!Object.keys(v.students||{}).length){v.groups={demo_group_1:{name:"مجموعة تجريبية - ثالثة ثانوي",grade:GRADES[2],days:[0,3],time:"17:00"}};v.students={demo_student_1:{name:"طالب تجريبي",groupId:"demo_group_1",phone:"01000000001",parentPhone:"",fee:300,code:"demo01"}};v.att={demo_att_1:{date:today(),groupId:"demo_group_1",marks:{demo_student_1:"p"}}};v.grades={demo_grade_1_demo_student_1:{examId:"demo_grade_1",title:"امتحان تجريبي",groupId:"demo_group_1",studentId:"demo_student_1",score:8,max:10,date:today()}};v.pays={};v.portal={};v.staff_notes=v.staff_notes||{};demoWrite(v)}}
@@ -285,9 +285,9 @@ function makeDemoDB(){
   exportData(){return JSON.stringify(demoRead(),null,2)},
   async importData(raw){
    const v=JSON.parse(raw);
-   const allowed=["students","groups","att","grades","pays","expenses","portal","staff_notes","student_messages"];
+   const allowed=["students","groups","att","grades","pays","expenses","portal","staff_notes","student_messages","daily_messages"];
    if(!v||typeof v!=="object"||Array.isArray(v)||!allowed.some(k=>v[k]&&typeof v[k]==="object"&&!Array.isArray(v[k])))throw Error("invalid backup");
-   const next={students:{},groups:{},att:{},grades:{},pays:{},expenses:{},portal:{},staff_notes:{},student_messages:{}};
+   const next={students:{},groups:{},att:{},grades:{},pays:{},expenses:{},portal:{},staff_notes:{},student_messages:{},daily_messages:{}};
    for(const k of allowed){if(v[k]&&typeof v[k]==="object"&&!Array.isArray(v[k]))next[k]=v[k]}
    demoWrite(next);
    allowed.forEach(notify);
@@ -295,7 +295,7 @@ function makeDemoDB(){
  };
 }
 const demoListeners={};let demoUnsubs=[];
-function startDemo(role){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=true;demoRole=role;db=makeDemoDB();demoSeed();teacher=role==="teacher"||role==="secretary";U.ready=6;U.slow=false;["students","groups","att","grades","pays","expenses","staff_notes","student_messages"].forEach(n=>demoUnsubs.push(db.collection(n).onSnapshot(sn=>{S[n==="staff_notes"?"staffNotes":n==="daily_messages"?"dailyMessages":n]=sn.docs.map(d=>({id:d.id,...d.data()}));render()})));render()}
+function startDemo(role){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=true;demoRole=role;db=makeDemoDB();demoSeed();teacher=role==="teacher"||role==="secretary";U.ready=6;U.slow=false;["students","groups","att","grades","pays","expenses","staff_notes","student_messages","daily_messages"].forEach(n=>demoUnsubs.push(db.collection(n).onSnapshot(sn=>{S[n==="staff_notes"?"staffNotes":n==="daily_messages"?"dailyMessages":n]=sn.docs.map(d=>({id:d.id,...d.data()}));render()})));render()}
 const AB_VAPID_PUBLIC_KEY="BJE-OC7tQ059VaUNYbLQ1pURvZQszFwqbHhi_neUx5PHocLkf-xnIZyWScS0CQq4WFzFWI8dxPH1wC7Qm49lZhs";
 function abBase64UrlBytes(value){const pad="=".repeat((4-value.length%4)%4),raw=atob((value+pad).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
 async function toggleDeviceNotifications(){
