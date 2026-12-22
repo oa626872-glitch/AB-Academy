@@ -259,6 +259,19 @@ async function toggleDeviceNotifications(){
   $("#abPushToggle").textContent="الإشعارات مفعلة";toast("تم تفعيل إشعارات الجهاز على هذا الموبايل");
  }catch(error){console.error("AB Academy push setup failed",error);toast("تعذّر تفعيل الإشعارات. حدّث الصفحة وحاول مرة أخرى")}
 }
+function askPushChoice(){
+ const client=window.ABCloud?.client;if(!client||!db||demoMode||!("Notification" in window))return;
+ client.auth.getUser().then(({data:{user}})=>{
+  if(!user)return;const key="ab_push_choice_"+user.id;
+  if(localStorage.getItem(key)||document.getElementById("abPushWelcome"))return;
+  const layer=document.createElement("div");layer.id="abPushWelcome";layer.dir="rtl";layer.lang="ar";
+  layer.style.cssText="position:fixed;inset:0;z-index:99999;background:#0009;display:grid;place-items:center;padding:20px";
+  layer.innerHTML='<section style="width:min(100%,390px);background:var(--card,#fff);color:var(--text,#111);border-radius:20px;padding:24px;text-align:center;box-shadow:0 18px 60px #0004"><div style="font-size:30px;margin-bottom:8px">🔔</div><h2 style="margin:0 0 10px">إشعارات AB Academy</h2><p style="line-height:1.8;margin:0 0 20px">هل تريد أن تصلك إشعارات الأكاديمية على جهازك، حتى عندما لا يكون التطبيق مفتوحًا؟</p><div style="display:flex;gap:10px"><button type="button" id="abPushYes" class="btn" style="flex:1">أيوه، فعّل الإشعارات</button><button type="button" id="abPushNo" class="btn ghost" style="flex:1">لا، شكرًا</button></div></section>';
+  document.body.appendChild(layer);
+  layer.querySelector("#abPushYes").addEventListener("click",async()=>{localStorage.setItem(key,"yes");layer.remove();await toggleDeviceNotifications()});
+  layer.querySelector("#abPushNo").addEventListener("click",()=>{localStorage.setItem(key,"no");layer.remove()});
+ });
+}
 async function sendDevicePush(payload){try{const client=window.ABCloud?.client;if(!client)return;const {data,error}=await client.functions.invoke("academy-push",{body:payload});if(error||data?.error)console.warn("AB Academy device push unavailable",data?.error||error?.message)}catch(error){console.warn("AB Academy device push failed",error)}}
 function toast(m){const t=$("#toast");t.innerHTML="<span>"+esc(m)+"</span>";clearTimeout(toast.h);toast.h=setTimeout(()=>t.innerHTML="",2200)}
 async function save(fn,ok){try{await fn();if(ok)toast(ok);return true}catch(e){console.error("AB Academy save error:",e);toast(e?.userMessage||"تعذّر الحفظ: "+(e?.message||"راجع الاتصال والبيانات"));return false}}
@@ -527,6 +540,7 @@ function render(){
   const chemFab=$("#chemFab");if(chemFab)chemFab.hidden=!db||demoMode;const out=$("#abLogout");
   if(out)out.hidden=!db;const pushButton=$("#abPushToggle");if(pushButton){pushButton.hidden=!db||demoMode;if(!pushButton.dataset.bound){pushButton.dataset.bound="1";pushButton.addEventListener("click",toggleDeviceNotifications)}}
   if(out&&!out.dataset.bound){out.dataset.bound="1";out.addEventListener("click",async()=>{out.disabled=true;out.textContent="جاري الخروج…";try{const client=window.ABCloud&&window.ABCloud.client;if(!client)throw Error("خدمة الدخول غير جاهزة");const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;showLogin("تم تسجيل الخروج من هذا الجهاز.");toast("تم تسجيل الخروج")}catch(e){out.disabled=false;out.textContent="تسجيل خروج";toast("تعذّر تسجيل الخروج")}})}
+  askPushChoice();
   if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>سجّل الدخول ببريد المدرّس لفتح الأكاديمية.</p></div>`;return}
   if(!teacher){M.innerHTML=userRole==="student"?vStudentAccount():(demoMode&&demoRole==="student"?vDemoStudent():vGuest());return}
   $("#tabs").hidden=false;
