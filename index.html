@@ -130,6 +130,29 @@ button.row{cursor:pointer}
 .chem-meta{font-size:11px;color:var(--muted);margin-bottom:3px}
 #chemInput{width:100%;min-height:76px;resize:vertical;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font:inherit}
 .chem-actions{display:flex;gap:8px;align-items:center}
+/* WhatsApp-inspired full-screen Blasy chat */
+#sheet.chem-chat-open{align-items:stretch;background:#e9e5dc}
+#sheet.chem-chat-open .scrim{display:none}
+#sheet.chem-chat-open .panel{width:100%;max-width:640px;height:100%;max-height:100%;margin:0;border-radius:0;padding:0;overflow:hidden;display:flex;flex-direction:column;background:#efeae2;gap:0}
+.chem-chat-head{flex:none;display:flex;align-items:center;gap:11px;padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 12px;background:#075e54;color:#fff;box-shadow:0 2px 5px #0002}
+.chem-chat-avatar{width:43px;height:43px;flex:0 0 43px;border:2px solid #ffffffaa;border-radius:50%;object-fit:cover;background:#fff}
+.chem-chat-title{font:800 16px var(--font-display);line-height:1.3}
+.chem-chat-status{font-size:11px;color:#d1eee8;margin-top:2px}
+.chem-chat-head .chem-chat-tools{margin-right:auto;display:flex;gap:7px}
+.chem-chat-head button{border:1px solid #ffffff55;background:#ffffff18;color:#fff;border-radius:9px;padding:7px 9px;font-size:12px;font-weight:700}
+.chem-chat-grade{flex:none;padding:8px 12px;background:#f7f5f0;border-bottom:1px solid #d8d2c8}
+.chem-chat-grade select{width:100%;border:1px solid #d5d0c7;border-radius:9px;padding:8px 10px;background:#fff;color:#24332f;font:inherit;font-size:13px}
+#sheet.chem-chat-open #chemLog{flex:1;min-height:0;height:auto;overflow-y:auto;border:0;border-radius:0;padding:14px 12px;background-color:#efeae2;background-image:radial-gradient(#c9c2b6 0.65px,transparent .65px);background-size:15px 15px;gap:9px}
+#sheet.chem-chat-open .chem-bubble{max-width:86%;padding:9px 12px;border-radius:12px;box-shadow:0 1px 1px #00000012;font-size:15px;line-height:1.75;color:#182522}
+#sheet.chem-chat-open .chem-bubble.user{align-self:flex-start;background:#d9fdd3;border:0;border-bottom-right-radius:3px}
+#sheet.chem-chat-open .chem-bubble.model{align-self:flex-end;background:#fff;border:0;border-bottom-left-radius:3px}
+#sheet.chem-chat-open .chem-meta{font-size:10px;color:#58746a}
+.chem-chat-compose{flex:none;display:flex;align-items:flex-end;gap:8px;padding:9px 10px calc(env(safe-area-inset-bottom,0px) + 9px);background:#f5f3ee;border-top:1px solid #ddd8ce}
+#sheet.chem-chat-open #chemInput{flex:1;min-height:44px;max-height:120px;resize:none;border:0;border-radius:22px;padding:11px 15px;background:#fff;color:#182522;box-shadow:0 1px 2px #0001;font-size:15px}
+.chem-chat-send{width:44px;height:44px;flex:0 0 44px;border:0;border-radius:50%;background:#087e70;color:#fff;font-size:19px;font-weight:900;display:grid;place-items:center;box-shadow:0 2px 5px #0002}
+.chem-chat-send:disabled{opacity:.55}
+.chem-chat-note{flex:none;text-align:center;padding:3px 8px 6px;background:#f5f3ee;color:#77817c;font-size:10px}
+@media(min-width:641px){#sheet.chem-chat-open{background:#0008}#sheet.chem-chat-open .panel{height:100%;border-radius:0;box-shadow:0 0 30px #0003}}
 </style>
 
 <div id="app" dir="rtl" lang="ar">
@@ -737,7 +760,7 @@ document.addEventListener("focusout",()=>{setTimeout(()=>{if(dirty)render()},50)
 
 /* ---------- sheet ---------- */
 function openSheet(html){$("#panel").innerHTML=html;$("#sheet").hidden=false}
-function closeSheet(){$("#sheet").hidden=true;$("#panel").innerHTML=""}
+function closeSheet(){$("#sheet").hidden=true;$("#sheet").classList.remove("chem-chat-open");$("#panel").innerHTML=""}
 const val=id=>{const e=$("#"+id);return e?e.value.trim():""};
 
 function groupSheet(g){
@@ -813,7 +836,8 @@ function chemPaint(){
 function chemOpen(){
  if(!db||demoMode)return toast("سجّل الدخول بحساب الأكاديمية لاستخدام مساعد الكيمياء");
  const roleLabel={teacher:"المدرّس",secretary:"الاسيستانت",student:"الطالب"}[userRole]||"مستخدم";
- openSheet('<h2>🧪 مساعد الكيمياء</h2><div class="s">حساب '+roleLabel+' · شرح بالمصري ومصطلحات علمية بالإنجليزي</div><div class="field" style="margin-top:10px"><label for="chemGrade">الصف الدراسي</label><select id="chemGrade">'+GRADES.slice(0,3).map((g,i)=>'<option value="'+i+'" '+(chemGrade===g?'selected':'')+'>'+esc(g)+'</option>').join("")+'</select></div><div id="chemLog" aria-live="polite"></div><div class="field" style="margin-top:10px"><label for="chemInput">اكتب سؤالك في الكيمياء</label><textarea id="chemInput" rows="3" placeholder="مثال: اشرحلي الاتزان الكيميائي وحل مسألة عليه…"></textarea></div><div class="chem-actions"><button class="btn" id="chemSendBtn" data-act="chemSend">إرسال</button><button class="btn line" data-act="chemClear">محادثة جديدة</button><button class="btn line" data-act="close">إغلاق</button></div><p class="s" style="margin-top:8px">مساعد تعليمي؛ راجع خطوات المسائل مع المنهج وملاحظات المدرّس.</p>');
+ openSheet('<div class="chem-chat-head"><img class="chem-chat-avatar" src="./5A97E1A8-BD89-4A1F-AE44-E9EB3F38B43B.png?v=23" alt=""><div class="grow"><div class="chem-chat-title">اسأل بلاسي</div><div class="chem-chat-status">مساعدك في الكيمياء · '+roleLabel+'</div></div><div class="chem-chat-tools"><button type="button" data-act="chemClear" aria-label="محادثة جديدة">＋ جديد</button><button type="button" data-act="close" aria-label="إغلاق">✕</button></div></div><div class="chem-chat-grade"><select id="chemGrade" aria-label="الصف الدراسي">'+GRADES.slice(0,3).map((g,i)=>'<option value="'+i+'" '+(chemGrade===g?'selected':'')+'>'+esc(g)+'</option>').join("")+'</select></div><div id="chemLog" aria-live="polite"></div><div class="chem-chat-compose"><textarea id="chemInput" rows="1" aria-label="اكتب رسالتك" placeholder="اكتب رسالتك..."></textarea><button class="chem-chat-send" id="chemSendBtn" data-act="chemSend" aria-label="إرسال">➤</button></div><div class="chem-chat-note">اسأل بلاسي · شرح بالمصري خطوة بخطوة</div>');
+ $("#sheet").classList.add("chem-chat-open");
  chemPaint();
 }
 async function chemSend(){
@@ -824,7 +848,7 @@ async function chemSend(){
  const client=window.ABCloud?.client;if(!client)return toast("خدمة الدخول غير جاهزة");
  chemGrade=$("#chemGrade")?.value==="0"?GRADES[0]:$("#chemGrade")?.value==="1"?GRADES[1]:GRADES[2];
  chemMessages.push({role:"user",content:question});input.value="";chemPaint();
- chemBusy=true;const btn=$("#chemSendBtn");if(btn){btn.disabled=true;btn.textContent="بيفكر…"}
+ chemBusy=true;const btn=$("#chemSendBtn");if(btn){btn.disabled=true;btn.textContent="…"}
  try{
   const {data,error}=await client.functions.invoke("chemistry-tutor",{body:{grade:chemGrade,messages:chemMessages.slice(-12)}});
   if(error||data?.error)throw Error(data?.error||error?.message||"تعذّر الاتصال");
@@ -838,7 +862,7 @@ async function chemSend(){
   else if(reason==="assistant_not_configured")toast("مساعد الكيمياء محتاج تفعيل مفتاح الخدمة أولًا.");
   else toast("مساعد الكيمياء مش متصل حاليًا؛ راجع إعداد الخدمة وجرب تاني.");
  }finally{
-  chemBusy=false;chemPaint();const b=$("#chemSendBtn");if(b){b.disabled=false;b.textContent="إرسال"}$("#chemInput")?.focus();
+  chemBusy=false;chemPaint();const b=$("#chemSendBtn");if(b){b.disabled=false;b.textContent="➤"}$("#chemInput")?.focus();
  }
 }
 /* ---------- actions ---------- */
