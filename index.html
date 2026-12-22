@@ -221,7 +221,7 @@ const newCode=()=>{const a="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=
 
 const S={students:[],groups:[],att:[],grades:[],pays:[],expenses:[],staffNotes:[]};
 const U={tab:"home",attGroup:"",attDate:today(),draft:{},q:"",payMonth:curMonth(),payFilter:"all",payGroup:"all",grFilter:"all",groupView:"",scheduleMonth:"2026-12",absMonth:curMonth(),ready:0,slow:false};
-let db=null,teacher=false,dirty=false,portalDoc=null,portalMsg="",demoMode=false,demoRole="",userRole="",studentSummary=null,reportSecretaryTotal=null,profileDisplayName="";
+let db=null,teacher=false,dirty=false,portalDoc=null,portalMsg="",demoMode=false,demoRole="",userRole="",studentSummary=null,reportSecretaryTotal=null,profileDisplayName="",currentUserId=null,currentAcademyId=null,supportTickets=[],supportMessages=[];
 
 const DEMO_KEY="ab_academy_demo_v1";
 let demoMemory={students:{},groups:{},att:{},grades:{},pays:{},expenses:{},portal:{},staff_notes:{},student_messages:{}};
@@ -599,7 +599,16 @@ function vPor(){
   <div class="list">${S.students.length?S.students.slice().sort((a,b)=>a.name.localeCompare(b.name,"ar")).map(s=>`<div class="row"><div class="grow"><div class="t">${esc(s.name)}</div><span class="code">${esc(s.code||"—")}</span></div><button class="btn sm ghost" data-act="sendCode" data-id="${esc(s.id)}">نسخ رسالة</button></div>`).join(""):`<div class="card empty">أضف طلاب الأول.</div>`}</div>`;
 }
 function vDemoStudent(){const s=S.students.find(x=>x.phone==="01000000001");return s?(`<div class="sec"><h2>حساب الطالب التجريبي</h2><span class="chip ok">طالب</span></div>`+card(summary(s))+`<div class="card"><div class="s">ده حساب تجريبي للعرض فقط. بياناته محفوظة على نفس الجهاز.</div></div>`):`<div class="card empty">ملف الطالب التجريبي غير موجود.</div>`}
-function vStudentAccount(){
+
+async function loadSupportData(){
+ const client=window.ABCloud?.client;if(!client||!currentUserId||!currentAcademyId)return;
+ try{let q=client.from("student_support_tickets").select("*").eq("academy_id",currentAcademyId).order("created_at",{ascending:false});if(userRole==="student")q=q.eq("student_user_id",currentUserId);const {data,error}=await q;if(error)throw error;supportTickets=data||[];const ids=supportTickets.map(t=>t.id);if(!ids.length){supportMessages=[];return}const {data:msgs,error:me}=await client.from("student_support_messages").select("*").in("ticket_id",ids).order("created_at",{ascending:true});if(me)throw me;supportMessages=msgs||[]}catch(e){console.warn("support load failed",e);supportTickets=[];supportMessages=[]}
+}
+const supportStatus=s=>s==="resolved"?"تم الحل":s==="in_progress"?"جاري التعامل":"بانتظار المراجعة";
+function supportThreadHtml(t){const msgs=supportMessages.filter(m=>m.ticket_id===t.id);return `<div class="sec"><h2>${esc(t.subject||"مشكلة طالب")}</h2><span class="chip ${t.status==="resolved"?"ok":"warn"}">${supportStatus(t.status)}</span></div><div class="list" style="margin:12px 0">${msgs.map(m=>`<div class="card"><b>${m.sender_role==="teacher"?"دكتور بلاسي":"الطالب"}</b><p style="white-space:pre-wrap">${esc(m.body)}</p><div class="s">${esc(new Date(m.created_at).toLocaleString("ar-EG"))}</div></div>`).join("")}</div>${t.status==="resolved"&&userRole==="student"?"<div class='card s'>تم حل المشكلة.</div>":`<div class="field"><label for="supportReply">اكتب رسالتك</label><textarea id="supportReply" rows="3" maxlength="5000"></textarea></div><div class="acts"><button class="btn" data-act="supportSend" data-id="${t.id}">إرسال</button>${userRole==="teacher"&&t.status!=="resolved"?`<button class="btn line" data-act="supportResolve" data-id="${t.id}">تم حل المشكلة</button>`:""}<button class="btn ghost" data-act="supportRefresh" data-id="${t.id}">تحديث</button></div>`}`}
+function supportStudentSection(){return `<div class="sec"><h2>الدعم والتواصل مع دكتور بلاسي</h2></div><div class="card" style="border:1px solid var(--accent);background:var(--accent-soft)"><div class="t">🛟 احكي المشكلة لدكتور بلاسي</div><p class="s">اكتب المشكلة، ومش هيشوفها غير دكتور بلاسي.</p><button class="btn" data-act="supportNew">احكي مشكلتك</button></div><div class="sec"><h3>مشاكلك السابقة</h3><span class="chip">${supportTickets.length}</span></div><div class="list">${supportTickets.map(t=>`<button class="row" data-act="supportOpen" data-id="${t.id}"><div class="grow"><b>${esc(t.subject)}</b><div class="s">${supportStatus(t.status)} · ${esc((t.created_at||"").slice(0,10))}</div></div><span class="chip">فتح</span></button>`).join("")||'<div class="card s">لا توجد رسائل سابقة.</div>'}</div>`}
+function vSupportInbox(){return `${teacherHero()}<div class="sec"><h2>رسائل ومشكلات الطلاب</h2><span class="chip">${supportTickets.filter(t=>t.status!=="resolved").length} مفتوح</span></div><p class="s">هذا القسم خاص بحساب دكتور بلاسي فقط.</p><div class="list">${supportTickets.map(t=>{const m=supportMessages.filter(x=>x.ticket_id===t.id).slice(-1)[0];return `<button class="row" data-act="supportOpen" data-id="${t.id}"><div class="grow"><b>${esc(t.student_name)} · ${esc(t.subject)}</b><div class="s">${esc(m?.body||"طلب جديد")}</div><div class="s">${supportStatus(t.status)}</div></div><span class="chip">عرض</span></button>`}).join("")||'<div class="card s">لا توجد مشكلات من الطلاب حاليًا.</div>'}</div>`}
+\nfunction vStudentAccount(){
  if(!studentSummary)return `<div class="card empty"><h3>ملف الطالب غير مربوط</h3><p>تواصل مع المدرّس أو السكرتارية للتأكد من رقم الموبايل المسجل.</p></div>`;
  const x=studentSummary,days=Array.isArray(x.groupDays)?x.groupDays:[],dayNames=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
  const att=x.attendance||[],grades=x.grades||[],payments=x.payments||[];
@@ -608,7 +617,7 @@ function vStudentAccount(){
  const excellenceScore=gradeAvg!==null&&attendancePct!==null?Math.round(gradeAvg*.7+attendancePct*.3):(gradeAvg!==null?gradeAvg:attendancePct);
  const excellenceLabel=excellenceScore===null?"لسه بنجمع بيانات كفاية":excellenceScore>=90?"ممتاز · على طريق التفوق":excellenceScore>=80?"جيد جدًا · استمر":excellenceScore>=70?"جيد · عندك فرصة تتقدم":excellenceScore>=60?"محتاج تركيز أكتر":"محتاج خطة متابعة";
  const rows=(arr,empty,renderRow)=>arr.length?arr.map(renderRow).join(""):`<div class="card empty">${empty}</div>`;
- return `${teacherHero()}<div class="sec"><h2>بوابة الطالب وولي الأمر</h2><span class="chip ok">عرض بياناتك</span></div>${dailyCard("student")}${studentNotifications(x)}
+ return `${teacherHero()}<div class="sec"><h2>بوابة الطالب وولي الأمر</h2><span class="chip ok">عرض بياناتك</span></div>${dailyCard("student")}${studentNotifications(x)}${supportStudentSection()}
  <div class="card" style="border:1px solid var(--accent);background:linear-gradient(135deg,var(--surface),var(--accent-soft))"><div class="sec"><div><h3>مؤشر التفوق</h3><div class="s">مؤشر إرشادي من الدرجات والحضور، وليس درجة امتحان</div></div><b class="mono" style="font-size:25px">${excellenceScore===null?"—":excellenceScore+"%"}</b></div><div class="bar" style="margin:10px 0"><i style="width:${excellenceScore===null?0:Math.max(0,Math.min(100,excellenceScore))}%"></i></div><div class="t">${excellenceLabel}</div><div class="s" style="margin-top:5px">متوسط الدرجات: ${gradeAvg===null?"لا توجد درجات":gradeAvg+"%"} · الحضور: ${attendancePct===null?"لا توجد بيانات":attendancePct+"%"}</div></div>
  <div class="card" style="border:1px solid var(--accent);background:linear-gradient(135deg,var(--surface),var(--accent-soft))"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><div class="t">🧪 AB Chemistry Universe</div><div class="s">معملك الافتراضي الذكي · تجارب تفاعلية وتقييم فوري</div></div><button class="btn" data-act="labOpen">افتح المعمل</button></div></div>
  ${card({name:x.name,group:x.group,present:x.present,total:x.total,attPct:x.attPct,fee:x.fee,paid:x.paidCurrentMonth,avg:grades.length?Math.round(grades.reduce((n,g)=>n+(Number(g.score)||0)/(Number(g.max)||1),0)/grades.length*100):null,recent:att.slice(0,10).map(a=>({d:a.date,p:a.present})) ,grades:grades.slice(0,10)})}
@@ -636,12 +645,12 @@ function render(){
   if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>سجّل الدخول ببريد المدرّس لفتح الأكاديمية.</p></div>`;return}
   if(!teacher){M.innerHTML=userRole==="student"?vStudentAccount():(demoMode&&demoRole==="student"?vDemoStudent():vGuest());return}
   $("#tabs").hidden=false;
-  const visibleTabs=userRole==="secretary"?[...TABS.filter(([k])=>k!=="por"),["abs","الغياب"]]:TABS;
+  const visibleTabs=userRole==="secretary"?[...TABS.filter(([k])=>k!=="por"),["abs","الغياب"]]:userRole==="teacher"?[...TABS,["support","دعم الطلاب"]]:TABS;
   if(userRole==="secretary"&&U.tab==="por")U.tab="home";
   $("#tabs .tabs-in").innerHTML=visibleTabs.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}">${l}</button>`).join("")+(userRole==="teacher"?`<button class="tab" data-act="accountNew">الحسابات</button>`:"");
   const expectedReady=userRole==="teacher"?7:6;
   const loadingNote=U.ready<expectedReady?`<div class="card s">جاري تحميل البيانات السحابية… يمكنك استخدام واجهة الأكاديمية الآن.</div>`:"";
-  const v={home:vHome,groups:vGroups,att:vAtt,stu:vStu,gr:vGr,pay:vPay,por:vPor,abs:vAbsences}[U.tab]||vHome;
+  const v={home:vHome,groups:vGroups,att:vAtt,stu:vStu,gr:vGr,pay:vPay,por:vPor,abs:vAbsences,support:vSupportInbox}[U.tab]||vHome;
   M.innerHTML=loadingNote+(U.slow&&U.ready<expectedReady?`<div class="card s">الاتصال بالبيانات السحابية بطيء؛ قد لا تظهر البيانات حتى يكتمل الاتصال.</div>`:"")+v();
 }
 document.addEventListener("focusout",()=>{setTimeout(()=>{if(dirty)render()},50)});
@@ -751,6 +760,12 @@ async function chemSend(){
 }
 /* ---------- actions ---------- */
 const A={
+  supportNew:()=>{if(userRole!=="student")return;openSheet('<h2>احكي المشكلة لدكتور بلاسي</h2><div class="field"><label for="supportSubject">عنوان المشكلة</label><input id="supportSubject" maxlength="120" placeholder="مثال: مشكلة في الدخول"></div><div class="field"><label for="supportBody">اشرح المشكلة</label><textarea id="supportBody" rows="5" maxlength="5000" placeholder="اكتب المشكلة بالتفصيل..."></textarea></div><div class="acts"><button class="btn" data-act="supportCreate">إرسال</button><button class="btn line" data-act="close">إلغاء</button></div>')},
+  supportCreate:async()=>{const body=val("supportBody"),subject=val("supportSubject")||"مشكلة أو استفسار";if(!body)return toast("اكتب المشكلة");const client=window.ABCloud?.client;try{const {data:t,error}=await client.from("student_support_tickets").insert({academy_id:currentAcademyId,student_user_id:currentUserId,student_name:studentSummary?.name||profileDisplayName||"طالب",subject}).select("*").single();if(error)throw error;const {error:me}=await client.from("student_support_messages").insert({ticket_id:t.id,academy_id:currentAcademyId,sender_id:currentUserId,sender_role:"student",body});if(me)throw me;await loadSupportData();closeSheet();render();toast("وصلت رسالتك لدكتور بلاسي")}catch(e){toast("تعذّر الإرسال: "+e.message)}},
+  supportOpen:async d=>{await loadSupportData();const t=supportTickets.find(x=>x.id===d.id);if(t)openSheet(supportThreadHtml(t))},
+  supportRefresh:async d=>{await loadSupportData();const t=supportTickets.find(x=>x.id===d.id);if(t)openSheet(supportThreadHtml(t))},
+  supportSend:async d=>{const body=val("supportReply"),t=supportTickets.find(x=>x.id===d.id);if(!body)return toast("اكتب الرد");if(!t)return;const client=window.ABCloud?.client;try{const {error}=await client.from("student_support_messages").insert({ticket_id:t.id,academy_id:currentAcademyId,sender_id:currentUserId,sender_role:userRole,body});if(error)throw error;if(userRole==="teacher"&&t.status==="open"){const {error:ue}=await client.from("student_support_tickets").update({status:"in_progress",updated_at:new Date().toISOString()}).eq("id",t.id);if(ue)throw ue}await loadSupportData();openSheet(supportThreadHtml(supportTickets.find(x=>x.id===t.id)));toast("تم إرسال الرسالة")}catch(e){toast("تعذّر الإرسال: "+e.message)}},
+  supportResolve:async d=>{if(userRole!=="teacher")return;const {error}=await window.ABCloud.client.from("student_support_tickets").update({status:"resolved",updated_at:new Date().toISOString()}).eq("id",d.id);if(error)return toast("تعذّر تحديث الحالة");await loadSupportData();render();const t=supportTickets.find(x=>x.id===d.id);if(t)openSheet(supportThreadHtml(t))},
   labOpen:async()=>{try{if(["student","teacher","secretary"].includes(userRole))await labLoadRuns();LAB.current=null;openSheet(labDashboardHtml())}catch(e){toast("تعذّر تحميل المعمل: "+(e.message||"راجع الاتصال"))}},
   labTheory:d=>{const x=labExperiment(d.id);if(x)openSheet(labTheoryHtml(x))},
   labStart:d=>{if(!["student","teacher","secretary"].includes(userRole))return toast("الحساب غير مصرح له بدخول المعمل");const x=labExperiment(d.id);if(!x)return;openSheet('<div class="lab-reward large"><div style="font-size:30px">🏆</div><div><b>قبل ما تبدأ التجربة</b><p>كل تجربة هتعملها هتتسجل على حسابك في معمل بلاسي. هنحتفظ بسجل التنفيذ والنتيجة، والطلاب يشاركوا في تحدي أفضل خمسة.</p></div></div><div class="card"><b>'+esc(x.title)+'</b><p class="s">بضغطك على «موافق وابدأ» هنسجل بداية التجربة ونتابع خطواتك ونتيجتك داخل الأكاديمية.</p></div><div class="acts"><button class="btn" data-act="labConfirmStart" data-id="'+x.id+'">موافق وابدأ التجربة</button><button class="btn line" data-act="labOpen">رجوع</button></div>')},
@@ -898,15 +913,15 @@ function showLogin(message="") {
 }
 async function loadCloudData(){
  const client=window.ABCloud&&window.ABCloud.client;if(!client)return;
- const {data:userData,error:userError}=await client.auth.getUser();
+ const {data:userData,error:userError}=await client.auth.getUser();\n currentUserId=userData.user?.id||null;
  if(userError||!userData.user){showLogin("سجّل الدخول مرة أخرى.");return}
  const {data:profile,error:profileError}=await client.from("academy_profiles").select("role,active,display_name,academy_id").eq("user_id",userData.user.id).single();
  if(profileError||!profile?.active){await client.auth.signOut();showLogin("الحساب غير مفعّل أو غير مسجل في الأكاديمية.");return}
- userRole=profile.role;profileDisplayName=profile.display_name||"";teacher=profile.role==="teacher"||profile.role==="secretary";
+ userRole=profile.role;profileDisplayName=profile.display_name||"";currentAcademyId=profile.academy_id;teacher=profile.role==="teacher"||profile.role==="secretary";
  db=window.ABAcademyDB;
  reportSecretaryTotal=null;
- if(userRole==="teacher"){const {count,error}=await client.from("academy_profiles").select("user_id",{count:"exact",head:true}).eq("academy_id",profile.academy_id).eq("role","secretary").eq("active",true);reportSecretaryTotal=error?null:(count??0);}
- if(userRole==="student"){const {data,error}=await client.rpc("get_my_student_portal");studentSummary=error?null:data;render();return}
+ if(userRole==="teacher"){const {count,error}=await client.from("academy_profiles").select("user_id",{count:"exact",head:true}).eq("academy_id",profile.academy_id).eq("role","secretary").eq("active",true);reportSecretaryTotal=error?null:(count??0);await loadSupportData()}
+ if(userRole==="student"){const {data,error}=await client.rpc("get_my_student_portal");studentSummary=error?null:data;await loadSupportData();render();return}
  studentSummary=null;U.ready=0;U.slow=false;render();
  const slow=setTimeout(()=>{U.slow=true;render()},12000);
  const collections=["students","groups","att","grades","pays","staff_notes"];if(userRole==="teacher")collections.push("expenses","student_messages");
