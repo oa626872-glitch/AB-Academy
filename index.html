@@ -635,8 +635,11 @@ async function chemSend(){
   chemMessages.push({role:"model",content:String(data.reply)});
  }catch(e){
   chemMessages.pop();
-  const msg=String(e?.message||"");
-  toast(msg.includes("429")||msg.toLowerCase().includes("quota")?"وصلنا للحد المجاني المؤقت. جرّب بعد شوية.":"مساعد الكيمياء مش متصل حاليًا؛ راجع إعداد الخدمة وجرب تاني.");
+  let reason=String(e?.message||"");
+  try{if(e?.context?.clone){const body=await e.context.clone().json();reason=body?.error||reason}}catch{}
+  if(reason==="quota_exceeded"||reason.includes("429")||reason.toLowerCase().includes("quota"))toast("وصلنا للحد المجاني المؤقت. جرّب بعد شوية.");
+  else if(reason==="assistant_not_configured")toast("مساعد الكيمياء محتاج تفعيل مفتاح الخدمة أولًا.");
+  else toast("مساعد الكيمياء مش متصل حاليًا؛ راجع إعداد الخدمة وجرب تاني.");
  }finally{
   chemBusy=false;chemPaint();const b=$("#chemSendBtn");if(b){b.disabled=false;b.textContent="إرسال"}$("#chemInput")?.focus();
  }
