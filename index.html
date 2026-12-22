@@ -93,7 +93,7 @@ button.row{cursor:pointer}
 <div id="app" dir="rtl" lang="ar">
   <div class="top">
     <div class="brand-lockup"><img class="brand-logo" src="./assets/ab-academy-logo-transparent.svg" alt="AB monogram — initials of Ahmed Blasy"><div class="brand-copy"><h1>AB Academy</h1><small id="sub" dir="ltr">أحمد بلاسي · Where Minds Evolve</small></div></div>
-    <button class="btn ghost sm" id="abPushToggle" type="button" hidden style="flex:none;white-space:nowrap">إشعارات الجهاز</button><button class="btn line sm" id="abLogout" type="button" hidden style="flex:none;white-space:nowrap">تسجيل خروج</button>
+    <button class="btn ghost sm" id="abPushToggle" type="button" hidden style="flex:none;white-space:nowrap">إشعارات</button><button class="btn line sm" id="abLogout" type="button" hidden style="flex:none;white-space:nowrap">تسجيل خروج</button>
   </div>
   <main id="main" class="view"><div class="empty">جاري التحميل…</div></main>
   <nav class="tabs" id="tabs" hidden><div class="tabs-in"></div></nav>
@@ -226,25 +226,26 @@ const AB_VAPID_PUBLIC_KEY="BJE-OC7tQ059VaUNYbLQ1pURvZQszFwqbHhi_neUx5PHocLkf-xnI
 function abBase64UrlBytes(value){const pad="=".repeat((4-value.length%4)%4),raw=atob((value+pad).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
 async function toggleDeviceNotifications(){
  const client=window.ABCloud?.client;if(!client||!db)return toast("سجّل الدخول أولًا");
- if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return toast("المتصفح ده لا يدعم إشعارات الجهاز");
  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
  const installed=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
  if(isIOS&&!installed)return toast("على iPhone: افتح AB Academy من Safari ثم مشاركة ← إضافة إلى الشاشة الرئيسية، وافتح الأيقونة الجديدة لتفعيل الإشعارات");
+ if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return toast("المتصفح ده لا يدعم إشعارات الجهاز");
  try{
+  const permission=Notification.permission==="granted"?"granted":await Notification.requestPermission();
+  if(permission!=="granted")return toast("لم يتم السماح بإشعارات الجهاز");
   const reg=await navigator.serviceWorker.ready,existing=await reg.pushManager.getSubscription();
   const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user)throw Error("session");
   if(existing){
    const {error}=await client.from("push_subscriptions").delete().eq("user_id",user.id).eq("endpoint",existing.endpoint);if(error)throw error;
-   await existing.unsubscribe();$("#abPushToggle").textContent="تفعيل إشعارات الجهاز";return toast("تم إيقاف إشعارات هذا الجهاز");
+   await existing.unsubscribe();$("#abPushToggle").textContent="إشعارات";return toast("تم إيقاف إشعارات هذا الجهاز");
   }
-  const permission=await Notification.requestPermission();if(permission!=="granted")return toast("لم يتم السماح بإشعارات الجهاز");
   const subscription=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:abBase64UrlBytes(AB_VAPID_PUBLIC_KEY)});
   const {data:profile,error:profileError}=await client.from("academy_profiles").select("academy_id,active").eq("user_id",user.id).single();
   if(profileError||!profile?.active)throw Error("profile");
   const keys=subscription.toJSON().keys||{};
   const {error:saveError}=await client.from("push_subscriptions").upsert({user_id:user.id,academy_id:profile.academy_id,endpoint:subscription.endpoint,p256dh:keys.p256dh,auth:keys.auth},{onConflict:"user_id,endpoint"});
   if(saveError)throw saveError;
-  $("#abPushToggle").textContent="إيقاف إشعارات الجهاز";toast("تم تفعيل إشعارات الجهاز على هذا الموبايل");
+  $("#abPushToggle").textContent="إيقافها";toast("تم تفعيل إشعارات الجهاز على هذا الموبايل");
  }catch(error){console.error("AB Academy push setup failed",error);toast("تعذّر تفعيل الإشعارات. حدّث الصفحة وحاول مرة أخرى")}
 }
 async function sendDevicePush(payload){try{const client=window.ABCloud?.client;if(!client)return;const {data,error}=await client.functions.invoke("academy-push",{body:payload});if(error||data?.error)console.warn("AB Academy device push unavailable",data?.error||error?.message)}catch(error){console.warn("AB Academy device push failed",error)}}
