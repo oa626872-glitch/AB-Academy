@@ -609,6 +609,766 @@ function vStudentAccount(){
  const excellenceLabel=excellenceScore===null?"لسه بنجمع بيانات كفاية":excellenceScore>=90?"ممتاز · على طريق التفوق":excellenceScore>=80?"جيد جدًا · استمر":excellenceScore>=70?"جيد · عندك فرصة تتقدم":excellenceScore>=60?"محتاج تركيز أكتر":"محتاج خطة متابعة";
  const rows=(arr,empty,renderRow)=>arr.length?arr.map(renderRow).join(""):`<div class="card empty">${empty}</div>`;
  return `${teacherHero()}<div class="sec"><h2>بوابة الطالب وولي الأمر</h2><span class="chip ok">عرض بياناتك</span></div>${dailyCard("student")}${studentNotifications(x)}
+ <div class="card"><div class="sec"><h3>تعليمك الإلكتروني</h3><span class="chip ok">جديد</span></div><div class="acts"><button class="btn" data-act="academyExamList">الامتحانات</button><button class="btn line" data-act="academyAssignmentList">الواجبات</button></div></div>
+ <div class="card" style="border:1px solid var(--accent);background:linear-gradient(135deg,var(--surface),var(--accent-soft))"><div class="sec"><div><h3>مؤشر التفوق</h3><div class="s">مؤشر إرشادي من الدرجات والحضور، وليس درجة امتحان</div></div><b class="mono" style="font-size:25px">${excellenceScore===null?"—":excellenceScore+"%"}</b></div><div class="bar" style="margin:10px 0"><i style="width:${excellenceScore===null?0:Math.max(0,Math.min(100,excellenceScore))}%"></i></div><div class="t">${excellenceLabel}</div><div class="s" style="margin-top:5px">متوسط الدرجات: ${gradeAvg===null?"لا توجد درجات":gradeAvg+"%"} · الحضور: ${attendancePct===null?"لا توجد بيانات":attendancePct+"%"}</div></div>
+ <div class="card" style="border:1px solid var(--accent);background:linear-gradient(135deg,var(--surface),var(--accent-soft))"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><div class="t">🧪 AB Chemistry Universe</div><div class="s">معملك الافتراضي الذكي · تجارب تفاعلية وتقييم فوري</div></div><button class="btn" data-act="labOpen">افتح المعمل</button></div></div>
+ ${card({name:x.name,group:x.group,present:x.present,total:x.total,attPct:x.attPct,fee:x.fee,paid:x.paidCurrentMonth,avg:grades.length?Math.round(grades.reduce((n,g)=>n+(Number(g.score)||0)/(Number(g.max)||1),0)/grades.length*100):null,recent:att.slice(0,10).map(a=>({d:a.date,p:a.present})) ,grades:grades.slice(0,10)})}
+ <div class="card"><h3>بيانات الطالب</h3><div class="s">رقم الطالب: <b class="mono">${esc(x.phone||"—")}</b></div><div class="s">رقم ولي الأمر: <b class="mono">${esc(x.parentPhone||"—")}</b></div><div class="s">المجموعة: <b>${esc(x.group||"غير محددة")}</b></div><div class="s">مواعيد الحصص: <b>${days.length?days.map(d=>dayNames[Number(d)]||"").filter(Boolean).join(" - "):"غير محددة"} ${x.groupTime?" · "+esc(fmtT(x.groupTime)):""}</b></div><div class="s">المصاريف الشهرية: <b>${Number(x.fee)||0} ج</b> · ${x.paidCurrentMonth?"مدفوعة هذا الشهر":"لم تُسدد هذا الشهر"}</div></div>
+ <div class="sec"><h3>رسالة من دكتور أحمد</h3></div><div class="card">${x.teacherMessage?`<div style="white-space:pre-wrap;line-height:1.9">${esc(x.teacherMessage)}</div><div class="s" style="margin-top:8px">تاريخ الإرسال: ${esc(x.teacherMessageDate||"")}</div>`:`<div class="s">لا توجد رسائل جديدة حاليًا.</div>`}</div><div class="sec"><h3>رسالة خاصة من دكتور أحمد</h3></div><div class="card">${x.personalMessage?`<div style="white-space:pre-wrap;line-height:1.9">${esc(x.personalMessage)}</div><div class="s" style="margin-top:8px">تاريخ الإرسال: ${esc(x.personalMessageDate||"")}</div>`:`<div class="s">لا توجد رسالة خاصة جديدة لك حاليًا.</div>`}</div><div class="sec"><h3>ملاحظات دكتور أحمد للطالب</h3></div><div class="card">${x.studentNote?`<div style="white-space:pre-wrap;line-height:1.9">${esc(x.studentNote)}</div>`:`<div class="s">لا توجد ملاحظات مضافة لك حاليًا.</div>`}</div>
+ <div class="sec"><h3>سجل الحضور والغياب</h3><span class="chip">${att.length} حصة</span></div><div class="list">${rows(att,"لا يوجد سجل حضور حتى الآن.",a=>`<div class="row"><div class="grow"><div class="t">${esc(fmtD(a.date))}</div><div class="s">${esc(a.groupName||"")}</div></div><span class="chip ${a.present?"ok":"bad"}">${a.present?"حاضر":"غائب"}</span></div>`)}</div>
+ <div class="sec"><h3>الدرجات والتقييمات</h3><span class="chip">${grades.length} تقييم</span></div><div class="list">${rows(grades,"لا توجد درجات مسجلة.",g=>`<div class="row"><div class="grow"><div class="t">${esc(g.title||"تقييم")}</div><div class="s">${esc(fmtD(g.date))}</div></div><b class="mono">${esc(g.score??"—")}/${esc(g.max??"—")}</b></div>`)}</div>
+ <div class="sec"><h3>سجل المدفوعات</h3><span class="chip">${payments.length} عملية</span></div><div class="list">${rows(payments,"لا توجد مدفوعات مسجلة.",p=>`<div class="row"><div class="grow"><div class="t">${esc(p.month||"")}</div><div class="s">${p.date?esc(fmtD(p.date)):""}</div></div><b class="mono">${Number(p.amount)||0} ج</b></div>`)}</div>`;
+}
+function vGuest(){
+  return `<div class="card"><div class="t">متابعة الطالب</div><p class="s" style="margin:4px 0 10px">ادخل كود المتابعة اللي استلمته من المدرس.</p>
+  <div style="display:flex;gap:8px"><input class="search" id="gCode" dir="ltr" placeholder="مثال: k7m2xa" autocomplete="off" autocapitalize="none"><button class="btn" data-act="gLook">عرض</button></div>
+  ${portalMsg?`<p class="s" style="margin:8px 0 0;color:var(--bad)">${esc(portalMsg)}</p>`:""}</div>${portalDoc?card(portalDoc)+`<div class="s">آخر تحديث: ${esc(fmtD(portalDoc.updated))}</div>`:""}`;
+}
+
+/* ---------- render ---------- */
+function render(){
+  const a=document.activeElement;
+  if(a&&a.closest&&a.closest("#main")&&/INPUT|TEXTAREA/.test(a.tagName)&&a.id!=="attD"&&a.id!=="payM"&&a.id!=="scheduleM"){dirty=true;return}
+  dirty=false;const M=$("#main");
+  const chemFab=$("#chemFab");if(chemFab)chemFab.hidden=!db;const labFab=$("#labFab");if(labFab)labFab.hidden=!db;const out=$("#abLogout");
+  if(out)out.hidden=!db;const pushButton=$("#abPushToggle");if(pushButton){pushButton.hidden=!db||demoMode;if(!pushButton.dataset.bound){pushButton.dataset.bound="1";pushButton.addEventListener("click",toggleDeviceNotifications)}}
+  if(out&&!out.dataset.bound){out.dataset.bound="1";out.addEventListener("click",async()=>{out.disabled=true;out.textContent="جاري الخروج…";try{const client=window.ABCloud&&window.ABCloud.client;if(!client)throw Error("خدمة الدخول غير جاهزة");const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;showLogin("تم تسجيل الخروج من هذا الجهاز.");toast("تم تسجيل الخروج")}catch(e){out.disabled=false;out.textContent="تسجيل خروج";toast("تعذّر تسجيل الخروج")}})}
+  askPushChoice();
+  if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>سجّل الدخول ببريد المدرّس لفتح الأكاديمية.</p></div>`;return}
+  if(!teacher){M.innerHTML=userRole==="student"?vStudentAccount():(demoMode&&demoRole==="student"?vDemoStudent():vGuest());return}
+  $("#tabs").hidden=false;
+  const visibleTabs=userRole==="secretary"?[...TABS.filter(([k])=>k!=="por"),["abs","الغياب"]]:TABS;
+  if(userRole==="secretary"&&U.tab==="por")U.tab="home";
+  $("#tabs .tabs-in").innerHTML=visibleTabs.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}">${l}</button>`).join("")+(userRole==="teacher"?`<button class="tab" data-act="accountNew">الحسابات</button>`:"");
+  const expectedReady=userRole==="teacher"?7:6;
+  const loadingNote=U.ready<expectedReady?`<div class="card s">جاري تحميل البيانات السحابية… يمكنك استخدام واجهة الأكاديمية الآن.</div>`:"";
+  const v={home:vHome,groups:vGroups,att:vAtt,stu:vStu,gr:vGr,pay:vPay,por:vPor,abs:vAbsences}[U.tab]||vHome;
+  M.innerHTML=loadingNote+(U.slow&&U.ready<expectedReady?`<div class="card s">الاتصال بالبيانات السحابية بطيء؛ قد لا تظهر البيانات حتى يكتمل الاتصال.</div>`:"")+v();if(userRole==="teacher"||userRole==="secretary")M.insertAdjacentHTML("beforeend",academyHubCard());
+}
+document.addEventListener("focusout",()=>{setTimeout(()=>{if(dirty)render()},50)});
+
+/* ---------- sheet ---------- */
+function openSheet(html){$("#panel").innerHTML=html;$("#sheet").hidden=false}
+function closeSheet(){$("#sheet").hidden=true;$("#panel").innerHTML=""}
+const val=id=>{const e=$("#"+id);return e?e.value.trim():""};
+
+function groupSheet(g){
+  g=g||{};const ds=(g.days||[]).map(Number);
+  openSheet(`<h2>${g.id?"تعديل المجموعة":"مجموعة جديدة"}</h2>
+  <div class="field"><label for="gN">اسم المجموعة</label><input id="gN" value="${esc(g.name||"")}" placeholder="مثال: ثالثة ثانوي - السبت والثلاثاء"></div>
+  <div class="field"><label for="gG">الصف</label><select id="gG">${GRADES.map(x=>`<option ${x===g.grade?"selected":""}>${x}</option>`).join("")}</select></div>
+  <div class="field"><label>أيام الحصة</label><div class="days">${DAYS.map((d,i)=>i===5?"":`<label><input type="checkbox" name="gd" value="${i}" ${ds.includes(i)?"checked":""}> ${d}</label>`).join("")}<label class="friday-option" style="border:2px solid var(--accent);background:var(--accent-soft);font-weight:800"><input id="gFriday" type="checkbox" ${ds.includes(5)?"checked":""}> الجمعة (اختياري)</label></div><small class="s">اختار الجمعة للمجموعات التي لديها حصة يوم الجمعة فقط؛ السكرتارية تقدر تفعّلها أو تلغيها.</small></div>
+  <div class="field"><label for="gT">الميعاد</label><input id="gT" type="time" value="${esc(g.time||"")}"></div>
+  <div class="acts"><button class="btn" data-act="groupSave" data-id="${esc(g.id||"")}">حفظ</button><button class="btn line" data-act="close">إلغاء</button>${g.id?`<button class="btn danger" data-act="groupDel" data-id="${esc(g.id)}">حذف</button>`:""}</div>`);
+}
+function stuSheet(s){
+  s=s||{};
+  openSheet(`<h2>${s.id?"تعديل الطالب":"طالب جديد"}</h2>
+  <div class="field"><label for="sN">الاسم</label><input id="sN" value="${esc(s.name||"")}"></div>
+  <div class="field"><label for="sG">المجموعة</label><select id="sG"><option value="">بدون مجموعة</option>${S.groups.map(g=>`<option value="${esc(g.id)}" ${g.id===s.groupId?"selected":""}>${esc(g.name)}</option>`).join("")}</select></div>
+  <div class="two"><div class="field"><label for="sP">موبايل الطالب</label><input id="sP" type="tel" dir="ltr" value="${esc(s.phone||"")}"></div>
+  <div class="field"><label for="sPP">موبايل ولي الأمر</label><input id="sPP" type="tel" dir="ltr" value="${esc(s.parentPhone||"")}"></div></div>
+  <div class="field"><label for="sF">المصاريف الشهرية (ج)</label><input id="sF" type="number" inputmode="numeric" min="0" value="${esc(s.fee||"")}"></div>
+  ${s.id?'<button class="btn line sm" type="button" data-act="studentPassToggle">تغيير كلمة مرور الطالب</button><div id="studentPassWrap" hidden><div class="field"><label for="sLoginPass">كلمة المرور الجديدة</label><input id="sLoginPass" type="password" inputmode="text" pattern="[A-Za-z0-9]{8,72}" minlength="8" maxlength="72" autocomplete="off" placeholder="8 أحرف أو أرقام على الأقل"><small class="s">اتركها فارغة إذا كنت تعدّل المصاريف فقط.</small></div></div>':'<div class="field"><label for="sLoginPass">كلمة مرور حساب الطالب (مطلوبة)</label><input id="sLoginPass" type="password" inputmode="text" pattern="[A-Za-z0-9]{8,72}" minlength="8" maxlength="72" autocomplete="new-password" placeholder="8 أحرف أو أرقام على الأقل" required><small class="s">اسم المستخدم هيكون رقم موبايل الطالب، ويقدر يدخل به مع كلمة المرور.</small></div>'}
+  ${userRole==="teacher"?`<div class="field"><label for="sStudentNote">ملاحظات دكتور أحمد للطالب</label><textarea id="sStudentNote" rows="4" placeholder="اكتب ملاحظاتك أو توجيهاتك للطالب وولي أمره">${esc(s.studentNote||"")}</textarea><small class="s">ستظهر هذه الملاحظات في حساب الطالب فقط، ويمكنك تعديلها في أي وقت.</small></div>`:""}
+  <div class="acts"><button class="btn" data-act="stuSave" data-id="${esc(s.id||"")}">حفظ</button><button class="btn line" data-act="close">إلغاء</button></div>`);
+}
+function studentFullReportHtml(s){
+ const attendance=S.att.filter(a=>a.marks&&a.marks[s.id]).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const grades=S.grades.filter(g=>g.studentId===s.id).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+ const payments=S.pays.filter(p=>p.studentId===s.id).sort((a,b)=>String(b.month).localeCompare(String(a.month)));
+ let h='<div class="sec"><h3>سجل الحضور والغياب ('+attendance.length+')</h3></div><div class="list">';
+ if(attendance.length)attendance.forEach(a=>{const p=a.marks[s.id]==='p';h+='<div class="row"><div class="grow"><div class="t">'+esc(fmtD(a.date))+'</div><div class="s">'+esc(grp(a.groupId)?.name||'')+'</div></div><span class="chip '+(p?'ok':'bad')+'">'+(p?'حاضر':'غائب')+'</span></div>';});else h+='<div class="card empty">لا يوجد سجل حضور حتى الآن.</div>';
+ h+='</div><div class="sec"><h3>سجل الدرجات ('+grades.length+')</h3></div><div class="list">';
+ if(grades.length)grades.forEach(g=>{h+='<div class="row"><div class="grow"><div class="t">'+esc(g.title||'تقييم')+'</div><div class="s">'+esc(fmtD(g.date))+'</div></div><b class="mono">'+esc(g.score)+'/'+esc(g.max)+'</b></div>';});else h+='<div class="card empty">لا توجد درجات مسجلة.</div>';
+ h+='</div><div class="sec"><h3>سجل المدفوعات ('+payments.length+')</h3></div><div class="list">';
+ if(payments.length)payments.forEach(p=>{h+='<div class="row"><div class="grow"><div class="t">'+esc(p.month||'')+'</div><div class="s">'+(p.date?("تاريخ الدفع: "+esc(fmtFullD(p.date))):'')+'</div></div><b class="mono">'+esc(p.amount||0)+' ج</b></div>';});else h+='<div class="card empty">لا توجد مدفوعات مسجلة.</div>';
+ return h+'</div>';
+}
+function stuProfile(id){
+  const s=S.students.find(x=>x.id===id);if(!s)return;const x=summary(s);
+  openSheet(`<h2>ملف الطالب</h2>${card(x)}${studentFullReportHtml(s)}
+  <div class="card" style="margin-top:10px"><div class="s">موبايل الطالب: <span class="mono">${esc(s.phone||"—")}</span></div><div class="s">موبايل ولي الأمر: <span class="mono">${esc(s.parentPhone||"—")}</span></div>${userRole==="teacher"?`<div class="s">كود المتابعة: <span class="code">${esc(s.code||"")}</span></div>`:""}</div>
+  <div class="acts"><button class="btn" data-act="copyRep" data-id="${esc(id)}">نسخ التقرير</button><button class="btn ghost" data-act="stuEdit" data-id="${esc(id)}">تعديل</button><button class="btn line" data-act="close">إغلاق</button></div>
+  <div class="acts"><button class="btn danger sm" data-act="stuDel" data-id="${esc(id)}">حذف الطالب</button></div>`);
+}
+let EX=null;
+function examSheet(id){
+  const rows=id?S.grades.filter(x=>x.examId===id):[],f=rows[0]||{};
+  EX={id:id||uid("e"),isNew:!id,vals:{},groupId:f.groupId||U.grFilter!=="all"&&U.grFilter||(S.groups[0]||{}).id||""};
+  rows.forEach(r=>EX.vals[r.studentId]=r.score);
+  openSheet(`<h2>${id?"تعديل الامتحان":"امتحان جديد"}</h2>
+  <div class="field"><label for="eT">اسم الامتحان</label><input id="eT" value="${esc(f.title||"")}" placeholder="مثال: كويز الباب الأول"></div>
+  <div class="two"><div class="field"><label for="eM">الدرجة النهائية</label><input id="eM" type="number" inputmode="decimal" min="1" value="${esc(f.max||10)}"></div>
+  <div class="field"><label for="eD">التاريخ</label><input id="eD" type="date" value="${esc(f.date||today())}"></div></div>
+  <div class="field"><label for="eG">المجموعة</label><select id="eG">${S.groups.map(g=>`<option value="${esc(g.id)}" ${g.id===EX.groupId?"selected":""}>${esc(g.name)}</option>`).join("")}</select></div>
+  <div id="eList"></div>
+  <div class="acts"><button class="btn" data-act="exSave">حفظ الدرجات</button><button class="btn line" data-act="close">إلغاء</button>${id?`<button class="btn danger" data-act="exDel">حذف الامتحان</button>`:""}</div>`);
+  eList();
+}
+function eList(){
+  const stu=S.students.filter(s=>s.groupId===EX.groupId).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+  $("#eList").innerHTML=stu.length?stu.map(s=>`<div class="row" style="margin-bottom:6px"><div class="grow t">${esc(s.name)}</div><input type="number" inputmode="decimal" step="0.5" min="0" class="search" style="width:84px" data-sc="${esc(s.id)}" aria-label="درجة ${esc(s.name)}" value="${EX.vals[s.id]??""}"></div>`).join(""):`<div class="card empty">مفيش طلاب في المجموعة دي.</div>`;
+}
+
+/* ---------- chemistry tutor ---------- */
+let chemMessages=[],chemGrade=GRADES[2],chemBusy=false;
+function chemPaint(){
+ const log=$("#chemLog");if(!log)return;
+ const rows=chemMessages.length?chemMessages:[{role:"model",content:"أهلًا بيك في مساعد الكيمياء بتاع AB Academy 🧪\nاختار صفك واسألني في أي نقطة كيمياء، وهشرحلك بالمصري خطوة بخطوة مع المصطلحات العلمية بالإنجليزي."}];
+ log.innerHTML=rows.map(m=>'<div class="chem-bubble '+(m.role==="user"?"user":"model")+'"><div class="chem-meta">'+(m.role==="user"?"أنت":"مساعد الكيمياء")+'</div>'+esc(m.content)+'</div>').join("");
+ log.scrollTop=log.scrollHeight;
+}
+function chemOpen(){
+ if(!db||demoMode)return toast("سجّل الدخول بحساب الأكاديمية لاستخدام مساعد الكيمياء");
+ const roleLabel={teacher:"المدرّس",secretary:"الاسيستانت",student:"الطالب"}[userRole]||"مستخدم";
+ openSheet('<h2>🧪 مساعد الكيمياء</h2><div class="s">حساب '+roleLabel+' · شرح بالمصري ومصطلحات علمية بالإنجليزي</div><div class="field" style="margin-top:10px"><label for="chemGrade">الصف الدراسي</label><select id="chemGrade">'+GRADES.slice(0,3).map((g,i)=>'<option value="'+i+'" '+(chemGrade===g?'selected':'')+'>'+esc(g)+'</option>').join("")+'</select></div><div id="chemLog" aria-live="polite"></div><div class="field" style="margin-top:10px"><label for="chemInput">اكتب سؤالك في الكيمياء</label><textarea id="chemInput" rows="3" placeholder="مثال: اشرحلي الاتزان الكيميائي وحل مسألة عليه…"></textarea></div><div class="chem-actions"><button class="btn" id="chemSendBtn" data-act="chemSend">إرسال</button><button class="btn line" data-act="chemClear">محادثة جديدة</button><button class="btn line" data-act="close">إغلاق</button></div><p class="s" style="margin-top:8px">مساعد تعليمي؛ راجع خطوات المسائل مع المنهج وملاحظات المدرّس.</p>');
+ chemPaint();
+}
+async function chemSend(){
+ if(chemBusy)return;
+ const input=$("#chemInput"),question=input?.value.trim();
+ if(!question)return toast("اكتب سؤالك الأول");
+ if(question.length>3000)return toast("السؤال طويل جدًا؛ اختصره شوية");
+ const client=window.ABCloud?.client;if(!client)return toast("خدمة الدخول غير جاهزة");
+ chemGrade=$("#chemGrade")?.value==="0"?GRADES[0]:$("#chemGrade")?.value==="1"?GRADES[1]:GRADES[2];
+ chemMessages.push({role:"user",content:question});input.value="";chemPaint();
+ chemBusy=true;const btn=$("#chemSendBtn");if(btn){btn.disabled=true;btn.textContent="بيفكر…"}
+ try{
+  const {data,error}=await client.functions.invoke("chemistry-tutor",{body:{grade:chemGrade,messages:chemMessages.slice(-12)}});
+  if(error||data?.error)throw Error(data?.error||error?.message||"تعذّر الاتصال");
+  if(!data?.reply)throw Error("المساعد لم يرجع إجابة");
+  chemMessages.push({role:"model",content:String(data.reply)});
+ }catch(e){
+  chemMessages.pop();
+  let reason=String(e?.message||"");
+  try{if(e?.context?.clone){const body=await e.context.clone().json();reason=body?.error||reason}}catch{}
+  if(reason==="quota_exceeded"||reason.includes("429")||reason.toLowerCase().includes("quota"))toast("وصلنا للحد المجاني المؤقت. جرّب بعد شوية.");
+  else if(reason==="assistant_not_configured")toast("مساعد الكيمياء محتاج تفعيل مفتاح الخدمة أولًا.");
+  else toast("مساعد الكيمياء مش متصل حاليًا؛ راجع إعداد الخدمة وجرب تاني.");
+ }finally{
+  chemBusy=false;chemPaint();const b=$("#chemSendBtn");if(b){b.disabled=false;b.textContent="إرسال"}$("#chemInput")?.focus();
+ }
+}
+/* ---------- actions ---------- */
+let ACADEMY_ACTIVE_EXAM=null;
+function academyHubCard(){
+ return '<div class="card"><div class="sec"><div><h3>مركز التطويرات التعليمية</h3><div class="s">امتحانات إلكترونية · واجبات · خزينة</div></div><span class="chip ok">جديد</span></div><div class="acts"><button class="btn" data-act="academyExamList">الامتحانات</button><button class="btn line" data-act="academyAssignmentList">الواجبات</button><button class="btn line" data-act="academyLedger">الخزينة</button></div></div>';
+}
+function academyExamForm(){
+ return '<h2>إنشاء امتحان إلكتروني</h2><div class="field"><label>اسم الامتحان</label><input id="aeTitle" maxlength="180" placeholder="امتحان الباب الأول"></div><div class="field"><label>المجموعة</label><select id="aeGroup"><option value="">كل الطلاب</option>'+S.groups.map(g=>'<option value="'+esc(g.id)+'">'+esc(g.name)+'</option>').join('')+'</select></div><div class="field"><label>مدة الامتحان بالدقائق</label><input id="aeDuration" type="number" min="1" max="300" value="30"></div><div class="field"><label>السؤال الأول</label><textarea id="aePrompt" rows="3" placeholder="اكتب نص السؤال"></textarea></div><div class="field"><label>الاختيارات (كل اختيار في سطر)</label><textarea id="aeOptions" rows="4" placeholder="الاختيار الأول&#10;الاختيار الثاني&#10;الاختيار الثالث&#10;الاختيار الرابع"></textarea></div><div class="field"><label>الإجابة الصحيحة (اكتبها بنفس نص الاختيار)</label><input id="aeCorrect" placeholder="الإجابة الصحيحة"></div><div class="field"><label>تفسير الإجابة (اختياري)</label><textarea id="aeExplanation" rows="2"></textarea></div><button class="btn" data-act="academyExamSave">حفظ ونشر الامتحان</button>';
+}
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
+/* AB Academy premium identity */
+.brand-hero{position:relative;overflow:hidden;border-radius:22px;margin:4px 0 18px;background:linear-gradient(125deg,#075e50,#0b9b79 58%,#18b98d);color:#fff;box-shadow:0 12px 30px #075e5026}.brand-hero img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;object-position:center;background:#087e69}.brand-hero .hero-caption{padding:14px 18px 17px;background:linear-gradient(90deg,#064f46,#087e69)}.brand-hero .hero-caption strong{display:block;font:800 21px var(--font-display)}.brand-hero .hero-caption span{opacity:.9;font-size:13px}.profile-welcome{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #0b987b38;border-radius:20px;background:linear-gradient(120deg,#e6f7f1,#f6fffb);margin:10px 0 16px;color:#123b33}.profile-welcome img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid white;box-shadow:0 3px 12px #063c3026}.profile-welcome .pw-name{font:800 19px var(--font-display)}.profile-welcome .pw-sub{font-size:13px;color:#426b61}.daily-card{border:1px solid #0b987b33;border-radius:18px;padding:15px 16px;margin:12px 0 18px;background:linear-gradient(135deg,#f0fbf6,#e2f6ee);color:#16483b;box-shadow:0 5px 18px #0a765015}.daily-card .daily-label{font-size:12px;font-weight:800;color:#0b8068;margin-bottom:5px}.daily-card .daily-quote{font:700 16px/1.8 var(--font-display)}.secretary-profile{display:flex;align-items:center;gap:13px;margin:8px 0 14px;padding:12px;border-radius:18px;background:linear-gradient(120deg,#f0faf6,#e4f4ed);border:1px solid #0b987b2c;color:#16483b}.secretary-avatar{width:78px;height:78px;flex:0 0 78px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 12px #064b3925;background-image:url("./assets/secretary-avatars.jpg");background-size:200% 100%;background-repeat:no-repeat}.secretary-avatar.nada{background-position:left center}.secretary-avatar.ola{background-position:right center}.secretary-profile strong{font:800 19px var(--font-display)}.secretary-profile small{display:block;color:#52776c}@media(prefers-color-scheme:dark){.profile-welcome,.secretary-profile,.daily-card{background:linear-gradient(120deg,#153b32,#1a302b);color:#e8fff5;border-color:#367f6b}.profile-welcome .pw-sub,.secretary-profile small{color:#b0d3c6}.daily-card .daily-label{color:#76dfbd}}
+</style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#0b7a75"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="AB Academy"><link rel="icon" type="image/svg+xml" href="./icon.svg?v=21">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon.svg?v=21">
+</head><body>
+<title>إدارة AB Academy</title>
+<meta name="claude:search" content="تطبيق عربي على الموبايل لمدرس كيمياء لتنظيم الحصص والمجموعات، تسجيل حضور وغياب الطلاب، الدرجات والامتحانات، مصاريف الشهر، وتقارير لأولياء الأمور. فيه بوابة يدخلها الطالب أو ولي الأمر بكود المتابعة. شبيه بتطبيقات إدارة السناتر والدروس الخصوصية.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&display=swap">
+<style>
+/* Layout: one-column phone app. Sticky header, scrolling view, fixed bottom tab bar, bottom sheet for forms. */
+:root{
+  --bg:#f3f6f6; --surface:#ffffff; --fg:#10201f; --muted:#5b6e6c; --line:#dbe4e3;
+  --accent:#0b7a75; --accent-soft:#d9efed; --accent-fg:#ffffff;
+  --ok:#17803d; --ok-soft:#dcf3e4; --bad:#c2410c; --bad-soft:#fde6da; --warn:#a16207; --warn-soft:#fbefc9;
+  --font-display:"Cairo","Tajawal",system-ui,sans-serif; --font-body:"Tajawal","Cairo",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0d1716; --surface:#152221; --fg:#e6f1f0; --muted:#97aeab; --line:#263938;
+  --accent:#3fc1b9; --accent-soft:#16403e; --accent-fg:#06201e;
+  --ok:#5fd68a; --ok-soft:#173b26; --bad:#ff9a6b; --bad-soft:#442114; --warn:#f1c35a; --warn-soft:#3f3112; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0d1716; --surface:#152221; --fg:#e6f1f0; --muted:#97aeab; --line:#263938;
+  --accent:#3fc1b9; --accent-soft:#16403e; --accent-fg:#06201e;
+  --ok:#5fd68a; --ok-soft:#173b26; --bad:#ff9a6b; --bad-soft:#442114; --warn:#f1c35a; --warn-soft:#3f3112; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:30}
+#app{max-width:640px;margin:0 auto;padding-bottom:84px}
+h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 0 10px}
+.brand-lockup{display:flex;align-items:center;gap:9px;min-width:0;flex:none}.brand-logo{width:58px;height:58px;flex:none;object-fit:contain;display:block;background:transparent;border-radius:14px;mix-blend-mode:normal;transform-origin:50% 50%;filter:drop-shadow(0 3px 7px rgba(0,0,0,.12));animation:brandFloat 5.2s cubic-bezier(.4,0,.2,1) infinite;will-change:transform,filter}@keyframes brandFloat{0%,100%{transform:translateY(0) scale(1);filter:drop-shadow(0 3px 7px rgba(0,0,0,.12))}50%{transform:translateY(-3px) scale(1.035);filter:drop-shadow(0 5px 10px rgba(0,0,0,.18))}}@media(prefers-reduced-motion:reduce){.brand-logo{animation:none;will-change:auto}}.brand-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0;white-space:nowrap}.top h1{font-size:19px;font-weight:800;line-height:1.2;margin:0;white-space:nowrap;direction:ltr}.top small{display:block;color:var(--muted);font-size:13px;line-height:1.25;margin-top:2px;direction:ltr;text-align:left}
+.top h1{font-size:19px;font-weight:800;line-height:1.2}
+.top small{display:block;color:var(--muted);font-size:13px}
+.top .sp{flex:1}
+.view{display:flex;flex-direction:column;gap:14px;padding-top:4px}
+.sec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.sec h2{font-size:16px;font-weight:700}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.row{display:flex;align-items:center;gap:12px;padding:11px 14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;width:100%;text-align:right;min-width:0}
+button.row{cursor:pointer}
+.list{display:flex;flex-direction:column;gap:8px}
+.grow{flex:1;min-width:0}
+.t{font-weight:700;overflow-wrap:anywhere}
+.s{color:var(--muted);font-size:14px}
+.av{width:38px;height:38px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-family:var(--font-display);font-weight:800;flex:none}
+.chip{display:inline-block;padding:1px 10px;border-radius:99px;font-size:13px;font-weight:700;background:var(--accent-soft);color:var(--accent);white-space:nowrap}
+.chip.ok{background:var(--ok-soft);color:var(--ok)} .chip.bad{background:var(--bad-soft);color:var(--bad)} .chip.warn{background:var(--warn-soft);color:var(--warn)} .chip.mute{background:var(--line);color:var(--muted)}
+.btn{border:0;border-radius:12px;padding:10px 16px;background:var(--accent);color:var(--accent-fg);font-weight:700;cursor:pointer}
+.btn.ghost{background:var(--accent-soft);color:var(--accent)} .btn.line{background:transparent;border:1px solid var(--line);color:var(--fg)}
+.btn.danger{background:var(--bad-soft);color:var(--bad)} .btn.sm{padding:6px 12px;font-size:14px;border-radius:10px}
+.btn:focus-visible,.tab:focus-visible,.seg button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.stat b{display:block;font-family:var(--font-display);font-size:26px;line-height:1.2;font-variant-numeric:tabular-nums}
+.stat span{color:var(--muted);font-size:14px}
+.field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.field label{font-size:14px;color:var(--muted);font-weight:500}
+.field input,.field select,.field textarea,.search{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.days{display:flex;flex-wrap:wrap;gap:6px}
+.days label{display:flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:14px;color:var(--fg)}
+.seg{display:flex;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 14px;font-weight:700;cursor:pointer;min-width:62px}
+.seg button.p.on{background:var(--ok-soft);color:var(--ok);border-color:var(--ok)}
+.seg button.a.on{background:var(--bad-soft);color:var(--bad);border-color:var(--bad)}
+.tabs{position:fixed;inset:auto 0 0 0;z-index:25;background:var(--surface);border-top:1px solid var(--line);display:flex;justify-content:center;
+  padding:0 max(8px,env(safe-area-inset-left,0px)) calc(env(safe-area-inset-bottom,0px) + 4px) max(8px,env(safe-area-inset-right,0px))}
+.tabs-in{display:flex;width:100%;max-width:640px}
+.tab{flex:1;min-width:0;border:0;background:none;padding:10px 2px 8px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;border-top:3px solid transparent}
+.tab.on{color:var(--accent);border-top-color:var(--accent)}
+#sheet{position:fixed;inset:0;z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.scrim{position:absolute;inset:0;background:rgba(5,15,14,.55)}
+.panel{position:relative;background:var(--surface);width:100%;max-width:640px;max-height:90%;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px calc(env(safe-area-inset-bottom,0px) + 18px)}
+.panel h2{font-size:18px;margin-bottom:12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.toast{position:fixed;inset:auto 0 calc(env(safe-area-inset-bottom,0px) + 80px);z-index:60;display:flex;justify-content:center;pointer-events:none}
+.toast span{background:var(--fg);color:var(--bg);padding:8px 16px;border-radius:99px;font-weight:700;font-size:14px}
+.empty{text-align:center;padding:28px 12px;color:var(--muted)}
+.empty h3{color:var(--fg);margin-bottom:6px}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--ok)} .dot.a{background:var(--bad)}
+.bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent)}
+.mono{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:plaintext}
+.code{font-family:ui-monospace,Menlo,monospace;letter-spacing:.12em;font-weight:700;direction:ltr;display:inline-block}
+@media (prefers-reduced-motion:no-preference){.panel{animation:up .2s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.4}}}
+
+
+/* Blasy chemistry lab visual system */
+#labFab{position:fixed;z-index:35;right:max(16px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 142px);border:1px solid #74c9c4;border-radius:999px;padding:9px 15px 9px 11px;background:linear-gradient(135deg,#102b35,#17616a);color:#fff;font-weight:800;box-shadow:0 10px 30px #071f2860;cursor:pointer;display:flex;align-items:center;gap:9px;direction:rtl}
+#labFab .blasy-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#e8fffb,#9edbd5);color:#10383d;border:2px solid #fff;font:900 13px/1 Arial,sans-serif;letter-spacing:-1px}
+#labFab .blasy-label{font:800 15px var(--font-display);white-space:nowrap}
+.lab-hero{position:relative;overflow:hidden;border-radius:22px;padding:22px 18px;color:#f5ffff;background:radial-gradient(circle at 82% 12%,#5de1d244,transparent 30%),linear-gradient(135deg,#071e2a,#0c4652 58%,#102d3d);box-shadow:0 12px 32px #06232c2b}
+.lab-hero:after{content:"";position:absolute;width:210px;height:210px;border:1px solid #9be9e044;border-radius:50%;left:-75px;top:-95px;box-shadow:0 0 0 22px #9be9e010,0 0 0 48px #9be9e008}
+.lab-orbit{float:left;font-size:54px;filter:drop-shadow(0 8px 14px #0005);animation:labFloat 4s ease-in-out infinite}
+.lab-kicker{font-size:10px;letter-spacing:2px;color:#9fe7dd;font-weight:900}.lab-hero h2{font-size:29px;margin:7px 0}.lab-hero p{max-width:460px;line-height:1.9;color:#d6eeee;font-size:13px}
+.lab-stats{display:flex;gap:18px;flex-wrap:wrap;margin-top:18px}.lab-stats div{display:flex;flex-direction:column;gap:2px}.lab-stats b{font-size:21px}.lab-stats span{font-size:10px;color:#b5d6d7}
+.lab-reward{display:flex;gap:12px;align-items:flex-start;padding:14px;margin:14px 0;border:1px solid #d8b65c80;border-radius:16px;background:linear-gradient(110deg,#fff8df,#fffdf5);color:#443513}.lab-reward p{font-size:12px;line-height:1.85;margin:4px 0 0}.lab-reward.large{margin:0 0 14px}
+.lab-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 10px}.lab-section-head h3{margin:0;font-size:17px}.lab-section-head small{display:block;color:var(--muted);margin-top:3px;font-size:11px}
+.lab-categories{display:flex;gap:7px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}.lab-filter{border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:999px;padding:7px 12px;white-space:nowrap;font:inherit;font-size:11px}.lab-filter.active{background:#123e48;color:white;border-color:#123e48}
+.lab-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.lab-tile{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:17px;background:var(--surface);box-shadow:0 5px 16px #102b350a}.lab-tile[hidden]{display:none}
+.lab-tile-art{height:94px;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:radial-gradient(circle at 50% 90%,#8ee5d255,transparent 48%),linear-gradient(135deg,#0d2b39,#1b5660)}.lab-tile-art span{font-size:42px;z-index:1;filter:drop-shadow(0 5px 8px #0006)}.lab-tile-art i{position:absolute;width:75px;height:75px;border:1px solid #a5e5df35;border-radius:50%}.lab-tile-art i:last-child{width:112px;height:112px}
+.lab-tile-body{padding:11px}.lab-tag{font-size:9px;color:#168078;font-weight:900}.lab-tile h4{font-size:13px;line-height:1.5;margin:4px 0 6px}.lab-tile p{font-size:10px;line-height:1.7;color:var(--muted);min-height:52px;margin:0 0 9px}.lab-tile-foot{display:flex;justify-content:space-between;gap:4px;color:var(--muted);font-size:9px;padding:7px 0;border-top:1px solid var(--line)}.lab-tile .acts{gap:6px}.lab-tile .btn{flex:1;padding:8px 6px;font-size:10px}
+.lab-theory-hero{display:flex;align-items:center;gap:12px;margin-bottom:12px}.lab-theory-hero>span{font-size:36px}.lab-theory-hero h2{font-size:19px;margin:4px 0}
+.lab-bench{overflow:hidden;border:1px solid #275966;border-radius:18px;background:#0b2632;color:#e9ffff;margin-bottom:12px}.lab-bench-top{display:flex;justify-content:space-between;padding:11px 14px;font-size:11px;color:#b6dbdc}.lab-bench-top span:last-child{color:#85e5c0}
+.lab-scene{height:210px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 92%,#1a6972,#0b2632 62%)}.lab-scene-glow{position:absolute;width:190px;height:190px;border-radius:50%;background:#6be2d41c;filter:blur(18px)}
+.lab-glass{width:82px;height:116px;position:relative;border:3px solid #c8f4f0a8;border-top:0;border-radius:7px 7px 22px 22px;overflow:hidden;transform:perspective(100px) rotateX(-3deg);box-shadow:inset 7px 0 12px #ffffff14,0 9px 22px #0005}.lab-liquid{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(90deg,#43a9bbcc,#9cf1e6a8,#258b9dcc);border-radius:0 0 17px 17px;transition:height .8s,background .8s}.lab-glass-shine{position:absolute;left:10px;top:12px;width:8px;height:70%;border-radius:9px;background:#fff5}
+.lab-scene-tools{position:absolute;bottom:19px;display:flex;gap:95px;font-size:24px;opacity:.8}.lab-scene-caption{position:absolute;top:14px;right:14px;left:14px;text-align:center;font-size:11px;color:#c7e9e9}
+.lab-scene.bubbles .lab-particles:before,.lab-scene.bubbles .lab-particles:after{content:"";position:absolute;width:9px;height:9px;border:1px solid #d7ffff;border-radius:50%;left:calc(50% - 4px);bottom:60px;animation:labBubble 2s infinite}.lab-scene.bubbles .lab-particles:after{left:calc(50% + 12px);animation-delay:.7s}
+.lab-scene.precipitate .lab-liquid{background:linear-gradient(90deg,#e9f4e6,#fff,#d8e6d6)}.lab-scene.precipitate .lab-particles{position:absolute;bottom:12px;width:54px;height:18px;border-radius:50%;background:radial-gradient(circle,#fff 1px,transparent 3px);background-size:8px 7px}
+.lab-scene.flame .lab-liquid{background:linear-gradient(90deg,#ffb323,#ffe36a,#ff9e1b)}.lab-scene.electric .lab-particles:after{content:"⚡";position:absolute;top:52px;left:calc(50% + 55px);font-size:24px;animation:labPulse 1s infinite}.lab-scene.heat .lab-liquid{background:linear-gradient(90deg,#f0a35a,#ffd28b,#e9804d)}.lab-scene.pink .lab-liquid{background:linear-gradient(90deg,#f3a6ca,#ffd7e9,#e86ba8)}
+.lab-bench-meta{padding:10px 13px;background:#0c303b}.lab-bench-meta>span{display:block;font-size:10px;color:#c5e4e4;margin-bottom:8px}
+@keyframes labFloat{0%,100%{transform:translateY(0) rotate(-7deg)}50%{transform:translateY(-8px) rotate(7deg)}}@keyframes labBubble{0%{transform:translateY(0);opacity:0}30%{opacity:1}100%{transform:translateY(-65px);opacity:0}}@keyframes labPulse{50%{transform:scale(1.25);opacity:.55}}
+@media(max-width:420px){.lab-grid{gap:8px}.lab-tile-body{padding:9px}.lab-tile h4{font-size:12px}.lab-tile p{font-size:9px}.lab-hero h2{font-size:25px}}
+
+/* Ask Blasy assistant launcher */
+#chemFab{position:fixed;z-index:35;right:max(16px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 78px);border:0;border-radius:999px;padding:9px 15px 9px 11px;background:#101010;color:#fff;font-weight:800;box-shadow:0 7px 24px #0003;cursor:pointer;display:flex;align-items:center;gap:9px;direction:rtl}
+#chemFab .blasy-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#fff,#d9d9d9);color:#111;border:2px solid #fff;font:900 13px/1 Arial,sans-serif;letter-spacing:-1px;box-shadow:0 1px 5px #0004}
+#chemFab .blasy-label{font:800 15px var(--font-display);white-space:nowrap}
+#chemLog{height:min(42vh,390px);overflow:auto;display:flex;flex-direction:column;gap:10px;padding:10px;background:var(--bg);border:1px solid var(--line);border-radius:14px}
+.chem-bubble{max-width:92%;padding:10px 12px;border-radius:14px;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.8}
+.chem-bubble.user{align-self:flex-start;background:var(--accent-soft);color:var(--fg);border-bottom-right-radius:4px}
+.chem-bubble.model{align-self:flex-end;background:var(--surface);border:1px solid var(--line);border-bottom-left-radius:4px}
+.chem-meta{font-size:11px;color:var(--muted);margin-bottom:3px}
+#chemInput{width:100%;min-height:76px;resize:vertical;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);font:inherit}
+.chem-actions{display:flex;gap:8px;align-items:center}
+</style>
+
+<div id="app" dir="rtl" lang="ar">
+  <div class="top">
+    <div class="brand-lockup"><img class="brand-logo" src="./assets/ab-academy-logo-transparent.svg" alt="AB monogram — initials of Ahmed Blasy"><div class="brand-copy"><h1>AB Academy</h1><small id="sub" dir="ltr">أحمد بلاسي · Where Minds Evolve</small></div></div>
+    <button class="btn ghost sm" id="abPushToggle" type="button" hidden style="flex:none;white-space:nowrap">إشعارات</button><button class="btn line sm" id="abLogout" type="button" hidden style="flex:none;white-space:nowrap">تسجيل خروج</button>
+  </div>
+  <main id="main" class="view"><div class="empty">جاري التحميل…</div></main>
+  <nav class="tabs" id="tabs" hidden><div class="tabs-in"></div></nav>
+</div>
+<button id="chemFab" type="button" data-act="chemOpen" hidden aria-label="اسأل بلاسي"><span class="blasy-avatar" aria-hidden="true">AB</span><span class="blasy-label">اسأل بلاسي</span></button>
+<button id="labFab" type="button" data-act="labOpen" hidden aria-label="معمل بلاسي"><span class="blasy-avatar" aria-hidden="true">AB</span><span class="blasy-label">معمل بلاسي</span></button>
+<div id="sheet" dir="rtl" lang="ar" hidden><div class="scrim" data-act="close"></div><div class="panel" id="panel"></div></div>
+<div class="toast" id="toast" dir="rtl"></div>
+
+
+<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.__abSupabaseLoaded&&window.__abSupabaseLoaded()" onerror="window.__abSupabaseFailed&&window.__abSupabaseFailed()"></script>
+<script>
+/* AB Academy cloud storage adapter. Public browser key only; access is enforced by RLS. */
+window.__abInitCloud=function(){
+ if(window.__abCloudInitialized||!window.supabase?.createClient)return;
+ window.__abCloudInitialized=true;
+ const client=window.supabase.createClient(
+  "https://kascqjttxklbffwapifm.supabase.co",
+  "sb_publishable_M9cs09zq-bVDRJDwYMYE5A_iHFWaA1-"
+ );
+ window.ABCloud={client};
+ const academyContext=async()=>{const {data:u,error:ue}=await client.auth.getUser();if(ue)throw ue;if(!u.user)throw Error("not signed in");const {data:p,error:pe}=await client.from("academy_profiles").select("academy_id,role,active,display_name").eq("user_id",u.user.id).single();if(pe)throw pe;if(!p.active)throw Error("account disabled");return {user:u.user,profile:p,ownerId:p.academy_id};};
+ const parts=p=>String(p).split("/");
+ const doc=path=>({
+  async set(data){const [collection,id]=parts(path);const ctx=await academyContext();const {error}=await client.from("records").upsert({owner_id:ctx.ownerId,collection,id,data},{onConflict:"owner_id,collection,id"});if(error)throw error},
+  async update(data){const [collection,id]=parts(path);const ctx=await academyContext();const {data:old,error:readError}=await client.from("records").select("data").eq("owner_id",ctx.ownerId).eq("collection",collection).eq("id",id).maybeSingle();if(readError)throw readError;const {error}=await client.from("records").upsert({owner_id:ctx.ownerId,collection,id,data:{...(old?.data||{}),...data}},{onConflict:"owner_id,collection,id"});if(error)throw error},
+  async delete(){const [collection,id]=parts(path);const ctx=await academyContext();const {error}=await client.from("records").delete().eq("owner_id",ctx.ownerId).eq("collection",collection).eq("id",id);if(error)throw error},
+  async get(){const [collection,id]=parts(path);const ctx=await academyContext();const {data,error}=await client.from("records").select("data").eq("owner_id",ctx.ownerId).eq("collection",collection).eq("id",id).maybeSingle();if(error)throw error;return {exists:!!data,data:()=>data?.data}}
+ });
+ const collection=name=>({
+  onSnapshot(next,error){
+   let active=true;
+   const refresh=async()=>{const ctx=await academyContext();const {data,error:err}=await client.from("records").select("id,data").eq("owner_id",ctx.ownerId).eq("collection",name);if(err){if(error)error(err);return}if(active)next({docs:(data||[]).map(row=>({id:row.id,data:()=>row.data}))})};
+   refresh();
+   const channel=client.channel("ab-"+name+"-"+Math.random().toString(36).slice(2)).on("postgres_changes",{event:"*",schema:"public",table:"records",filter:"collection=eq."+name},refresh).subscribe();
+   return()=>{active=false;client.removeChannel(channel)};
+  }
+ });
+ window.ABAcademyDB={doc,collection,
+  async exportData(){
+   const ctx=await academyContext();
+   const backup={students:{},groups:{},att:{},grades:{},pays:{},expenses:{},portal:{},staff_notes:{},student_messages:{}};
+   for(const name of Object.keys(backup)){
+    const {data,error}=await client.from("records").select("id,data").eq("owner_id",ctx.ownerId).eq("collection",name);
+    if(error)throw error;
+    (data||[]).forEach(row=>backup[name][row.id]=row.data);
+   }
+   return JSON.stringify(backup,null,2);
+  },
+  async importData(raw){
+   const v=JSON.parse(raw),allowed=["students","groups","att","grades","pays","expenses","portal","staff_notes","student_messages"];
+   if(!v||typeof v!=="object"||Array.isArray(v)||!allowed.some(k=>v[k]&&typeof v[k]==="object"&&!Array.isArray(v[k])))throw Error("invalid backup");
+   const ctx=await academyContext();
+   for(const name of allowed){
+    const rows=v[name]||{};
+    for(const [id,data] of Object.entries(rows)){
+     if(!id||!data||typeof data!=="object"||Array.isArray(data))throw Error("invalid backup record");
+     const {error}=await client.from("records").upsert({owner_id:ctx.ownerId,collection:name,id,data},{onConflict:"owner_id,collection,id"});
+     if(error)throw error;
+    }
+   }
+  }
+ };
+};
+window.__abSupabaseLoaded=()=>{window.__abInitCloud?.();window.dispatchEvent(new Event("ab-cloud-ready"));};
+window.__abSupabaseFailed=()=>{window.dispatchEvent(new Event("ab-cloud-failed"));};
+if(window.supabase?.createClient)window.__abInitCloud();
+</script>
+
+<script>
+const DAYS=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const GRADES=["الصف الأول الثانوي","الصف الثاني الثانوي","الصف الثالث الثانوي","أخرى"];
+const TABS=[["home","الرئيسية"],["groups","المجموعات"],["stu","الطلاب"],["gr","الدرجات"],["pay","المصاريف"],["por","البوابة"]];
+const pad=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const today=()=>ymd(new Date());
+const curMonth=()=>today().slice(0,7);
+const fmtD=s=>{const p=(s||"").split("-");return p.length===3?p[2]+"/"+p[1]:""};
+const fmtFullD=s=>{const p=(s||"").split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:""};
+const fmtT=t=>{if(!t)return"";const [h,m]=t.split(":").map(Number);return ((h%12)||12)+":"+pad(m)+(h>=12?" م":" ص")};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $=s=>document.querySelector(s);
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const newCode=()=>{const a="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
+
+const S={students:[],groups:[],att:[],grades:[],pays:[],expenses:[],staffNotes:[]};
+const U={tab:"home",attGroup:"",attDate:today(),draft:{},q:"",payMonth:curMonth(),payFilter:"all",payGroup:"all",grFilter:"all",groupView:"",scheduleMonth:"2026-12",absMonth:curMonth(),ready:0,slow:false};
+let db=null,teacher=false,dirty=false,portalDoc=null,portalMsg="",demoMode=false,demoRole="",userRole="",studentSummary=null,reportSecretaryTotal=null,profileDisplayName="";
+
+const DEMO_KEY="ab_academy_demo_v1";
+let demoMemory={students:{},groups:{},att:{},grades:{},pays:{},expenses:{},portal:{},staff_notes:{},student_messages:{}};
+function demoRead(){try{const v=JSON.parse(localStorage.getItem(DEMO_KEY)||"null");if(v&&typeof v==="object")demoMemory=v}catch(e){}return demoMemory}
+function demoWrite(v){demoMemory=v;try{localStorage.setItem(DEMO_KEY,JSON.stringify(v))}catch(e){}}
+function demoSeed(){const v=demoRead();if(!Object.keys(v.students||{}).length){v.groups={demo_group_1:{name:"مجموعة تجريبية - ثالثة ثانوي",grade:GRADES[2],days:[0,3],time:"17:00"}};v.students={demo_student_1:{name:"طالب تجريبي",groupId:"demo_group_1",phone:"01000000001",parentPhone:"",fee:300,code:"demo01"}};v.att={demo_att_1:{date:today(),groupId:"demo_group_1",marks:{demo_student_1:"p"}}};v.grades={demo_grade_1_demo_student_1:{examId:"demo_grade_1",title:"امتحان تجريبي",groupId:"demo_group_1",studentId:"demo_student_1",score:8,max:10,date:today()}};v.pays={};v.portal={};v.staff_notes=v.staff_notes||{};demoWrite(v)}}
+function makeDemoDB(){
+ const notify=n=>{
+  const v=demoRead();
+  (demoListeners[n]||[]).forEach(fn=>fn({docs:Object.entries(v[n]||{}).map(([id,data])=>({id,data:()=>data}))}));
+ };
+ return {
+  doc(path){
+   const [n,id]=String(path).split("/");
+   return {
+    async set(data){const v=demoRead();v[n]=v[n]||{};v[n][id]=data;demoWrite(v);notify(n)},
+    async update(data){const v=demoRead();v[n]=v[n]||{};v[n][id]={...(v[n][id]||{}),...data};demoWrite(v);notify(n)},
+    async delete(){const v=demoRead();if(v[n])delete v[n][id];demoWrite(v);notify(n)},
+    async get(){const v=demoRead(),d=v[n]?.[id];return {exists:!!d,data:()=>d}}
+   };
+  },
+  collection(n){
+   return {onSnapshot(fn){
+    demoListeners[n]=demoListeners[n]||[];
+    demoListeners[n].push(fn);
+    notify(n);
+    return ()=>{demoListeners[n]=demoListeners[n].filter(x=>x!==fn)};
+   }};
+  },
+  exportData(){return JSON.stringify(demoRead(),null,2)},
+  async importData(raw){
+   const v=JSON.parse(raw);
+   const allowed=["students","groups","att","grades","pays","expenses","portal","staff_notes","student_messages"];
+   if(!v||typeof v!=="object"||Array.isArray(v)||!allowed.some(k=>v[k]&&typeof v[k]==="object"&&!Array.isArray(v[k])))throw Error("invalid backup");
+   const next={students:{},groups:{},att:{},grades:{},pays:{},expenses:{},portal:{},staff_notes:{},student_messages:{}};
+   for(const k of allowed){if(v[k]&&typeof v[k]==="object"&&!Array.isArray(v[k]))next[k]=v[k]}
+   demoWrite(next);
+   allowed.forEach(notify);
+  }
+ };
+}
+const demoListeners={};let demoUnsubs=[];
+function startDemo(role){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=true;demoRole=role;db=makeDemoDB();demoSeed();teacher=role==="teacher"||role==="secretary";U.ready=6;U.slow=false;["students","groups","att","grades","pays","expenses","staff_notes","student_messages"].forEach(n=>demoUnsubs.push(db.collection(n).onSnapshot(sn=>{S[n==="staff_notes"?"staffNotes":n]=sn.docs.map(d=>({id:d.id,...d.data()}));render()})));render()}
+const AB_VAPID_PUBLIC_KEY="BJE-OC7tQ059VaUNYbLQ1pURvZQszFwqbHhi_neUx5PHocLkf-xnIZyWScS0CQq4WFzFWI8dxPH1wC7Qm49lZhs";
+function abBase64UrlBytes(value){const pad="=".repeat((4-value.length%4)%4),raw=atob((value+pad).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(raw,c=>c.charCodeAt(0))}
+async function toggleDeviceNotifications(){
+ const client=window.ABCloud?.client;if(!client||!db)return toast("سجّل الدخول أولًا");
+ const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+ const installed=window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+ if(isIOS&&!installed){toast("على iPhone: افتح AB Academy من Safari ثم مشاركة ← إضافة إلى الشاشة الرئيسية، وافتح الأيقونة الجديدة لتفعيل الإشعارات");return false}
+ if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window)){toast("المتصفح ده لا يدعم إشعارات الجهاز");return false}
+ try{
+  const permission=Notification.permission==="granted"?"granted":await Notification.requestPermission();
+  if(permission!=="granted"){toast("لم يتم السماح بإشعارات الجهاز");return false}
+  const reg=await navigator.serviceWorker.ready,existing=await reg.pushManager.getSubscription();
+  const {data:{user},error:userError}=await client.auth.getUser();if(userError||!user)throw Error("session");
+  const {data:profile,error:profileError}=await client.from("academy_profiles").select("academy_id,active").eq("user_id",user.id).single();
+  if(profileError||!profile?.active)throw Error("profile");
+  // Keep an existing browser subscription and attach it to the currently signed-in academy account.
+  const subscription=existing||await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:abBase64UrlBytes(AB_VAPID_PUBLIC_KEY)});
+  const keys=subscription.toJSON().keys||{};
+  const {error:saveError}=await client.from("push_subscriptions").upsert({user_id:user.id,academy_id:profile.academy_id,endpoint:subscription.endpoint,p256dh:keys.p256dh,auth:keys.auth},{onConflict:"user_id,endpoint"});
+  if(saveError)throw saveError;
+  $("#abPushToggle").textContent="الإشعارات مفعلة";toast("تم تفعيل إشعارات الجهاز على هذا الموبايل");return true;
+ }catch(error){console.error("AB Academy push setup failed",error);toast("تعذّر تفعيل الإشعارات. حدّث الصفحة وحاول مرة أخرى");return false}
+}
+function askPushChoice(){
+ const client=window.ABCloud?.client;if(!client||!db||demoMode||!("Notification" in window))return;
+ client.auth.getUser().then(({data:{user}})=>{
+  if(!user)return;const key="ab_push_choice_"+user.id;
+  if(localStorage.getItem(key)||document.getElementById("abPushWelcome"))return;
+  const layer=document.createElement("div");layer.id="abPushWelcome";layer.dir="rtl";layer.lang="ar";
+  layer.style.cssText="position:fixed;inset:0;z-index:99999;background:#0009;display:grid;place-items:center;padding:20px";
+  layer.innerHTML='<section style="width:min(100%,390px);background:var(--card,#fff);color:var(--text,#111);border-radius:20px;padding:24px;text-align:center;box-shadow:0 18px 60px #0004"><div style="font-size:30px;margin-bottom:8px">🔔</div><h2 style="margin:0 0 10px">إشعارات AB Academy</h2><p style="line-height:1.8;margin:0 0 20px">هل تريد أن تصلك إشعارات الأكاديمية على جهازك، حتى عندما لا يكون التطبيق مفتوحًا؟</p><div style="display:flex;gap:10px"><button type="button" id="abPushYes" class="btn" style="flex:1">أيوه، فعّل الإشعارات</button><button type="button" id="abPushNo" class="btn ghost" style="flex:1">لا، شكرًا</button></div></section>';
+  document.body.appendChild(layer);
+  layer.querySelector("#abPushYes").addEventListener("click",async()=>{layer.remove();const enabled=await toggleDeviceNotifications();if(enabled)localStorage.setItem(key,"yes")});
+  layer.querySelector("#abPushNo").addEventListener("click",()=>{localStorage.setItem(key,"no");layer.remove()});
+ });
+}
+async function sendDevicePush(payload){try{const client=window.ABCloud?.client;if(!client)return;const {data,error}=await client.functions.invoke("academy-push",{body:payload});if(error||data?.error)console.warn("AB Academy device push unavailable",data?.error||error?.message)}catch(error){console.warn("AB Academy device push failed",error)}}
+function toast(m){const t=$("#toast");t.innerHTML="<span>"+esc(m)+"</span>";clearTimeout(toast.h);toast.h=setTimeout(()=>t.innerHTML="",2200)}
+async function save(fn,ok){try{await fn();if(ok)toast(ok);return true}catch(e){console.error("AB Academy save error:",e);toast(e?.userMessage||"تعذّر الحفظ: "+(e?.message||"راجع الاتصال والبيانات"));return false}}
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast("تم النسخ")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("تم النسخ")}catch(_){toast("انسخ النص يدويًا")}a.remove()}}
+
+/* ---------- derived data ---------- */
+const grp=id=>S.groups.find(g=>g.id===id);
+const isPaid=(sid,m)=>S.pays.some(p=>p.studentId===sid&&p.month===m);
+function summary(s){
+  const g=grp(s.groupId);let p=0,t=0;const recent=[];
+  S.att.filter(a=>a.groupId===s.groupId&&a.marks&&a.marks[s.id]).sort((a,b)=>a.date<b.date?1:-1).forEach(a=>{t++;const pr=a.marks[s.id]==="p";if(pr)p++;if(recent.length<10)recent.push({d:a.date,p:pr})});
+  const gr=S.grades.filter(x=>x.studentId===s.id).sort((a,b)=>a.date<b.date?1:-1).map(x=>({title:x.title,score:x.score,max:x.max,date:x.date}));
+  const avg=gr.length?Math.round(gr.reduce((a,x)=>a+x.score/x.max,0)/gr.length*100):null;
+  const m=curMonth();
+  return{name:s.name,group:g?g.name:"",present:p,total:t,attPct:t?Math.round(p/t*100):null,recent,grades:gr.slice(0,10),avg,month:m,fee:s.fee||0,paid:isPaid(s.id,m),updated:today()};
+}
+function reportText(x){
+  const L=["تقرير الطالب: "+x.name];
+  if(x.group)L.push("المجموعة: "+x.group);
+  L.push(x.total?"الحضور: "+x.present+" من "+x.total+" حصة ("+x.attPct+"%)":"الحضور: لم تُسجَّل حصص بعد");
+  if(x.avg!=null){L.push("متوسط الدرجات: "+x.avg+"%");x.grades.slice(0,5).forEach(g=>L.push("• "+g.title+": "+g.score+"/"+g.max))}
+  if(x.fee&&userRole!=="secretary")L.push("مصاريف الشهر: "+(x.paid?"مدفوعة":"لم تُدفع بعد"));
+  L.push("AB Academy");return L.join("\n");
+}
+function card(x){
+  return `<div class="card"><div class="t" style="font-size:18px">${esc(x.name)}</div><div class="s">${esc(x.group||"بدون مجموعة")}</div>
+  <div class="stats" style="margin-top:10px">
+   <div class="stat"><b class="mono">${x.attPct==null?"—":x.attPct+"%"}</b><span>نسبة الحضور${x.total?" ("+x.present+"/"+x.total+")":""}</span></div>
+   <div class="stat"><b class="mono">${x.avg==null?"—":x.avg+"%"}</b><span>متوسط الدرجات</span></div></div>
+  ${x.recent.length?`<div class="s" style="margin:12px 0 6px">آخر الحصص (الأحدث أولاً)</div><div class="dots">${x.recent.map(r=>`<span class="dot ${r.p?"":"a"}" title="${esc(fmtD(r.d))}"></span>`).join("")}</div>`:""}
+  ${x.fee&&userRole!=="secretary"?`<div style="margin-top:12px">مصاريف الشهر: <span class="chip ${x.paid?"ok":"bad"}">${x.paid?"مدفوعة":"لم تُدفع"}</span></div>`:""}
+  ${x.grades.length?`<div class="s" style="margin:12px 0 6px">آخر الدرجات</div><div class="list">${x.grades.map(g=>`<div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(g.title)} <span class="s">${esc(fmtD(g.date))}</span></span><b class="mono">${esc(g.score)}/${esc(g.max)}</b></div>`).join("")}</div>`:""}
+  </div>`;
+}
+
+const DAILY_STUDENT_MESSAGES=["كل مسألة بتحلها النهارده بتقرّبك من حلمك. استمر، أنت قدّها! 💚","مش مطلوب تكون الأفضل من أول يوم؛ المطلوب تكون أحسن من نفسك كل يوم. 🌱","التفوق مش صدفة، ده نتيجة خطوات صغيرة بتكررها بإصرار. كمل! ✨","خليك فخور بكل مجهود بتبذله، حتى لو النتيجة لسه ما ظهرتش. 💪","اسأل، جرّب، اغلط واتعلم… دي كلها خطوات النجاح. 🚀","مستقبلك بيتبني من اختيارك إنك تذاكر النهارده. ابدأ ولو بخطوة! 📚","أنت قادر توصل، بس ادّي لنفسك فرصة وحافظ على الاستمرار. 💚"];
+const DAILY_STAFF_MESSAGES=["مجهودك وتنظيمك بيفرقوا كل يوم. شكرًا إنك جزء مهم من نجاح الأكاديمية. 🌷","كل طالب بتساعديه وكل تفصيلة بتتابعيها بتصنع فرقًا حقيقيًا. تسلم إيدك! 💚","شغلك باهتمام وهدوء هو سر يوم ناجح. كمّلي بنفس الروح الجميلة. ✨","التعاون والالتزام هما أساس الفريق القوي، ومجهودك محل تقدير دائمًا. 🌸","وراء كل يوم منظم شخص بيهتم بالتفاصيل. شكرًا على تعبك وإخلاصك. 💐","وجودك ودعمك بيسهّلوا رحلة الطلبة وبيخلوا الأكاديمية أقوى. فخورين بيكي! 💚","ابدئي يومك بثقة؛ كل خطوة منظمة بتقربنا من نجاح أكبر. 🌟"];
+function dailyMessage(list){const d=new Date();const start=new Date(d.getFullYear(),0,0);const day=Math.floor((d-start)/86400000);return list[day%list.length]}
+function dailyCard(kind){const student=kind==="student";return '<div class="daily-card"><div class="daily-label">'+(student?"رسالة اليوم ليك 💚":"رسالة تقدير ليكي 🌷")+'</div><div class="daily-quote">'+dailyMessage(student?DAILY_STUDENT_MESSAGES:DAILY_STAFF_MESSAGES)+'</div></div>'}
+function teacherHero(){return '<div class="brand-hero"><img src="./assets/academy-hero.jpg?v=19" alt="AB Academy" loading="eager"><div class="hero-caption"><strong>AB Academy</strong><span>Where Minds Evolve · العلم يبدأ بخطوة</span></div></div>'}
+function teacherProfile(){return '<div class="profile-welcome"><img src="./assets/teacher-profile.jpg?v=19" alt="دكتور أحمد بلاسي" loading="eager"><div><div class="pw-name">دكتور أحمد بلاسي</div><div class="pw-sub">مرحبًا بعودتك إلى أكاديميتك · Where Minds Evolve</div></div></div>'}
+function secretaryProfile(){const name=String(profileDisplayName||"").trim();const n=/علا|ola/i.test(name)?"علا":/ندى|ندا|ندي|nada/i.test(name)?"ندى":name||"السكرتارية";const img=n==="علا"?"ola":"nada";return '<div class="secretary-profile"><div class="secretary-avatar '+img+'" role="img" aria-label="'+esc(n)+'"></div><div><strong>'+esc(n)+'</strong><small>فريق AB Academy · يومك جميل ومليان إنجاز 🌿</small></div></div>'}
+/* ---------- in-app notification center ---------- */
+function notificationCenter(items){
+ const rows=items.filter(x=>x&&x.title).slice(0,8);
+ return '<div class="sec"><h2>مركز التنبيهات</h2><span class="chip">'+rows.length+' تنبيه</span></div><div class="list">'+(rows.length?rows.map(x=>'<div class="row"><div class="grow"><div class="t">'+esc(x.title)+'</div><div class="s">'+esc(x.detail||'')+'</div></div><span class="chip '+(x.kind==='bad'?'bad':x.kind==='warn'?'warn':'ok')+'">'+esc(x.label||'متابعة')+'</span></div>').join(''):'<div class="card s">لا توجد تنبيهات تحتاج متابعة حاليًا.</div>')+'</div>';
+}
+function teacherNotifications(todays,unpaid,absencesTwice,lowAttendance,lowGrades){
+ const items=[];
+ if(todays.length){const missing=todays.filter(g=>!S.att.some(a=>a.groupId===g.id&&a.date===today()));if(missing.length)items.push({title:'تسجيل حضور حصص اليوم',detail:missing.length+' مجموعة لم يُسجل حضورها بعد.',label:'الحضور',kind:'warn'});}
+ if(unpaid.length)items.push({title:'متابعة المصروفات الشهرية',detail:unpaid.length+' طالب لم يسددوا مصروفات الشهر الحالي.',label:'مالي',kind:'warn'});
+ if(absencesTwice.length)items.push({title:'غياب متكرر',detail:absencesTwice.length+' طالب غابوا في آخر حصتين مسجلتين.',label:'عاجل',kind:'bad'});
+ if(lowAttendance.length)items.push({title:'انخفاض نسبة الحضور',detail:lowAttendance.length+' طالب نسبة حضورهم أقل من 70%.',label:'أكاديمي',kind:'warn'});
+ if(lowGrades.length)items.push({title:'انخفاض الدرجات',detail:lowGrades.length+' طالب متوسط درجاتهم أقل من 60%.',label:'أكاديمي',kind:'bad'});
+ return notificationCenter(items);
+}
+function secretaryNotifications(todays){
+ const missing=todays.filter(g=>!S.att.some(a=>a.groupId===g.id&&a.date===today()));
+ const note=S.staffNotes.find(n=>n.id==='current');
+ const items=[];
+ if(note?.text)items.push({title:'رسالة من المدرّس',detail:note.text,label:'إدارة',kind:'ok'});
+ if(missing.length)items.push({title:'حضور حصص اليوم',detail:missing.length+' مجموعة لم يُسجل حضورها بعد.',label:'الحضور',kind:'warn'});
+ return notificationCenter(items);
+}
+function studentNotifications(x){
+ const items=[];
+ if(x.personalMessage)items.push({title:'رسالة خاصة من دكتور أحمد',detail:x.personalMessage,label:'خاصة',kind:'ok'});
+ if(x.teacherMessage)items.push({title:'رسالة عامة من دكتور أحمد',detail:x.teacherMessage,label:'رسالة',kind:'ok'});
+ const absent=(x.attendance||[]).filter(a=>!a.present).slice(0,3);
+ if(absent.length)items.push({title:'سجل الغياب',detail:'آخر غياب مسجل: '+(absent[0].date||'')+(absent.length>1?' · توجد '+absent.length+' حالات غياب حديثة':''),label:'حضور',kind:'warn'});
+ const grades=(x.grades||[]).slice(0,2);
+ if(grades.length)items.push({title:'تحديث الدرجات',detail:'آخر تقييم: '+(grades[0].title||'تقييم')+' · '+grades[0].score+'/'+grades[0].max,label:'درجات',kind:'ok'});
+ if(Number(x.fee)>0&&!x.paidCurrentMonth)items.push({title:'تذكير بالمصروفات',detail:'لم يتم تسجيل سداد مصروفات الشهر الحالي.',label:'مالي',kind:'warn'});
+ return notificationCenter(items);
+}
+
+/* ---------- AB Chemistry Universe: first interactive virtual lab release ---------- */
+const LAB_EXPERIMENTS=[
+ {id:"acid-base",title:"الأحماض والقواعد والكواشف",tag:"الأحماض والقواعد",desc:"تابع تغير لون الدليل وانتقال الوسط من الحمضي إلى نقطة التعادل ثم القاعدي.",concept:"الدليل اللوني يتغير لونه حسب قيمة الرقم الهيدروجيني pH. وعند التعادل تقترب قيمة pH من 7 في هذا النموذج المبسط.",tools:["كأس زجاجي افتراضي","قطّارة","مقياس pH"],reagents:["محلول حمضي افتراضي","محلول قاعدي افتراضي","دليل الفينولفثالين"],steps:[{title:"تجهيز الكأس",instruction:"اضغط لتنظيف الكأس الافتراضي وتجهيزه للمحلول.",observation:"أصبح الكأس جاهزًا. لم نضف أي مادة بعد."},{title:"إضافة الدليل",instruction:"أضف دليل الفينولفثالين الافتراضي إلى الكأس.",observation:"ظل المحلول عديم اللون في الوسط الحمضي."},{title:"إضافة المحلول القاعدي تدريجيًا",instruction:"أضف المحلول القاعدي الافتراضي وتابع تغيّر اللون.",observation:"يرتفع pH تدريجيًا؛ يقترب من 7 عند نقطة التعادل ثم يتجاوز 7 إذا زادت القاعدة، ويظهر اللون الوردي بعد تجاوز نقطة التعادل."},{title:"قراءة الرقم الهيدروجيني",instruction:"افتح مقياس pH واقرأ النتيجة النهائية للنموذج.",observation:"اقتربت قيمة pH من 7 عند نقطة التعادل، ثم تجاوزت 7 مع زيادة القاعدة. اللون الوردي يدل هنا على الوسط القاعدي مع هذا الكاشف."}],predictions:[{label:"يبقى عديم اللون",value:"colorless"},{label:"يتحول إلى وردي",value:"pink"},{label:"يتحول إلى أزرق",value:"blue"}],correct:"pink",answer:"اللون الوردي؛ لأن الفينولفثالين يظهر باللون الوردي في الوسط القاعدي."},
+ {id:"chloride",title:"الكشف عن أيون الكلوريد",tag:"التحليل النوعي",desc:"تابع تكوّن راسب أبيض عند اتحاد أيونات الفضة والكلوريد في المحاكاة.",concept:"يتكون كلوريد الفضة AgCl قليل الذوبان، ويظهر في النموذج على هيئة راسب أبيض.",tools:["أنبوبة اختبار افتراضية","قطّارة","حامل أنابيب"],reagents:["محلول يحتوي على أيونات الكلوريد","كاشف نترات الفضة الافتراضي"],steps:[{title:"تجهيز العينة",instruction:"ضع العينة الافتراضية في أنبوبة الاختبار.",observation:"العينة شفافة ولا يظهر راسب."},{title:"إضافة كاشف نترات الفضة",instruction:"أضف الكاشف الافتراضي إلى العينة.",observation:"ظهرت جسيمات بيضاء دقيقة تمثل راسب كلوريد الفضة AgCl."},{title:"تفسير النتيجة",instruction:"افحص الراسب واقرأ الاستنتاج.",observation:"تكوّن الراسب الأبيض يشير إلى وجود أيونات الكلوريد في العينة وفق شروط الاختبار."}],predictions:[{label:"راسب أبيض",value:"white"},{label:"راسب أزرق",value:"blue"},{label:"لا يحدث تغير",value:"none"}],correct:"white",answer:"راسب أبيض من كلوريد الفضة AgCl، وهو دليل على وجود أيون الكلوريد في النموذج."},
+ {id:"carbonate",title:"الكشف عن أيون الكربونات",tag:"التحليل النوعي",desc:"شاهد تصاعد فقاعات غازية عند تفاعل الكربونات مع حمض في محاكاة تعليمية.",concept:"تتفاعل الكربونات مع الأحماض وينتج غاز ثاني أكسيد الكربون CO₂ وماء وملح مناسب.",tools:["كأس افتراضي","أنبوبة توصيل افتراضية","مؤشر فقاعات"],reagents:["عينة كربونات افتراضية","حمض مخفف افتراضي"],steps:[{title:"تجهيز العينة",instruction:"ضع عينة الكربونات الافتراضية في الكأس.",observation:"العينة جاهزة ولا تظهر فقاعات."},{title:"إضافة الحمض الافتراضي",instruction:"ابدأ التفاعل داخل المحاكاة.",observation:"ظهرت فقاعات غازية متتابعة تمثل تصاعد CO₂."},{title:"تأكيد الغاز",instruction:"افحص نتيجة الاختبار الافتراضي للغاز.",observation:"يشير الاختبار الافتراضي إلى غاز ثاني أكسيد الكربون CO₂."}],predictions:[{label:"تصاعد فقاعات غازية",value:"bubbles"},{label:"تكوّن راسب أزرق",value:"blue"},{label:"لا يحدث تغير",value:"none"}],correct:"bubbles",answer:"تظهر فقاعات غاز ثاني أكسيد الكربون CO₂ نتيجة تفاعل الكربونات مع الحمض."},
+ {id:"displacement",title:"الإحلال البسيط",tag:"سلسلة النشاط الكيميائي",desc:"قارن نشاط الفلزات وتابع إحلال فلز أنشط محل فلز أقل نشاطًا في محلوله.",concept:"الفلز الأكثر نشاطًا يمكنه إزاحة فلز أقل نشاطًا من محلول أحد أملاحه.",tools:["كأس افتراضي","شريط فلزي افتراضي","لوحة ملاحظة"],reagents:["محلول كبريتات النحاس الافتراضي","فلز الحديد الافتراضي"],steps:[{title:"تجهيز المحلول",instruction:"اعرض محلول كبريتات النحاس الافتراضي.",observation:"يظهر المحلول باللون الأزرق المميز لأيونات النحاس الثنائية."},{title:"إضافة شريط الحديد الافتراضي",instruction:"ضع شريط الحديد داخل المحلول في المحاكاة.",observation:"يبدأ ترسيب النحاس بلون بني محمر على سطح الحديد."},{title:"ملاحظة تغير المحلول",instruction:"تابع اللون النهائي وفسر ما حدث.",observation:"يقل اللون الأزرق تدريجيًا مع تكوّن أيونات الحديد في المحلول وترسيب النحاس."}],predictions:[{label:"يترسب النحاس ويتغير لون المحلول",value:"copper"},{label:"يترسب الحديد الأزرق",value:"iron"},{label:"لا يحدث تفاعل",value:"none"}],correct:"copper",answer:"الحديد أنشط من النحاس، لذلك يحل محله في المحلول ويتكون النحاس الفلزي."},
+ {id:"flame",title:"اختبار لهب الصوديوم الافتراضي",tag:"ألوان اللهب",desc:"شاهد اللون الأصفر الذهبي المميز للصوديوم وافهم سبب ظهور ألوان اللهب.",concept:"تنتج ألوان مميزة عند إثارة ذرات أو أيونات بعض العناصر، وترتبط بالانتقالات الإلكترونية.",tools:["موقد افتراضي آمن","حلقة اختبار افتراضية","بطاقة طيف"],reagents:["أملاح افتراضية مختارة من القائمة"],steps:[{title:"اختيار العينة",instruction:"اختر العينة الافتراضية التي تريد فحصها.",observation:"تم تحديد العينة الافتراضية للاختبار."},{title:"تشغيل محاكاة اللهب",instruction:"شغّل المشهد الافتراضي ولاحظ اللون.",observation:"ظهر لون مميز للعينة في مشهد اللهب الافتراضي."},{title:"قراءة الطيف",instruction:"قارن اللون بالبطاقة الطيفية.",observation:"ظهر اللون الأصفر الذهبي المميز للصوديوم في هذا النموذج. ويظل اختبار اللهب قرينة مبدئية وليس دليلًا وحيدًا قاطعًا."}],predictions:[{label:"أصفر ذهبي للصوديوم",value:"yellow"},{label:"أحمر قرمزي لليثيوم",value:"red"},{label:"بنفسجي للبوتاسيوم",value:"violet"}],correct:"yellow",answer:"الصوديوم يعطي لونًا أصفر ذهبيًا مميزًا. في هذه التجربة ندرس عينة الصوديوم تحديدًا."},
+ {id:"solubility",title:"الذوبانية وتأثير درجة الحرارة",tag:"الاتزان والذوبانية",desc:"قارن الذوبانية عند درجات حرارة افتراضية مختلفة وافهم فكرة المحلول المشبع.",concept:"تتغير ذوبانية كثير من المواد الصلبة بتغير درجة الحرارة، ويعتمد مقدار التغير على طبيعة المذاب والمذيب.",tools:["كأس افتراضي","مقياس حرارة","مؤشر تشبع"],reagents:["مذاب افتراضي","ماء افتراضي"],steps:[{title:"تجهيز المذيب",instruction:"جهّز الماء الافتراضي عند درجة الحرارة الابتدائية.",observation:"المذيب جاهز ودرجة الحرارة الابتدائية ظاهرة على المقياس."},{title:"إضافة المذاب",instruction:"أضف المذاب الافتراضي حتى الوصول إلى حالة التشبع.",observation:"وصل المحلول إلى حد التشبع وظهر مقدار فائض افتراضي من المذاب."},{title:"رفع درجة الحرارة",instruction:"ارفع درجة الحرارة داخل المحاكاة وقارن حالة التشبع.",observation:"زادت ذوبانية هذا النموذج من المذاب الصلب بارتفاع درجة الحرارة."}],predictions:[{label:"تزداد ذوبانية هذا النموذج",value:"increase"},{label:"تقل دائمًا لكل المواد",value:"decrease"},{label:"لا تتأثر أي مادة بالحرارة",value:"same"}],correct:"increase",answer:"في هذا النموذج التعليمي تزداد ذوبانية المذاب الصلب بارتفاع درجة الحرارة، لكن العلاقة تختلف باختلاف المادة."}
+];
+;
+const LAB_EXTRA_EXPERIMENTS=[
+ {id:"reaction-rate",title:"سرعة التفاعل والعوامل المؤثرة",tag:"سرعة التفاعل",desc:"قارن أثر التركيز والحرارة ومساحة السطح على سرعة التفاعل.",concept:"تزداد سرعة كثير من التفاعلات بزيادة التركيز أو درجة الحرارة أو مساحة سطح المادة الصلبة، وفق طبيعة التفاعل.",tools:["مؤقت افتراضي","مقياس حرارة","عداد تصادمات"],reagents:["مواد افتراضية متفاعلة"],actions:["ابدأ التفاعل عند الظروف الابتدائية وسجّل المعدل.","ارفع التركيز الافتراضي ولاحظ زيادة التصادمات الفعالة.","ارفع درجة الحرارة وقارن عدد الجسيمات التي تمتلك طاقة كافية للتفاعل."],obs:["تم تسجيل معدل التفاعل الابتدائي للمقارنة.","زاد عدد التصادمات الفعالة في وحدة الزمن في النموذج.","زادت نسبة الجسيمات التي تمتلك طاقة كافية للتفاعل."],predictions:[{label:"تزداد السرعة غالبًا",value:"increase"},{label:"تقل السرعة دائمًا",value:"decrease"},{label:"لا تتغير",value:"same"}],correct:"increase",answer:"زيادة التركيز ودرجة الحرارة ترفع سرعة التفاعل في هذا النموذج؛ لأن عدد التصادمات الفعالة أو نسبتها يزداد."},
+ {id:"equilibrium",title:"الاتزان الكيميائي ومبدأ لوشاتيليه",tag:"الاتزان",desc:"غيّر التركيز وشاهد اتجاه إزاحة الاتزان في نموذج تفاعلي.",concept:"يتحرك الاتزان في الاتجاه الذي يقلل أثر التغير الخارجي وفق مبدأ لوشاتيليه.",tools:["مؤشر اتزان","مقياس تركيز","مقياس حرارة"],reagents:["نظام اتزان افتراضي A ⇌ B"],actions:["شغّل النموذج حتى يصل إلى حالة اتزان ديناميكي.","أضف مقدارًا افتراضيًا من المتفاعل A ولاحظ اتجاه التغير.","قارن التركيب النهائي بالتركيب الابتدائي."],obs:["سرعتا التفاعل الأمامي والعكسي متساويتان عند الاتزان.","يتجه النظام نحو استهلاك جزء من الزيادة في A.","تكونت حالة اتزان جديدة بعد استجابة النظام للتغير."],predictions:[{label:"يتجه لاستهلاك الزيادة",value:"consume"},{label:"يزيد الزيادة أكثر",value:"increase"},{label:"يتوقف التفاعل",value:"stop"}],correct:"consume",answer:"وفق مبدأ لوشاتيليه، إضافة متفاعل تدفع الاتزان في الاتجاه الأمامي لاستهلاك جزء من الزيادة."},
+ {id:"electrochemical-cell",title:"الخلية الجلفانية",tag:"الكيمياء الكهربية",desc:"استكشف المصعد والمهبط واتجاه الإلكترونات والقنطرة الملحية.",concept:"تحول الخلية الجلفانية الطاقة الكيميائية إلى طاقة كهربائية نتيجة تفاعل أكسدة واختزال تلقائي.",tools:["قطبان افتراضيان","فولتميتر","قنطرة ملحية"],reagents:["نظام زنك ونحاس افتراضي"],actions:["اعرض نصفي خلية الزنك والنحاس.","أكمل الدائرة الافتراضية بالقنطرة الملحية.","راقب اتجاه الإلكترونات وقراءة الفولتميتر."],obs:["كل نصف خلية يحتوي على قطب ومحلول أيوناته.","أصبحت الدائرة مكتملة ويمكن متابعة انتقال الإلكترونات والأيونات.","تتحرك الإلكترونات خارجيًا من الزنك (المصعد) إلى النحاس (المهبط) في خلية دانيال."],predictions:[{label:"من الزنك إلى النحاس",value:"zn-cu"},{label:"من النحاس إلى الزنك",value:"cu-zn"},{label:"لا تنتقل إلكترونات",value:"none"}],correct:"zn-cu",answer:"في خلية دانيال يتأكسد الزنك عند المصعد وتُختزل أيونات النحاس عند المهبط، فتنتقل الإلكترونات عبر السلك من الزنك إلى النحاس."},
+ {id:"electrolysis",title:"التحليل الكهربي",tag:"الكيمياء الكهربية",desc:"ميّز بين المصعد والمهبط وتابع الأكسدة والاختزال في خلية افتراضية.",concept:"في الخلية الإلكتروليتية تدفع الطاقة الكهربائية تفاعلًا غير تلقائي؛ تحدث الأكسدة عند المصعد والاختزال عند المهبط.",tools:["مصدر تيار افتراضي","قطبان","مؤشر أيونات"],reagents:["إلكتروليت افتراضي"],actions:["ضع القطبين في الإلكتروليت الافتراضي.","فعّل مصدر الجهد وتابع حركة الأيونات.","حدد موضع الأكسدة والاختزال."],obs:["أصبحت الخلية جاهزة لتطبيق فرق جهد.","تتحرك الكاتيونات نحو المهبط والأنيونات نحو المصعد.","تحدث الأكسدة عند المصعد والاختزال عند المهبط."],predictions:[{label:"أكسدة عند المصعد واختزال عند المهبط",value:"correct"},{label:"اختزال عند المصعد وأكسدة عند المهبط",value:"reverse"},{label:"لا توجد تفاعلات",value:"none"}],correct:"correct",answer:"القاعدة الثابتة في الخلايا الكهربية: الأكسدة عند المصعد والاختزال عند المهبط."},
+ {id:"titration",title:"المعايرة الحمضية والقاعدية",tag:"المعايرة",desc:"تابع إضافة المحلول القياسي وتعرّف على نقطة التكافؤ وتغير لون الدليل.",concept:"تُستخدم المعايرة لتحديد تركيز محلول مجهول من خلال تفاعله مع محلول معلوم التركيز وفق المعادلة الموزونة.",tools:["سحاحة افتراضية","دورق مخروطي","دليل لوني"],reagents:["حمض افتراضي مجهول التركيز","قاعدة افتراضية معلومة التركيز"],actions:["ضع حجمًا معلومًا من العينة وأضف الدليل المناسب.","أضف المحلول القياسي تدريجيًا مع متابعة القراءة.","توقف عند التغير اللوني الثابت في النموذج."],obs:["العينة جاهزة للمعايرة ولون الدليل يعكس الوسط الابتدائي.","يتغير الوسط تدريجيًا مع استهلاك المادة الموجودة في العينة.","اقتربت نقطة النهاية من نقطة التكافؤ عند اختيار دليل مناسب."],predictions:[{label:"تحديد التركيز من علاقة المولات",value:"moles"},{label:"التخمين من اللون فقط",value:"color"},{label:"لا يمكن الحساب",value:"none"}],correct:"moles",answer:"يُحسب التركيز من المعادلة الموزونة وعلاقة عدد المولات والحجم، مع اختيار دليل مناسب لنوع المعايرة."},
+ {id:"periodic-trends",title:"اتجاهات الجدول الدوري",tag:"الجدول الدوري",desc:"استكشف نصف القطر الذري وطاقة التأين والسالبية الكهربية.",concept:"تظهر خواص العناصر اتجاهات دورية مرتبطة بالشحنة النووية الفعالة وعدد مستويات الطاقة والحجب الإلكتروني.",tools:["جدول دوري تفاعلي","مقارن خصائص","مؤشر اتجاه"],reagents:["عناصر افتراضية من الدورة الثالثة"],actions:["اختر عنصرين من نفس الدورة للمقارنة.","انتقل عبر الدورة من اليسار إلى اليمين وقارن نصف القطر.","قارن طاقة التأين الأولى عبر الدورة."],obs:["تم تحديد العنصرين وموقعيهما في الجدول الدوري.","يقل نصف القطر الذري عمومًا عبر الدورة.","تزداد طاقة التأين الأولى عمومًا عبر الدورة مع وجود استثناءات معروفة."],predictions:[{label:"نصف القطر يقل عبر الدورة",value:"radius-down"},{label:"نصف القطر يزيد عبر الدورة",value:"radius-up"},{label:"لا يوجد اتجاه",value:"none"}],correct:"radius-down",answer:"يقل نصف القطر الذري عمومًا من اليسار إلى اليمين عبر الدورة بسبب زيادة الشحنة النووية الفعالة."},
+ {id:"gas-laws",title:"قوانين الغازات",tag:"الغازات",desc:"غيّر الضغط والحجم ودرجة الحرارة وشاهد سلوك الغاز المثالي.",concept:"يربط قانون الغاز المثالي بين الضغط والحجم ودرجة الحرارة وعدد المولات: PV=nRT.",tools:["مكبس افتراضي","مقياس ضغط","مقياس حرارة"],reagents:["غاز مثالي افتراضي"],actions:["حدد قيم الضغط والحجم ودرجة الحرارة.","قلل الحجم مع ثبات درجة الحرارة.","قارن حاصل ضرب الضغط في الحجم."],obs:["تم تسجيل الحالة الابتدائية للغاز.","يزداد الضغط عكسيًا مع الحجم عند ثبوت درجة الحرارة وكمية الغاز.","يبقى PV ثابتًا في النموذج عند ثبوت درجة الحرارة وكمية الغاز."],predictions:[{label:"الضغط يزداد عند تقليل الحجم",value:"increase"},{label:"الضغط يقل",value:"decrease"},{label:"لا يتغير",value:"same"}],correct:"increase",answer:"وفق قانون بويل، يتناسب الضغط عكسيًا مع الحجم عند ثبوت درجة الحرارة وكمية الغاز."},
+ {id:"organic-functional",title:"المجموعات الوظيفية العضوية",tag:"الكيمياء العضوية",desc:"افحص نماذج جزيئية وتعرّف على الكحولات والأحماض والإسترات والألدهيدات.",concept:"تحدد المجموعة الوظيفية كثيرًا من خواص المركبات العضوية وتفاعلاتها المميزة.",tools:["عارض جزيئي","بطاقات روابط","مقارن مجموعات"],reagents:["نماذج جزيئية افتراضية"],actions:["دوّر النموذج الافتراضي وحدد الذرات والروابط.","اختر المجموعة الوظيفية الظاهرة في النموذج.","اربط التركيب بالخواص والتفاعلات المميزة."],obs:["يمكن تمييز ترتيب الذرات والروابط في المركب.","تم تحديد المجموعة الوظيفية وموقعها في السلسلة الكربونية.","يساعد تحديد المجموعة الوظيفية على توقع خواص المركب وتفاعلاته."],predictions:[{label:"المجموعة الوظيفية تحدد خواصًا مميزة",value:"yes"},{label:"عدد ذرات الكربون وحده يحدد كل شيء",value:"no"},{label:"لا تؤثر في الخواص",value:"none"}],correct:"yes",answer:"المجموعة الوظيفية تؤثر بقوة في الخواص الكيميائية والتفاعلات المميزة للمركبات العضوية."},
+ {id:"redox",title:"الأكسدة والاختزال وأعداد التأكسد",tag:"الأكسدة والاختزال",desc:"تتبع انتقال الإلكترونات وحدد العامل المؤكسد والمختزل.",concept:"الأكسدة هي فقد الإلكترونات وزيادة عدد التأكسد، والاختزال هو اكتساب الإلكترونات ونقص عدد التأكسد.",tools:["متعقب إلكترونات","لوحة أعداد التأكسد","ميزان معادلة"],reagents:["نظام أكسدة واختزال افتراضي"],actions:["حدد أعداد التأكسد للذرات قبل التفاعل.","شاهد انتقال الإلكترونات في التمثيل الافتراضي.","حدد المادة التي تأكسدت والمادة التي اختُزلت."],obs:["تم تسجيل أعداد التأكسد الابتدائية.","فقد أحد الأنواع إلكترونات واكتسبها نوع آخر.","العامل المختزل يتأكسد، والعامل المؤكسد يختزل."],predictions:[{label:"العامل المختزل يتأكسد",value:"oxidized"},{label:"العامل المختزل يختزل",value:"reduced"},{label:"لا يتغير عدد التأكسد",value:"same"}],correct:"oxidized",answer:"العامل المختزل يمنح إلكترونات لغيره، ولذلك يتأكسد هو بينما يختزل العامل المؤكسد."},
+ {id:"precipitation",title:"حاصل الإذابة وتكوّن الرواسب",tag:"الاتزان والذوبانية",desc:"قارن حاصل الأيونات Qsp بثابت الإذابة Ksp لتوقع تكوّن الراسب.",concept:"إذا تجاوز حاصل الأيونات Qsp قيمة Ksp في الظروف نفسها يصبح المحلول فوق مشبع ويُتوقع تكوّن راسب.",tools:["حاسبة Qsp","مقياس تركيز","عارض راسب"],reagents:["محاليل أيونية افتراضية"],actions:["حدد تراكيز الأيونات في النموذج.","احسب Qsp من التراكيز والأسس في معادلة الاتزان.","قارن Qsp بقيمة Ksp وتوقع حالة المحلول."],obs:["تم تجهيز قيم التراكيز لحساب حاصل الأيونات.","تم حساب Qsp ومقارنته بقيمة Ksp.","عندما يكون Qsp أكبر من Ksp يتوقع تكوّن راسب حتى يعود النظام إلى الاتزان."],predictions:[{label:"يتكون راسب إذا Qsp أكبر من Ksp",value:"precipitate"},{label:"يتكون راسب إذا Qsp أصغر من Ksp",value:"dissolve"},{label:"لا علاقة بينهما",value:"none"}],correct:"precipitate",answer:"تكوّن الراسب متوقع عندما Qsp > Ksp، أما إذا Qsp < Ksp فالمحلول غير مشبع بالنسبة إلى هذا الملح."},
+ {id:"buffer",title:"المحاليل المنظمة",tag:"الأحماض والقواعد",desc:"اكتشف كيف تقاوم المحاليل المنظمة التغير الكبير في pH.",concept:"يتكون المحلول المنظم عادة من حمض ضعيف وقاعدته المرافقة أو قاعدة ضعيفة وحمضها المرافق.",tools:["مقياس pH","قطّارة افتراضية","مقارن محاليل"],reagents:["حمض ضعيف وقاعدته المرافقة افتراضيًا"],actions:["اختر زوجًا مترافقًا وجهز المحلول المنظم.","أضف مقدارًا صغيرًا افتراضيًا من الحمض.","قارن مقدار تغير pH في الماء والمحلول المنظم."],obs:["تم تجهيز نظام منظم يحتوي على مكونين مترافقين.","تتفاعل القاعدة المرافقة مع جزء من الحمض المضاف فتحد من تغير pH.","يكون تغير pH في المحلول المنظم أقل من تغيره في الماء عند الإضافة الصغيرة نفسها."],predictions:[{label:"يتغير pH بدرجة أقل",value:"resist"},{label:"يتغير pH بدرجة أكبر دائمًا",value:"more"},{label:"لا يقاوم التغير",value:"none"}],correct:"resist",answer:"المحلول المنظم يقاوم تغير pH عند إضافة كميات صغيرة من حمض أو قاعدة، ضمن حدود سعته التنظيمية."}
+].map(x=>({...x,steps:x.actions.map((instruction,i)=>({title:["تجهيز التجربة","تنفيذ التغيير","تحليل النتيجة"][i],instruction,observation:x.obs[i]}))}));
+LAB_EXPERIMENTS.push(...LAB_EXTRA_EXPERIMENTS);
+
+let LAB={current:null,runs:[]};
+function labExperiment(id){return LAB_EXPERIMENTS.find(x=>x.id===id)}
+function labDashboardHtml(){
+ const done=LAB.runs.filter(x=>x.status==="completed").length,staff=userRole==="teacher"||userRole==="secretary";
+ const icons={"acid-base":"🧪","chloride":"⚗️","carbonate":"🫧","displacement":"🔩","flame":"🔥","solubility":"🌡️","reaction-rate":"⏱️","equilibrium":"⚖️","electrochemical-cell":"🔋","electrolysis":"⚡","titration":"滴","periodic-trends":"🧬","gas-laws":"💨","organic-functional":"🧫","redox":"🔁","precipitation":"❄️","buffer":"💧"};
+ return '<div class="lab-hero"><div class="lab-orbit">🧪</div><div class="lab-kicker">AB ACADEMY · مختبر الكيمياء</div><h2>معمل بلاسي</h2><p>ادخل جوّه التجربة، غيّر المتغيرات، راقب النتائج، وافهم الكيمياء بعينك.</p><div class="lab-stats"><div><b>'+done+'</b><span>تجارب مكتملة</span></div><div><b>'+LAB_EXPERIMENTS.length+'</b><span>تجربة متاحة</span></div><div><b>ثانوية عامة</b><span>المستوى الدراسي</span></div></div></div><div class="lab-reward"><div style="font-size:24px">🏆</div><div><b>تحدي معمل بلاسي السنوي</b><p>كل تجربة تبدأها بتتسجل على حسابك، وهنكرّم ونكافئ أكتر ٥ طلاب يكملوا تجارب خلال السنة الدراسية. ابدأ، اتعلم، واجمع إنجازاتك!</p></div></div><div class="lab-section-head"><div><h3>مكتبة التجارب</h3><small>تجارب منهج الثانوية العامة وتطبيقات إضافية</small></div><span class="chip ok">'+LAB_EXPERIMENTS.length+' تجربة</span></div><div class="field"><input id="labSearch" type="search" placeholder="ابحث باسم التجربة أو الباب..." autocomplete="off"></div><div class="lab-categories"><button class="lab-filter active" data-act="labFilter" data-filter="all">الكل</button>'+[...new Set(LAB_EXPERIMENTS.map(x=>x.tag))].map(t=>'<button class="lab-filter" data-act="labFilter" data-filter="'+esc(t)+'">'+esc(t)+'</button>').join('')+'</div><div class="lab-grid" id="labGrid">'+LAB_EXPERIMENTS.map(x=>'<article class="lab-tile" data-lab-title="'+esc((x.title+" "+x.tag+" "+x.desc).toLowerCase())+'" data-lab-tag="'+esc(x.tag)+'"><div class="lab-tile-art"><span>'+(icons[x.id]||"⚗️")+'</span><i></i><i></i></div><div class="lab-tile-body"><span class="lab-tag">'+esc(x.tag)+'</span><h4>'+esc(x.title)+'</h4><p>'+esc(x.desc)+'</p><div class="lab-tile-foot"><span>🧰 '+x.tools.length+' أدوات</span><span>'+x.steps.length+' خطوات</span></div><div class="acts"><button class="btn" data-act="labStart" data-id="'+x.id+'">ابدأ التجربة</button><button class="btn line sm" data-act="labTheory" data-id="'+x.id+'">شرح</button></div></div></article>').join('')+'</div><div class="lab-section-head"><div><h3>سجل إنجازاتك</h3><small>محاولاتك محفوظة في حسابك</small></div></div><div class="list">'+(LAB.runs.length?LAB.runs.slice(0,8).map(x=>'<div class="row"><div class="grow"><div class="t">'+esc(x.experiment_title)+'</div><div class="s">'+esc(x.status==="completed"?"مكتملة":"قيد التنفيذ")+' · '+esc(new Date(x.created_at||Date.now()).toLocaleDateString("ar-EG"))+'</div></div><span class="chip '+(x.status==="completed"?"ok":"warn")+'">'+(x.status==="completed"?Number(x.score||0)+"%":"مستمرة")+'</span></div>').join(''):'<div class="card empty">لسه مفيش تجارب. اختار أول تجربة وابدأ!</div>')+'</div>'+(staff?'<div class="acts"><button class="btn" data-act="labMonitor">لوحة متابعة الطلاب والمراكز الخمسة</button></div>':'')+'<div class="card s">المعمل محاكاة تعليمية افتراضية؛ لا تستخدم محتوياته كتعليمات لتنفيذ تفاعلات حقيقية.</div>';
+}
+function labTheoryHtml(x){
+ return '<div class="lab-theory-hero"><span>📘</span><div><span class="lab-tag">'+esc(x.tag)+'</span><h2>'+esc(x.title)+'</h2></div></div><div class="card"><b>الفكرة العلمية</b><p style="line-height:1.9">'+esc(x.concept)+'</p><b>المواد الافتراضية</b><p>'+esc(x.reagents.join('، '))+'</p><b>الأدوات</b><p>'+esc(x.tools.join('، '))+'</p></div><div class="acts"><button class="btn" data-act="labStart" data-id="'+x.id+'">ابدأ التجربة</button><button class="btn line" data-act="labOpen">رجوع للمكتبة</button></div>';
+}
+function labBenchHtml(){
+ const x=labExperiment(LAB.current?.experiment_id);if(!x)return labDashboardHtml();
+ const c=LAB.current,step=c.step,finished=step>=x.steps.length;
+ const scene=x.id==="carbonate"?"bubbles":x.id==="chloride"||x.id==="precipitation"?"precipitate":x.id==="flame"?"flame":x.id==="acid-base"||x.id==="buffer"?"pink":x.id==="electrochemical-cell"||x.id==="electrolysis"?"electric":x.id==="solubility"?"heat":"liquid",fill=step===0?"22%":step===1?"40%":step===2?"62%":"72%";
+ return '<div class="sec"><h2>'+esc(x.title)+'</h2><span class="chip">'+(finished?'اكتملت الخطوات':('الخطوة '+(step+1)+' من '+x.steps.length))+'</span></div><div class="lab-bench"><div class="lab-bench-top"><span>منضدة التجربة الافتراضية</span><span>● مباشر</span></div><div class="lab-scene '+scene+'"><div class="lab-scene-glow"></div><div class="lab-glass"><div class="lab-liquid" style="height:'+fill+'"></div><div class="lab-glass-shine"></div><div class="lab-particles"></div></div><div class="lab-scene-tools"><span>🧪</span><span>⚗️</span><span>🌡️</span></div><div class="lab-scene-caption">'+esc(step?x.steps[Math.min(step-1,x.steps.length-1)].title:"جاهز لبدء التجربة")+'</div></div><div class="lab-bench-meta"><span>🧰 '+esc(x.tools.join(' · '))+'</span><div class="bar"><i style="width:'+Math.min(100,Math.round(Math.max(0,step)/x.steps.length*100))+'%"></i></div></div></div>'+(finished?'<div class="card"><h3>وصلت لنهاية التجربة</h3><div class="field"><label for="labPrediction">ما النتيجة التي تتوقعها؟</label><select id="labPrediction"><option value="">اختر توقعك</option>'+x.predictions.map(p=>'<option value="'+p.value+'" '+(c.prediction===p.value?'selected':'')+'>'+esc(p.label)+'</option>').join('')+'</select></div><p class="s">اختيارك هنا جزء من تقييم فهمك للنتيجة.</p><button class="btn" data-act="labFinish">اعرض النتيجة والتقييم</button></div>':'<div class="card"><span class="chip">الخطوة '+(step+1)+'</span><h3 style="margin:8px 0">'+esc(x.steps[step].title)+'</h3><p style="line-height:1.9">'+esc(x.steps[step].instruction)+'</p><div class="acts"><button class="btn" data-act="labAdvance">نفّذ الخطوة الافتراضية</button><button class="btn line" data-act="labTheory" data-id="'+x.id+'">مساعدة علمية</button></div></div>')+(c.observations.length?'<div class="card"><h3>دفتر الملاحظات المباشر</h3>'+c.observations.map((o,i)=>'<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b>'+(i+1)+'. '+esc(x.steps[i].title)+'</b><div class="s" style="line-height:1.8">'+esc(o)+'</div></div>').join('')+'</div>':'')+'<div class="acts"><button class="btn line" data-act="labOpen">العودة لمكتبة التجارب</button></div><div class="card s">تنبيه: المحاكاة للتعلم فقط. لا تستخدم المواد أو الخطوات الافتراضية لتنفيذ تجربة حقيقية.</div>';
+}
+async function labLoadRuns(){
+ const client=window.ABCloud?.client;
+ if(!client)throw Error("خدمة المعمل غير جاهزة");
+ const {data,error}=await client.from("chemistry_lab_runs").select("id,experiment_id,experiment_title,status,score,duration_seconds,result,started_at,completed_at,created_at").order("created_at",{ascending:false}).limit(30);
+ if(error)throw error;
+ LAB.runs=data||[];
+}
+async function labPersist(){
+ const client=window.ABCloud?.client;
+ if(!client||!LAB.current)return;
+ const c=LAB.current;
+ const {error}=await client.from("chemistry_lab_runs").update({result:{prediction:c.prediction||null,observations:c.observations,step:c.step,consent_notice_acknowledged:true},duration_seconds:Math.max(0,Math.floor((Date.now()-c.startedAt)/1000))}).eq("id",c.runId);
+ if(error)throw error;
+}
+
+/* ---------- views ---------- */
+function vHome(){
+  const dow=new Date().getDay(),m=curMonth(),date=today();
+  const todays=S.groups.filter(g=>(g.days||[]).includes(dow)).sort((a,b)=>(a.time||"")<(b.time||"")?-1:1);
+  if(userRole==="secretary"){
+    const noteRaw=S.staffNotes.find(n=>n.id==="current"),note=noteRaw||null;
+    return `${teacherHero()}${secretaryProfile()}${dailyCard("staff")}${secretaryNotifications(todays)}<div class="s">${esc(new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"}))}</div><div class="stats"><div class="stat"><b class="mono">${S.groups.length}</b><span>إجمالي المجموعات</span></div><div class="stat"><b class="mono">${todays.length}</b><span>حصص اليوم</span></div></div><div class="sec"><h2>ملاحظات المدرّس</h2></div><div class="card">${note?.text?`<div style="white-space:pre-wrap">${esc(note.text)}</div><div class="s" style="margin-top:8px">آخر تحديث: ${esc(note.updated||"")} · تتجدد تلقائيًا كل أسبوع حتى تستبدلها بملاحظة جديدة</div>`:`<div class="s">لا توجد ملاحظات حاليًا.</div>`}</div>`;
+  }
+  const payers=S.students.filter(s=>(Number(s.fee)||0)>0),unpaid=payers.filter(s=>!isPaid(s.id,m));
+  const collected=S.pays.filter(p=>p.month===m).reduce((a,p)=>a+(Number(p.amount)||0),0);
+  const expected=payers.reduce((a,s)=>a+(Number(s.fee)||0),0),collectionPct=expected?Math.min(100,Math.round(collected/expected*100)):0;
+  const todayPays=S.pays.filter(p=>p.date===date).sort((a,b)=>String(a.studentId).localeCompare(String(b.studentId)));
+  const todayTotal=todayPays.reduce((sum,p)=>sum+(Number(p.amount)||0),0);
+  const doneGroups=todays.filter(g=>S.att.some(a=>a.groupId===g.id&&a.date===date));
+  const todayMarks=S.att.filter(a=>a.date===date&&todays.some(g=>g.id===a.groupId)).flatMap(a=>Object.values(a.marks||{}));
+  const markedToday=todayMarks.filter(v=>v==="p"||v==="a").length,presentToday=todayMarks.filter(v=>v==="p").length;
+  const attendanceTodayPct=markedToday?Math.round(presentToday/markedToday*100):null;
+  const attendanceRows=S.students.map(s=>({s,...attendanceStats(s.id,s.groupId)})).filter(x=>x.total);
+  const lowAttendance=attendanceRows.filter(x=>x.total>=3&&x.pct<70).sort((a,b)=>a.pct-b.pct);
+  const absencesTwice=S.students.filter(s=>{const rows=S.att.filter(a=>a.groupId===s.groupId&&a.marks&&a.marks[s.id]).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(-2);return rows.length===2&&rows.every(a=>a.marks[s.id]==="a")});
+  const performance=S.students.map(s=>{const rows=S.grades.filter(x=>x.studentId===s.id&&Number(x.max)>0);const avg=rows.length?Math.round(rows.reduce((n,x)=>n+Number(x.score)/Number(x.max)*100,0)/rows.length):null;return {s,avg,count:rows.length}});
+  const ranked=performance.filter(x=>x.avg!==null).sort((a,b)=>b.avg-a.avg),topGrade=ranked[0],lowGrades=ranked.filter(x=>x.count>=2&&x.avg<60).sort((a,b)=>a.avg-b.avg);
+  const avgGrade=ranked.length?Math.round(ranked.reduce((n,x)=>n+x.avg,0)/ranked.length):null;
+  if(!S.students.length&&!S.groups.length)return `<div class="card empty"><h3>ابدأ بإضافة أول مجموعة</h3><p>أنشئ مجموعة بمواعيدها، وبعدها أضف الطلاب، وكل حصة تسجل حضورها في ثواني.</p><div class="acts" style="justify-content:center"><button class="btn" data-act="groupNew">مجموعة جديدة</button><button class="btn ghost" data-act="sample">تحميل بيانات تجريبية</button></div></div>`;
+  const quick='<div class="sec"><h2>اختصارات سريعة</h2></div><div class="acts"><button class="btn" data-act="labMonitor">متابعة معمل الطلاب</button><button class="btn" data-act="groupNew">إضافة مجموعة</button><button class="btn ghost" data-act="stuNew">إضافة طالب</button><button class="btn ghost" data-act="exNew">امتحان جديد</button><button class="btn line" data-act="tab" data-t="pay">متابعة المصاريف</button></div>';
+  const alertsHtml=absencesTwice.length||lowAttendance.length||lowGrades.length?'<div class="sec"><h2>تنبيهات تحتاج متابعة</h2><span class="chip warn">'+(absencesTwice.length+lowAttendance.length+lowGrades.length)+' تنبيه</span></div><div class="list">'+absencesTwice.slice(0,4).map(s=>'<button class="row" data-act="stuOpen" data-id="'+esc(s.id)+'"><div class="grow"><div class="t">'+esc(s.name)+'</div><div class="s">غاب في آخر حصتين مسجلتين</div></div><span class="chip bad">غياب متكرر</span></button>').join('')+lowAttendance.filter(x=>!absencesTwice.some(s=>s.id===x.s.id)).slice(0,4).map(x=>'<button class="row" data-act="stuOpen" data-id="'+esc(x.s.id)+'"><div class="grow"><div class="t">'+esc(x.s.name)+'</div><div class="s">'+x.present+' حضور من '+x.total+' حصة</div></div><span class="chip warn">'+x.pct+'% حضور</span></button>').join('')+lowGrades.slice(0,4).map(x=>'<button class="row" data-act="stuOpen" data-id="'+esc(x.s.id)+'"><div class="grow"><div class="t">'+esc(x.s.name)+'</div><div class="s">متوسط '+x.count+' امتحانات</div></div><span class="chip bad">'+x.avg+'% درجات</span></button>').join('')+'</div>':'<div class="card"><div class="t">لا توجد تنبيهات أكاديمية حاليًا</div><div class="s">ستظهر هنا الحالات التي تحتاج متابعة عند توفر سجلات كافية.</div></div>';
+  const performanceHtml=topGrade?'<div class="sec"><h2>متابعة المستوى الدراسي</h2></div><div class="row"><div class="grow"><div class="t">أعلى متوسط درجات: '+esc(topGrade.s.name)+'</div><div class="s">'+topGrade.count+' امتحان مسجل</div></div><span class="chip ok">'+topGrade.avg+'%</span></div>':'<div class="sec"><h2>متابعة المستوى الدراسي</h2></div><div class="card s">سجّل درجات الامتحانات لعرض متوسطات الطلاب وأعلى أداء.</div>';
+  const attendanceRanked=[...attendanceRows].sort((a,b)=>b.present-a.present||b.pct-a.pct),topPresent=attendanceRanked[0],topAbsent=[...attendanceRows].sort((a,b)=>b.absent-a.absent||a.pct-b.pct)[0];
+  const attendanceRankHtml='<div class="sec"><h2>ترتيب الحضور والغياب</h2></div><div class="list">'+(topPresent?'<div class="row"><div class="grow"><div class="t">الأكثر حضورًا: '+esc(topPresent.s.name)+'</div><div class="s">'+topPresent.present+' حضور · '+topPresent.pct+'%</div></div></div>':'')+(topAbsent&&topAbsent.absent?'<div class="row"><div class="grow"><div class="t">الأكثر غيابًا: '+esc(topAbsent.s.name)+'</div><div class="s">'+topAbsent.absent+' غياب · '+topAbsent.pct+'% حضور</div></div></div>':'')+(!attendanceRows.length?'<div class="card s">سجّل الحضور لعرض ترتيب الطلاب.</div>':'')+'</div>';
+  return `${teacherHero()}${teacherProfile()}<div class="s">${esc(new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}</div>
+  <div class="stats"><div class="stat"><b class="mono">${S.students.length}</b><span>إجمالي الطلاب</span></div><div class="stat"><b class="mono">${S.groups.length}</b><span>إجمالي المجموعات</span></div><div class="stat"><b class="mono">${todays.length}</b><span>حصص اليوم</span></div><div class="stat"><b class="mono">${doneGroups.length}/${todays.length}</b><span>حصص تم تسجيل حضورها</span></div>${userRole==="teacher"?`<div class="stat"><b class="mono">${unpaid.length}</b><span>طلاب لم يدفعوا هذا الشهر</span></div><div class="stat"><b class="mono">${collected.toLocaleString("en-US")}</b><span>المحصّل هذا الشهر (ج)</span></div><div class="stat"><b class="mono">${todayTotal.toLocaleString("en-US")}</b><span>مدفوعات اليوم (ج)</span></div><div class="stat"><b class="mono">${avgGrade===null?"—":avgGrade+"%"}</b><span>متوسط درجات الطلاب</span></div>`:""}</div>
+  ${userRole==="teacher"?`<div class="sec"><h2>ملخص ذكي للأكاديمية</h2></div><div class="card"><div class="s">مؤشرات محسوبة من سجلات الطلاب والحضور والدرجات والمدفوعات المحفوظة.</div><div style="display:flex;justify-content:space-between;gap:10px;margin-top:12px"><span>تحصيل المصروفات الشهرية</span><b class="mono">${collectionPct}%</b></div><div class="bar" style="margin-top:7px"><i style="width:${collectionPct}%"></i></div><div class="two" style="margin-top:12px"><div class="stat"><b class="mono">${attendanceTodayPct===null?"—":attendanceTodayPct+"%"}</b><span>حضور حصص اليوم المسجلة</span></div><div class="stat"><b class="mono">${lowAttendance.length+absencesTwice.length}</b><span>حالات حضور تحتاج متابعة</span></div></div><div class="s" style="margin-top:10px">${todays.length?`تم تسجيل ${doneGroups.length} من ${todays.length} مجموعة مجدولة اليوم.`:"لا توجد مجموعات مجدولة اليوم."} ${lowGrades.length?`يوجد ${lowGrades.length} طالب بمتوسط أقل من 60% في امتحانين أو أكثر.`:""}</div></div>`:""}
+  ${userRole==="teacher"?teacherNotifications(todays,unpaid,absencesTwice,lowAttendance,lowGrades):''}
+  ${userRole==="teacher"?quick:''}
+  ${userRole==="teacher"?`<div class="sec"><h2>الرسائل</h2></div><div class="card"><div class="s">اكتب رسالة تظهر للسكرتارية أو لكل الطلاب في حساباتهم.</div><div class="acts"><button class="btn" data-act="messageCompose">كتابة رسالة جديدة</button></div></div><div class="sec"><h2>مدفوعات اليوم</h2><span class="chip">${todayPays.length} عملية</span></div><div class="list">${todayPays.length?todayPays.map(p=>{const s=S.students.find(x=>x.id===p.studentId);return `<div class="row"><div class="grow"><div class="t">${esc(s?.name||"طالب محذوف")}</div><div class="s">${esc(p.month||"")}${p.date?" · "+esc(fmtD(p.date)):""}</div></div><b class="mono">${Number(p.amount)||0} ج</b></div>`}).join(""):`<div class="card s">لا توجد مدفوعات مسجلة اليوم حتى الآن.</div>`}</div>`:""}
+  <div class="sec"><h2>حصص اليوم</h2></div><div class="list">${todays.length?todays.map(g=>{const done=S.att.some(a=>a.groupId===g.id&&a.date===date);return `<div class="row"><div class="grow"><div class="t">${esc(g.name)}</div><div class="s">${esc(fmtT(g.time))} · ${S.students.filter(s=>s.groupId===g.id).length} طالب</div></div>${done?`<span class="chip ok">تم التسجيل</span>`:`<button class="btn sm" data-act="takeAtt" data-g="${esc(g.id)}">تسجيل الحضور</button>`}</div>`}).join(""):`<div class="card s">مفيش حصص مجدولة اليوم.</div>`}</div>
+  ${alertsHtml}${attendanceRankHtml}${performanceHtml}
+  ${userRole==="teacher"&&unpaid.length?`<div class="sec"><h2>مصاريف متأخرة</h2><button class="btn sm ghost" data-act="tab" data-t="pay">كل المصاريف</button></div><div class="list">${unpaid.slice(0,5).map(s=>`<button class="row" data-act="stuOpen" data-id="${esc(s.id)}"><div class="grow t">${esc(s.name)}</div><span class="s mono">${esc(s.fee)} ج</span></button>`).join("")}</div>`:""}`;
+}
+function vAtt(){
+  if(!S.groups.length)return `<div class="card empty"><h3>مفيش مجموعات لسه</h3><p>أضف مجموعة بمواعيدها وبعدها سجّل الحضور.</p><button class="btn" data-act="groupNew">مجموعة جديدة</button></div>`;
+  if(!U.attGroup||!grp(U.attGroup))U.attGroup=S.groups[0].id;
+  const g=grp(U.attGroup),key=U.attDate+"|"+g.id,saved=S.att.find(a=>a.id===U.attDate+"_"+g.id);
+  if(!U.draft[key])U.draft[key]={...(saved?saved.marks:{})};
+  const mk=U.draft[key],stu=S.students.filter(s=>s.groupId===g.id).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+  const pc=stu.filter(s=>mk[s.id]==="p").length,ac=stu.filter(s=>mk[s.id]==="a").length;
+  return `<div class="two"><div class="field"><label for="attG">المجموعة</label><select id="attG">${S.groups.map(x=>`<option value="${esc(x.id)}" ${x.id===g.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
+   <div class="field"><label for="attD">التاريخ</label><input id="attD" type="date" value="${esc(U.attDate)}"></div></div>
+  <div class="s">${(g.days||[]).map(d=>DAYS[d]).join(" و ")} ${g.time?"· "+esc(fmtT(g.time)):""} · <button class="btn sm line" data-act="groupEdit" data-id="${esc(g.id)}">تعديل المجموعة</button> <button class="btn sm line" data-act="groupNew">مجموعة جديدة</button></div>
+  ${stu.length?`<div class="sec"><h2>${pc} حاضر · ${ac} غائب</h2><button class="btn sm ghost" data-act="allP">الكل حاضر</button></div>
+   <div class="list">${stu.map(s=>`<div class="row"><div class="grow t">${esc(s.name)}</div><div class="seg"><button class="p ${mk[s.id]==="p"?"on":""}" data-act="mark" data-id="${esc(s.id)}" data-v="p">حاضر</button><button class="a ${mk[s.id]==="a"?"on":""}" data-act="mark" data-id="${esc(s.id)}" data-v="a">غائب</button></div></div>`).join("")}</div>
+   <button class="btn" data-act="attSave">${saved?"تحديث الحضور":"حفظ الحضور"}</button>`
+   :`<div class="card empty">مفيش طلاب في المجموعة دي. أضفهم من تبويب الطلاب.</div>`}`;
+}
+function stuListHtml(){
+  const q=U.q.trim().normalize("NFKC").toLocaleLowerCase("ar"),list=S.students.filter(s=>!q||String(s.name||"").normalize("NFKC").toLocaleLowerCase("ar").includes(q)).sort((a,b)=>a.name.localeCompare(b.name,"ar")),m=curMonth();
+  if(!list.length)return `<div class="card empty">${S.students.length?"مفيش نتيجة.":"لسه مفيش طلاب."}</div>`;
+  return list.map(s=>{const g=grp(s.groupId);return `<div class="row"><button class="grow" style="display:flex;align-items:center;gap:10px;text-align:right;background:none;border:0;color:inherit;min-width:0" data-act="stuOpen" data-id="${esc(s.id)}"><span class="av">${esc(s.name.trim()[0]||"؟")}</span>
+   <div class="grow"><div class="t">${esc(s.name)}</div><div class="s">${esc(g?g.name:"بدون مجموعة")}</div></div>
+   ${userRole!=="secretary"&&(s.fee||0)>0?`<span class="chip ${isPaid(s.id,m)?"ok":"bad"}">${isPaid(s.id,m)?"مدفوع":"متأخر"}</span>`:""}</button><button class="btn sm ghost" data-act="stuReport" data-id="${esc(s.id)}">التقرير</button></div>`}).join("");
+}
+function vStu(){
+  return `<div style="display:flex;gap:8px"><input class="search" id="stuQ" type="search" placeholder="ابحث باسم الطالب" value="${esc(U.q)}"><button class="btn" data-act="stuNew">طالب جديد</button></div>
+  <div class="list" id="stuList">${stuListHtml()}</div>`;
+}
+function exams(){
+  const map={};S.grades.forEach(x=>{(map[x.examId]=map[x.examId]||{id:x.examId,title:x.title,groupId:x.groupId,date:x.date,max:x.max,n:0,sum:0});map[x.examId].n++;map[x.examId].sum+=x.score/x.max});
+  return Object.values(map).sort((a,b)=>a.date<b.date?1:-1);
+}
+function vGr(){
+  const ex=exams().filter(e=>U.grFilter==="all"||e.groupId===U.grFilter);
+  return `<div style="display:flex;gap:8px"><select class="search" id="grF" aria-label="المجموعة"><option value="all">كل المجموعات</option>${S.groups.map(g=>`<option value="${esc(g.id)}" ${g.id===U.grFilter?"selected":""}>${esc(g.name)}</option>`).join("")}</select><button class="btn" data-act="exNew">امتحان جديد</button></div>
+  <div class="list">${ex.length?ex.map(e=>{const g=grp(e.groupId);return `<button class="row" data-act="exOpen" data-id="${esc(e.id)}"><div class="grow"><div class="t">${esc(e.title)}</div><div class="s">${esc(g?g.name:"")} · ${esc(fmtD(e.date))} · من ${esc(e.max)}</div></div><div style="text-align:left"><b class="mono">${Math.round(e.sum/e.n*100)}%</b><div class="s">${e.n} طالب</div></div></button>`}).join(""):`<div class="card empty"><h3>مفيش امتحانات</h3><p>سجّل كويز أو امتحان وادخل درجات الطلاب مرة واحدة.</p></div>`}</div>`;
+}
+function vAbsences(){
+ const month=U.absMonth||curMonth();
+ let html='<div class="sec"><h2>غياب الطلاب بالتواريخ</h2><span class="chip">'+esc(month)+'</span></div><div class="field"><label for="absM">الشهر</label><input id="absM" type="month" value="'+esc(month)+'"></div>';
+ if(!S.groups.length)return html+'<div class="card empty">لا توجد مجموعات مسجلة.</div>';
+ S.groups.forEach(g=>{
+  const dates=monthSessionDates(g,month),students=S.students.filter(s=>s.groupId===g.id).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+  html+='<div class="card"><div class="sec"><h3>'+esc(g.name)+'</h3><span class="chip">'+dates.length+' حصة</span></div><div class="s">'+((g.days||[]).map(d=>DAYS[d]).join(' و ')||'الأيام غير المحددة')+(g.time?' · '+esc(fmtT(g.time)):'')+'</div><div class="list">';
+  if(!dates.length)html+='<div class="s">لا توجد أيام حصة محددة لهذه المجموعة خلال الشهر.</div>';
+  dates.forEach(date=>{
+   const a=S.att.find(x=>x.id===date+'_'+g.id),marks=a?.marks||{},absent=students.filter(s=>marks[s.id]==='a'),present=students.filter(s=>marks[s.id]==='p').length,weekday=new Date(date+'T12:00:00').toLocaleDateString('ar-EG',{weekday:'long'});
+   html+='<button class="row" data-act="scheduleEdit" data-date="'+date+'" data-id="'+esc(g.id)+'"><div class="grow"><div class="t">'+fmtD(date)+' · '+weekday+'</div><div class="s">'+(a?(absent.length?('الغائبون: '+absent.map(s=>esc(s.name)).join('، ')):'لا يوجد غياب مسجل'):'لم يتم تسجيل الحضور بعد')+'</div></div><span class="chip '+(a?(absent.length?'bad':'ok'):'warn')+'">'+(a?(absent.length+' غياب · '+present+' حضور'):'تسجيل')+'</span></button>';
+  });
+  html+='</div></div>';
+ });
+ return html;
+}
+function vPay(){
+  const m=U.payMonth,allStudents=[...S.students].sort((a,b)=>a.name.localeCompare(b.name,"ar")),payers=allStudents.filter(s=>(Number(s.fee)||0)>0);
+  const exp=payers.reduce((a,s)=>a+(Number(s.fee)||0),0),got=S.pays.filter(p=>p.month===m).reduce((a,p)=>a+(Number(p.amount)||0),0);
+  const monthExpenses=S.expenses.filter(x=>(x.date||"").slice(0,7)===m).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  const expenseTotal=monthExpenses.reduce((n,x)=>n+(Number(x.amount)||0),0),net=got-expenseTotal;
+  const source=userRole==="secretary"?allStudents:payers;
+  const list=source.filter(s=>(U.payGroup==="all"||s.groupId===U.payGroup)&&(!Number(s.fee)?U.payFilter==="all":(U.payFilter==="all"||(U.payFilter==="unpaid"?!isPaid(s.id,m):isPaid(s.id,m)))));
+  return `<div class="two"><div class="field"><label for="payM">الشهر</label><input id="payM" type="month" value="${esc(m)}"></div>
+   <div class="field"><label for="payF">حالة الدفع</label><select id="payF"><option value="all" ${U.payFilter==="all"?"selected":""}>الكل</option><option value="unpaid" ${U.payFilter==="unpaid"?"selected":""}>لم يدفعوا</option><option value="paid" ${U.payFilter==="paid"?"selected":""}>دفعوا</option></select></div><div class="field"><label for="payG">عرض المصاريف حسب المجموعة</label><select id="payG"><option value="all" ${U.payGroup==="all"?"selected":""}>كل المجموعات</option>${S.groups.map(g=>`<option value="${esc(g.id)}" ${U.payGroup===g.id?"selected":""}>${esc(g.name)}</option>`).join("")}</select></div></div>
+  ${userRole==="teacher"?`<div class="card"><div style="display:flex;justify-content:space-between"><span>إجمالي التحصيل المتوقع</span><b class="mono">${exp.toLocaleString("en-US")} ج</b></div><div style="display:flex;justify-content:space-between;margin-top:8px"><span>المحصّل من الطلاب</span><b class="mono">${got.toLocaleString("en-US")} ج</b></div><div class="bar" style="margin-top:8px"><i style="width:${exp?Math.min(100,got/exp*100):0}%"></i></div><div class="stats" style="margin-top:12px"><div class="stat"><b class="mono">${expenseTotal.toLocaleString("en-US")}</b><span>مصروفات الأكاديمية (ج)</span></div><div class="stat"><b class="mono">${net.toLocaleString("en-US")}</b><span>صافي الحركة المسجلة (ج)</span></div></div><p class="s" style="margin:8px 0 0">الصافي هنا = التحصيل المسجل ناقص المصروفات المسجلة، وليس رصيدًا نقديًا مدققًا.</p><div class="acts"><button class="btn" data-act="expenseNew">تسجيل مصروف</button></div></div>
+   <div class="sec"><h2>مصروفات الأكاديمية</h2><span class="chip">${monthExpenses.length} عملية</span></div><div class="list">${monthExpenses.length?monthExpenses.map(x=>`<div class="row"><div class="grow"><div class="t">${esc(x.category||"مصروف")}</div><div class="s">${esc(fmtD(x.date))}${x.note?" · "+esc(x.note):""}</div></div><b class="mono">${(Number(x.amount)||0).toLocaleString("en-US")} ج</b><button class="btn danger sm" data-act="expenseDel" data-id="${esc(x.id)}">حذف</button></div>`).join(""):`<div class="card s">لا توجد مصروفات مسجلة لهذا الشهر.</div>`}</div>`:`<div class="card s">تقدر تسجل دفع الطالب أو تراجع حالة الدفع فقط. إجمالي التحصيل والمصروفات غير متاح للسكرتارية.</div>`}
+  <div class="sec"><h2>مدفوعات الطلاب</h2></div><div class="list">${list.length?list.map(s=>{const p=S.pays.find(x=>x.studentId===s.id&&x.month===m);return `<div class="row"><div class="grow"><div class="t">${esc(s.name)}</div><div class="s mono">${Number(s.fee)>0?esc(s.fee)+" ج":"المصاريف غير محددة"}${p?" · تاريخ الدفع: "+esc(fmtFullD(p.date)):""}</div></div>
+    ${p?`<span class="chip ok">مدفوع</span><button class="btn danger sm" type="button" aria-label="إلغاء تسجيل دفع ${esc(s.name)}" title="إلغاء تسجيل الدفع المسجل بالخطأ" data-act="unpay" data-id="${esc(s.id)}">${A._c===s.id?"تأكيد إلغاء الدفع":"إلغاء تسجيل الدفع"}</button>`:Number(s.fee)>0?`<button class="btn sm" type="button" data-act="pay" data-id="${esc(s.id)}">تسجيل دفع</button>`:`<span class="chip mute">حدد المصاريف أولًا</span>`}</div>`}).join(""):`<div class="card empty">${payers.length?"مفيش حاجة في العرض ده.":"حدد مصاريف شهرية للطلاب من ملف كل طالب."}</div>`}</div>`;
+}
+function attendanceStats(studentId,groupId){
+ const marks=S.att.filter(a=>a.groupId===groupId&&a.marks&&a.marks[studentId]).map(a=>a.marks[studentId]);
+ const present=marks.filter(x=>x==="p").length,absent=marks.filter(x=>x==="a").length,total=present+absent;
+ return {present,absent,total,pct:total?Math.round(present/total*100):0};
+}
+function monthSessionDates(g,month){
+ const [yy,mm]=String(month||"2026-12").split("-").map(Number),days=new Set((g.days||[]).map(Number)),out=[];
+ if(!yy||!mm)return out;
+ const total=new Date(yy,mm,0).getDate();
+ for(let day=1;day<=total;day++){const d=new Date(yy,mm-1,day);if(days.has(d.getDay()))out.push(ymd(d));}
+ return out;
+}
+function scheduleAttendanceSheet(g,date,preserve=false){
+ const key=date+"|"+g.id,saved=S.att.find(a=>a.id===date+"_"+g.id);
+ U.attGroup=g.id;U.attDate=date;
+ if(!preserve)U.draft[key]={...(saved?saved.marks||{}:{})};
+ const marks=U.draft[key]||{},students=S.students.filter(s=>s.groupId===g.id).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+ const pc=students.filter(s=>marks[s.id]==="p").length,ac=students.filter(s=>marks[s.id]==="a").length;
+ openSheet('<h2>حضور '+esc(g.name)+'</h2><div class="s">'+esc(new Date(date+"T12:00:00").toLocaleDateString("ar-EG",{weekday:"long",year:"numeric",month:"long",day:"numeric"}))+(g.time?" · "+esc(fmtT(g.time)):"")+'</div><div class="sec"><h2>'+pc+' حاضر · '+ac+' غائب</h2><button class="btn sm ghost" data-act="scheduleAllP">الكل حاضر</button></div><div class="list">'+(students.length?students.map(s=>'<div class="row"><div class="grow t">'+esc(s.name)+'</div><div class="seg"><button class="p '+(marks[s.id]==="p"?"on":"")+'" data-act="scheduleMark" data-id="'+esc(s.id)+'" data-v="p">حاضر</button><button class="a '+(marks[s.id]==="a"?"on":"")+'" data-act="scheduleMark" data-id="'+esc(s.id)+'" data-v="a">غائب</button></div></div>').join(""):'<div class="card empty">لا يوجد طلاب في المجموعة.</div>')+'</div><div class="acts"><button class="btn" data-act="scheduleSave">حفظ الحضور</button><button class="btn line" data-act="close">إغلاق</button></div>');
+}
+function groupReportHtml(g){
+ const students=S.students.filter(s=>s.groupId===g.id),sessions=S.att.filter(a=>a.groupId===g.id).sort((a,b)=>(a.date||"")<(b.date||"")?1:-1);
+ const ranked=students.map(s=>{const st=attendanceStats(s.id,g.id),grades=S.grades.filter(x=>x.studentId===s.id&&x.groupId===g.id);return {s,...st,avg:grades.length?Math.round(grades.reduce((n,x)=>n+(Number(x.score)||0)/(Number(x.max)||1),0)/grades.length*100):null};});
+ const marks=ranked.reduce((n,x)=>n+x.total,0),present=ranked.reduce((n,x)=>n+x.present,0),absent=marks-present,rate=marks?Math.round(present/marks*100):0;
+ const allGrades=S.grades.filter(x=>x.groupId===g.id),avg=allGrades.length?Math.round(allGrades.reduce((n,x)=>n+(Number(x.score)||0)/(Number(x.max)||1),0)/allGrades.length*100):null;
+ const month=curMonth(),paid=students.filter(s=>S.pays.some(p=>p.studentId===s.id&&p.month===month)).length,expectedFees=students.reduce((n,s)=>n+(Number(s.fee)||0),0),collectedFees=S.pays.filter(p=>students.some(s=>s.id===p.studentId)&&p.month===month).reduce((n,p)=>n+(Number(p.amount)||0),0);
+ const topP=[...ranked].filter(x=>x.total).sort((a,b)=>b.present-a.present||b.pct-a.pct)[0],topA=[...ranked].filter(x=>x.total).sort((a,b)=>b.absent-a.absent||a.pct-b.pct)[0],topG=[...ranked].filter(x=>x.avg!==null).sort((a,b)=>b.avg-a.avg)[0];
+ let html='<button class="btn line sm" data-act="groupBack">← كل المجموعات</button><div class="sec"><h2>'+esc(g.name)+'</h2><span class="chip ok">'+esc(g.grade||"مجموعة")+'</span></div>';
+ html+='<div class="card"><div class="s">'+((g.days||[]).map(d=>DAYS[d]).join(" و ")||"الأيام غير محددة")+(g.time?" · "+esc(fmtT(g.time)):"")+'</div><div class="acts"><button class="btn ghost sm" data-act="groupEdit" data-id="'+esc(g.id)+'">تعديل المجموعة</button></div></div>';
+ html+='<div class="stats"><div class="stat"><b>'+students.length+'</b><span>عدد الطلاب</span></div><div class="stat"><b>'+sessions.length+'</b><span>عدد الحصص</span></div><div class="stat"><b>'+rate+'%</b><span>نسبة الحضور</span></div><div class="stat"><b>'+absent+'</b><span>مرات الغياب</span></div><div class="stat"><b>'+(avg===null?"—":avg+"%")+'</b><span>متوسط الدرجات</span></div><div class="stat"><b>'+paid+'/'+students.length+'</b><span>مدفوعات الشهر</span></div><div class="stat"><b>'+collectedFees.toLocaleString("en-US")+'</b><span>المحصّل من '+expectedFees.toLocaleString("en-US")+' ج</span></div></div>';
+ const monthDates=monthSessionDates(g,U.scheduleMonth),monthDone=monthDates.filter(date=>S.att.some(a=>a.id===date+"_"+g.id)).length;
+ html+='<div class="sec"><h2>جدول الحصص الشهري</h2><span class="chip">'+monthDone+'/'+monthDates.length+' مسجل</span></div><div class="field"><label for="scheduleM">الشهر</label><input id="scheduleM" type="month" value="'+esc(U.scheduleMonth)+'"></div>';
+ html+='<div class="card s">المواعيد بتتولد تلقائيًا من أيام وميعاد المجموعة. تقدر تدخل بيانات الحضور الورقية لأي يوم في الشهر، وتعدلها بعد كده أنت والسكرتارية.</div><div class="list">';
+ if(monthDates.length)monthDates.forEach(date=>{const a=S.att.find(x=>x.id===date+"_"+g.id),marks=a?.marks||{},p=Object.values(marks).filter(v=>v==="p").length,ab=Object.values(marks).filter(v=>v==="a").length,weekday=new Date(date+"T12:00:00").toLocaleDateString("ar-EG",{weekday:"long"});html+='<button class="row" data-act="scheduleEdit" data-date="'+date+'" data-id="'+esc(g.id)+'"><div class="grow"><div class="t">'+fmtD(date)+' · '+weekday+(date===today()?' <span class="chip ok">اليوم</span>':'')+'</div><div class="s">'+(g.time?esc(fmtT(g.time))+' · ':'')+(a?p+' حاضر · '+ab+' غائب':'لم يسجل الحضور بعد')+'</div></div><span class="chip '+(a?'ok':'warn')+'">'+(a?'تعديل':'تسجيل')+'</span></button>';});
+ else html+='<div class="card empty">حدد أيام الحصص من تعديل المجموعة لعرض الجدول.</div>';
+ html+='</div><div class="sec"><h2>أبرز الطلاب</h2></div><div class="list">';
+
+ if(topP)html+='<div class="row"><div class="grow"><div class="t">الأكثر حضورًا: '+esc(topP.s.name)+'</div><div class="s">'+topP.present+' حضور · '+topP.pct+'%</div></div></div>';
+ if(topA)html+='<div class="row"><div class="grow"><div class="t">الأكثر غيابًا: '+esc(topA.s.name)+'</div><div class="s">'+topA.absent+' غياب · '+topA.pct+'% حضور</div></div></div>';
+ if(topG)html+='<div class="row"><div class="grow"><div class="t">أعلى متوسط درجات: '+esc(topG.s.name)+'</div><div class="s">'+topG.avg+'%</div></div></div>';
+ html+='</div><div class="sec"><h2>تقرير كل طالب</h2></div><div class="list">';
+ if(ranked.length){ranked.sort((a,b)=>b.pct-a.pct||b.present-a.present).forEach(x=>{html+='<button class="row" data-act="stuOpen" data-id="'+esc(x.s.id)+'"><div class="grow"><div class="t">'+esc(x.s.name)+'</div><div class="s">'+x.present+' حضور · '+x.absent+' غياب · '+x.total+' حصة</div></div><span class="chip '+(x.pct>=75?"ok":x.pct<50?"bad":"warn")+'">'+(x.total?x.pct+"%":"لا يوجد سجل")+'</span></button>';});}
+ else html+='<div class="card empty">لا يوجد طلاب في المجموعة.</div>';
+ html+='</div><div class="sec"><h2>سجل الحصص</h2></div><div class="list">';
+ if(sessions.length)sessions.forEach(a=>{const p=Object.values(a.marks||{}).filter(v=>v==="p").length,ab=Object.values(a.marks||{}).filter(v=>v==="a").length;html+='<div class="row"><div class="grow"><div class="t">'+esc(fmtD(a.date))+'</div><div class="s">'+p+' حاضر · '+ab+' غائب</div></div></div>';});
+ else html+='<div class="card empty">لم يتم تسجيل حصص للمجموعة بعد.</div>';
+ return html+'</div><div class="acts"><button class="btn" data-act="takeAtt" data-g="'+esc(g.id)+'">تسجيل حضور جديد</button></div>';
+}
+function vGroups(){
+ if(U.groupView){const g=grp(U.groupView);if(g)return groupReportHtml(g);U.groupView="";}
+ let html='<div class="sec"><h2>كل المجموعات</h2><button class="btn" data-act="groupNew">مجموعة جديدة</button></div><div class="list">';
+ if(S.groups.length)S.groups.forEach(g=>{const n=S.students.filter(s=>s.groupId===g.id).length,c=S.att.filter(a=>a.groupId===g.id).length;html+='<button class="row" data-act="groupOpen" data-id="'+esc(g.id)+'"><span class="av">م</span><div class="grow"><div class="t">'+esc(g.name)+'</div><div class="s">'+esc(g.grade||"")+' · '+n+' طالب · '+c+' حصة</div></div><span class="chip">التقرير ←</span></button>';});
+ else html+='<div class="card empty"><h3>لا توجد مجموعات</h3><p>أنشئ أول مجموعة لبدء تنظيم الطلاب والحضور.</p></div>';
+ return html+'</div>';
+}
+
+function vPor(){
+  return `<div class="card"><div class="t">بوابة الطالب وولي الأمر</div><p class="s" style="margin:6px 0 0">كل طالب له كود متابعة. ولي الأمر يفتح رابط التطبيق، يدخل الكود، ويشوف الحضور والدرجات والمصاريف. اضغط تحديث بعد أي تسجيل جديد عشان يظهر لهم.</p>
+  <div class="acts"><button class="btn" data-act="portalPush">تحديث بيانات البوابة</button><button class="btn ghost" data-act="copyLink">نسخ رابط التطبيق</button><button class="btn line" data-act="backup">تنزيل نسخة احتياطية</button><button class="btn line" data-act="restore">استعادة نسخة</button><input id="backupFile" type="file" accept="application/json,.json" hidden></div><p class="s">مهم: البيانات محفوظة على هذا المتصفح فقط. لا تنتقل تلقائيًا إلى هاتف آخر أو جهاز ولي الأمر إلا بعد إعداد قاعدة بيانات سحابية.</p></div>
+  <div class="list">${S.students.length?S.students.slice().sort((a,b)=>a.name.localeCompare(b.name,"ar")).map(s=>`<div class="row"><div class="grow"><div class="t">${esc(s.name)}</div><span class="code">${esc(s.code||"—")}</span></div><button class="btn sm ghost" data-act="sendCode" data-id="${esc(s.id)}">نسخ رسالة</button></div>`).join(""):`<div class="card empty">أضف طلاب الأول.</div>`}</div>`;
+}
+function vDemoStudent(){const s=S.students.find(x=>x.phone==="01000000001");return s?(`<div class="sec"><h2>حساب الطالب التجريبي</h2><span class="chip ok">طالب</span></div>`+card(summary(s))+`<div class="card"><div class="s">ده حساب تجريبي للعرض فقط. بياناته محفوظة على نفس الجهاز.</div></div>`):`<div class="card empty">ملف الطالب التجريبي غير موجود.</div>`}
+function vStudentAccount(){
+ if(!studentSummary)return `<div class="card empty"><h3>ملف الطالب غير مربوط</h3><p>تواصل مع المدرّس أو السكرتارية للتأكد من رقم الموبايل المسجل.</p></div>`;
+ const x=studentSummary,days=Array.isArray(x.groupDays)?x.groupDays:[],dayNames=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+ const att=x.attendance||[],grades=x.grades||[],payments=x.payments||[];
+ const gradeAvg=grades.length?Math.round(grades.reduce((n,g)=>n+(Number(g.max)>0?Number(g.score)/Number(g.max)*100:0),0)/grades.length):null;
+ const attendancePct=Number.isFinite(Number(x.attPct))&&Number(x.total)>0?Number(x.attPct):null;
+ const excellenceScore=gradeAvg!==null&&attendancePct!==null?Math.round(gradeAvg*.7+attendancePct*.3):(gradeAvg!==null?gradeAvg:attendancePct);
+ const excellenceLabel=excellenceScore===null?"لسه بنجمع بيانات كفاية":excellenceScore>=90?"ممتاز · على طريق التفوق":excellenceScore>=80?"جيد جدًا · استمر":excellenceScore>=70?"جيد · عندك فرصة تتقدم":excellenceScore>=60?"محتاج تركيز أكتر":"محتاج خطة متابعة";
+ const rows=(arr,empty,renderRow)=>arr.length?arr.map(renderRow).join(""):`<div class="card empty">${empty}</div>`;
+ return `${teacherHero()}<div class="sec"><h2>بوابة الطالب وولي الأمر</h2><span class="chip ok">عرض بياناتك</span></div>${dailyCard("student")}${studentNotifications(x)}
  <div class="card" style="border:1px solid var(--accent);background:linear-gradient(135deg,var(--surface),var(--accent-soft))"><div class="sec"><div><h3>مؤشر التفوق</h3><div class="s">مؤشر إرشادي من الدرجات والحضور، وليس درجة امتحان</div></div><b class="mono" style="font-size:25px">${excellenceScore===null?"—":excellenceScore+"%"}</b></div><div class="bar" style="margin:10px 0"><i style="width:${excellenceScore===null?0:Math.max(0,Math.min(100,excellenceScore))}%"></i></div><div class="t">${excellenceLabel}</div><div class="s" style="margin-top:5px">متوسط الدرجات: ${gradeAvg===null?"لا توجد درجات":gradeAvg+"%"} · الحضور: ${attendancePct===null?"لا توجد بيانات":attendancePct+"%"}</div></div>
  <div class="card" style="border:1px solid var(--accent);background:linear-gradient(135deg,var(--surface),var(--accent-soft))"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><div class="t">🧪 AB Chemistry Universe</div><div class="s">معملك الافتراضي الذكي · تجارب تفاعلية وتقييم فوري</div></div><button class="btn" data-act="labOpen">افتح المعمل</button></div></div>
  ${card({name:x.name,group:x.group,present:x.present,total:x.total,attPct:x.attPct,fee:x.fee,paid:x.paidCurrentMonth,avg:grades.length?Math.round(grades.reduce((n,g)=>n+(Number(g.score)||0)/(Number(g.max)||1),0)/grades.length*100):null,recent:att.slice(0,10).map(a=>({d:a.date,p:a.present})) ,grades:grades.slice(0,10)})}
@@ -750,208 +1510,10 @@ async function chemSend(){
  }
 }
 /* ---------- actions ---------- */
-const A={
-  labOpen:async()=>{try{if(["student","teacher","secretary"].includes(userRole))await labLoadRuns();LAB.current=null;openSheet(labDashboardHtml())}catch(e){toast("تعذّر تحميل المعمل: "+(e.message||"راجع الاتصال"))}},
-  labTheory:d=>{const x=labExperiment(d.id);if(x)openSheet(labTheoryHtml(x))},
-  labStart:d=>{if(userRole!=="student")return toast("بدء التجارب متاح من حساب الطالب");const x=labExperiment(d.id);if(!x)return;openSheet('<div class="lab-reward large"><div style="font-size:30px">🏆</div><div><b>قبل ما تبدأ التجربة</b><p>كل تجربة هتعملها هتتسجل على حسابك في معمل بلاسي، وهنحسب التجارب المكتملة، وفي آخر السنة هنكافئ أكتر ٥ طلاب نفذوا تجارب. بالتوفيق يا بطل!</p></div></div><div class="card"><b>'+esc(x.title)+'</b><p class="s">بضغطك على «موافق وابدأ» هنسجل بداية التجربة ونتابع خطواتك ونتيجتك داخل الأكاديمية.</p></div><div class="acts"><button class="btn" data-act="labConfirmStart" data-id="'+x.id+'">موافق وابدأ التجربة</button><button class="btn line" data-act="labOpen">رجوع</button></div>')},
-  labConfirmStart:async d=>{if(userRole!=="student")return toast("التجارب متاحة للطلاب فقط");const x=labExperiment(d.id);if(!x)return;try{const client=window.ABCloud?.client;if(!client)throw Error("خدمة المعمل غير جاهزة");const {data:u,error:ue}=await client.auth.getUser();if(ue||!u.user)throw Error("سجّل الدخول مرة أخرى");const {data:p,error:pe}=await client.from("academy_profiles").select("academy_id,role,active").eq("user_id",u.user.id).single();if(pe||!p?.active||p.role!=="student")throw Error("الحساب غير مصرح له ببدء التجربة");const {data:r,error}=await client.from("chemistry_lab_runs").insert({academy_id:p.academy_id,user_id:u.user.id,experiment_id:x.id,experiment_title:x.title,status:"in_progress",result:{step:-1,observations:[],consent_notice_acknowledged:true}}).select("id").single();if(error)throw error;LAB.current={runId:r.id,experiment_id:x.id,step:0,observations:[],prediction:"",startedAt:Date.now()};openSheet(labBenchHtml())}catch(e){toast("تعذّر بدء التجربة: "+(e.message||"راجع صلاحيات المعمل"))}},
-  labAdvance:async()=>{const c=LAB.current,x=labExperiment(c?.experiment_id);if(!x)return;if(c.step>=x.steps.length)return;const observation=x.steps[c.step].observation;c.observations.push(observation);c.step++;try{await labPersist();openSheet(labBenchHtml())}catch(e){c.observations.pop();c.step--;toast("تعذّر حفظ الخطوة، حاول مرة أخرى")}},
-  labFinish:async()=>{const c=LAB.current,x=labExperiment(c?.experiment_id);if(!x)return;const pred=val("labPrediction");if(!pred)return toast("اختار توقعك الأول علشان نحسب التقييم");c.prediction=pred;try{const client=window.ABCloud?.client;const {data:finish,error}=await client.rpc("finish_chemistry_lab_run",{p_run_id:c.runId,p_prediction:pred,p_explanation:x.answer,p_observations:c.observations,p_duration_seconds:Math.max(0,Math.floor((Date.now()-c.startedAt)/1000))});if(error)throw error;const score=Number(finish?.score||0),good=Boolean(finish?.correct);LAB.current=null;await labLoadRuns();openSheet('<h2>نتيجة التجربة</h2><div class="card"><div class="chip '+(good?"ok":"warn")+'">'+(good?"إجابة صحيحة":"راجع التفسير العلمي")+'</div><div style="font-size:36px;font-weight:900;margin:8px 0">'+score+'%</div><p style="line-height:1.9">'+esc(x.answer)+'</p><div class="s">تم حفظ التجربة في سجلك ويمكن للمدرس متابعتها.</div></div><div class="acts"><button class="btn" data-act="labOpen">العودة للمعمل</button></div>')}catch(e){toast("تعذّر حفظ نتيجة التجربة")}},
-  labMonitor:async()=>{if(userRole!=="teacher"&&userRole!=="secretary")return toast("لوحة المتابعة للمدرس والسكرتارية");try{const client=window.ABCloud?.client;let all=[],from=0,batch=[];do{const q=await client.from("chemistry_lab_runs").select("id,user_id,experiment_id,experiment_title,status,score,created_at,completed_at").gte("created_at",new Date(new Date().getMonth()>=8?new Date().getFullYear():new Date().getFullYear()-1,8,1).toISOString()).order("created_at",{ascending:false}).range(from,from+999);if(q.error)throw q.error;batch=q.data||[];all.push(...batch);from+=1000}while(batch.length===1000);const ids=[...new Set(all.map(x=>x.user_id))];let profiles=[];for(let i=0;i<ids.length;i+=500){const q=await client.from("academy_profiles").select("user_id,display_name,phone").in("user_id",ids.slice(i,i+500));if(q.error)throw q.error;profiles.push(...(q.data||[]))}const byId=Object.fromEntries(profiles.map(p=>[p.user_id,p]));const counts={},seenExperiments=new Set();all.filter(x=>x.status==="completed").forEach(x=>{const key=x.user_id+"|"+x.experiment_id;if(!seenExperiments.has(key)){seenExperiments.add(key);counts[x.user_id]=(counts[x.user_id]||0)+1}});const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,5),done=all.filter(x=>x.status==="completed").length;openSheet('<h2>🏆 تحدي معمل بلاسي السنوي</h2><div class="s">من بداية السنة الدراسية حتى اليوم</div><div class="stats"><div class="stat"><b>'+all.length+'</b><span>إجمالي المحاولات</span></div><div class="stat"><b>'+done+'</b><span>تجارب مكتملة</span></div><div class="stat"><b>'+top.length+'</b><span>طلاب في قائمة الخمسة</span></div></div><div class="sec"><h3>أفضل خمسة طلاب حسب التجارب المختلفة المكتملة</h3></div><div class="list">'+(top.length?top.map(([id,count],i)=>'<div class="row"><div class="grow"><div class="t">'+["🥇","🥈","🥉","🏅","🏅"][i]+' '+esc(byId[id]?.display_name||byId[id]?.phone||"طالب")+'</div><div class="s">المركز '+(i+1)+'</div></div><span class="chip ok">'+count+' تجربة مختلفة</span></div>').join(""):'<div class="card empty">لم تكتمل تجارب بعد. قائمة المراكز هتظهر مع أول إنجاز.</div>')+'</div><div class="sec"><h3>آخر محاولات الطلاب</h3></div><div class="list">'+(all.slice(0,50).map(x=>'<div class="row"><div class="grow"><div class="t">'+esc(byId[x.user_id]?.display_name||byId[x.user_id]?.phone||"طالب")+'</div><div class="s">'+esc(x.experiment_title)+' · '+esc(new Date(x.created_at).toLocaleDateString("ar-EG"))+'</div></div><span class="chip '+(x.status==="completed"?"ok":"warn")+'">'+(x.status==="completed"?Number(x.score||0)+"%":"بدأت")+'</span></div>').join("")||'<div class="card empty">لا توجد محاولات مسجلة.</div>')+'</div>')}catch(e){toast("تعذّر تحميل تقارير المعمل")}},
-  chemOpen:()=>chemOpen(),
-  chemSend:()=>chemSend(),
-  chemClear:()=>{chemMessages=[];chemPaint();toast("بدأنا محادثة جديدة")},
-  accountNew:()=>{if(userRole!=="teacher")return toast("إضافة الحسابات للمدرّس فقط");openSheet(`<h2>إدارة الحسابات</h2><button class="btn ghost" data-act="accountManage">عرض وحذف الحسابات الحالية</button><div style="height:12px"></div><h3>إضافة حساب جديد</h3><div class="field"><label for="aName">الاسم</label><input id="aName" required autocomplete="name" placeholder="اسم السكرتيرة أو الطالب"></div><div class="field"><label for="aRole">نوع الحساب</label><select id="aRole"><option value="secretary">سكرتارية</option><option value="student">طالب</option></select></div><div class="field"><label for="aPhone">رقم الموبايل (11 رقم)</label><input id="aPhone" type="tel" inputmode="numeric" dir="ltr" required maxlength="11" placeholder="01xxxxxxxxx"></div><div class="field"><label for="aPassword">كلمة المرور (8 أحرف على الأقل)</label><input id="aPassword" type="password" required minlength="8" maxlength="72" autocomplete="new-password" placeholder="اكتب كلمة مرور قوية"></div><p class="s">لازم رقم الموبايل وكلمة المرور يكونوا موجودين علشان الحساب يتعمل ويقدر يسجل دخول.</p><button class="btn" data-act="accountCreate">إنشاء الحساب</button><button class="btn line" data-act="close">إلغاء</button>`);},
-  accountCreate:async()=>{if(userRole!=="teacher")return toast("إضافة الحسابات للمدرّس فقط");const client=window.ABCloud?.client;if(!client)return toast("خدمة الدخول غير جاهزة");const name=val("aName"),phone=val("aPhone").replace(/[\s()-]/g,""),password=val("aPassword"),role=val("aRole");if(!name)return toast("اكتب اسم السكرتيرة");if(!/^01[0125]\d{8}$/.test(phone))return toast("اكتب رقم موبايل مصري صحيح من 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015");if(password.length<8)return toast("كلمة المرور لازم تكون 8 أحرف على الأقل");const btn=document.querySelector("[data-act=accountCreate]");if(btn){btn.disabled=true;btn.textContent="جاري إنشاء الحساب…"}const {data,error}=await client.functions.invoke("academy-auth",{body:{action:"create_user",display_name:name,role,phone,password}});if(error||data?.error){if(btn){btn.disabled=false;btn.textContent="إنشاء الحساب"}const msg=data?.error||error.message||"خطأ غير معروف";const ar=msg.includes("already")?"رقم الموبايل ده عليه حساب بالفعل":msg.includes("student_record")?"أضف الطالب في قائمة الطلاب الأول وبعدها أنشئ حسابه":msg.includes("teacher_only")?"لازم تدخل بحساب المدرّس":msg.includes("invalid_egyptian_phone")?"رقم الموبايل غير صحيح":msg.includes("password")?"كلمة المرور قصيرة":msg;return toast("تعذّر إنشاء الحساب: "+ar)}toast("تم إنشاء حساب "+name+" بنجاح");closeSheet();},
-  close:()=>closeSheet(),
-  accountManage:async()=>{if(userRole!=="teacher")return toast("للمدرّس فقط");const client=window.ABCloud?.client;if(!client)return toast("خدمة الدخول غير جاهزة");const {data,error}=await client.functions.invoke("academy-auth",{body:{action:"list_users"}});if(error||data?.error)return toast("تعذّر تحميل الحسابات");const users=data.users||[];let html='<h2>حسابات الطلاب والسكرتارية</h2><p class="s">حذف الحساب يوقف تسجيل الدخول فقط؛ ملف الطالب ودرجاته وسجل حضوره يظل محفوظًا.</p><div class="list">';if(users.length)users.forEach(u=>{html+='<div class="row"><div class="grow"><div class="t">'+esc(u.display_name||"بدون اسم")+'</div><div class="s">'+(u.role==="secretary"?"سكرتارية":"طالب")+' · <span class="mono">'+esc(u.phone||"")+'</span></div></div><button class="btn danger sm" data-act="accountDelete" data-id="'+esc(u.user_id)+'">حذف</button></div>';});else html+='<div class="card empty">لا توجد حسابات إضافية.</div>';html+='</div><div class="acts"><button class="btn line" data-act="staffNoteCompose">ملاحظة للسكرتارية</button><button class="btn line" data-act="accountNew">إضافة حساب آخر</button><button class="btn line" data-act="close">إغلاق</button></div>';openSheet(html);},
-  messageCompose:()=>{if(userRole!=="teacher")return toast("للمدرّس فقط");openSheet(`<h2>رسالة جديدة</h2><div class="field"><label for="messageAudience">إرسال إلى</label><select id="messageAudience"><option value="secretaries">السكرتارية</option><option value="students">كل الطلاب</option><option value="individual">طالب محدد</option></select></div><div class="field" id="messageStudentWrap" hidden><label for="messageStudent">اختار الطالب</label><select id="messageStudent"><option value="">-- اختار الطالب --</option>${S.students.slice().sort((a,b)=>a.name.localeCompare(b.name,"ar")).map(s=>`<option value="${esc(s.id)}">${esc(s.name)} · ${esc(s.phone||"بدون رقم")}</option>`).join("")}</select></div><div class="field"><label for="messageText">نص الرسالة</label><textarea id="messageText" rows="6" placeholder="اكتب الرسالة هنا"></textarea></div><p class="s">الرسالة الجماعية تظهر لكل الطلاب. أما الرسالة الفردية فتظهر في حساب الطالب المختار فقط.</p><div class="acts"><button class="btn" data-act="messageSave">إرسال الرسالة</button><button class="btn line" data-act="close">إلغاء</button></div>`);},
-  messageSave:async()=>{if(userRole!=="teacher")return toast("للمدرّس فقط");const body=val("messageText").trim(),aud=val("messageAudience");if(!body)return toast("اكتب نص الرسالة أولًا");const sentAt=Date.now(),updated=today();if(aud==="individual"){const sid=val("messageStudent"),student=S.students.find(s=>s.id===sid);if(!student)return toast("اختار الطالب الأول");if(await save(()=>db.doc("student_messages/"+sid).set({text:body,updated,sentAt,personal:true,studentId:sid,studentName:student.name}),"تم إرسال الرسالة إلى "+student.name+" فقط")){await sendDevicePush({audience:"individual",student_id:sid,event:"message"});closeSheet()}return;}const doc=aud==="secretaries"?"staff_notes/current":"student_messages/current",data={text:body,updated,sentAt,...(aud==="secretaries"?{renewWeekly:true}:{permanent:true})};if(await save(()=>db.doc(doc).set(data),"تم إرسال الرسالة بنجاح")){await sendDevicePush({audience:aud==="secretaries"?"secretaries":"students",event:aud==="secretaries"?"staff_note":"message"});closeSheet()}},
-  staffNoteCompose:()=>{if(userRole!=="teacher")return toast("للمدرّس فقط");const raw=S.staffNotes.find(n=>n.id==="current");const note=raw||null;openSheet(`<h2>ملاحظة للسكرتارية</h2><div class="field"><label for="staffNoteText">اكتب الملاحظة أو التعليمات</label><textarea id="staffNoteText" rows="5" placeholder="اكتب رسالة تظهر عند السكرتارية في الرئيسية">${esc(note?.text||"")}</textarea><div class="s">الملاحظة هتتجدد تلقائيًا كل أسبوع وتفضل ظاهرة لحد ما تبعت ملاحظة جديدة أو تحذفها.</div></div><div class="acts"><button class="btn" data-act="staffNoteSave">إرسال الملاحظة</button>${note?.text?`<button class="btn danger" data-act="staffNoteClear">حذف الملاحظة</button>`:""}<button class="btn line" data-act="close">إلغاء</button></div>`);},
-  staffNoteSave:async()=>{if(userRole!=="teacher")return toast("للمدرّس فقط");const textNote=val("staffNoteText");if(!textNote)return toast("اكتب الملاحظة أولًا");const sentAt=Date.now();if(await save(()=>db.doc("staff_notes/current").set({text:textNote,updated:today(),sentAt,renewWeekly:true}),"تم إرسال الملاحظة للسكرتارية، وهتتجدد تلقائيًا كل أسبوع")){await sendDevicePush({audience:"secretaries",event:"staff_note"});closeSheet()}},
-  staffNoteClear:async()=>{if(userRole!=="teacher")return toast("للمدرّس فقط");if(await save(()=>db.doc("staff_notes/current").delete(),"تم حذف الملاحظة"))closeSheet();},
-  accountDelete:async d=>{if(userRole!=="teacher")return toast("للمدرّس فقط");if(A._c!==d.id){A._c=d.id;const b=[...document.querySelectorAll('[data-act="accountDelete"]')].find(x=>x.dataset.id===d.id);if(b)b.textContent="تأكيد الحذف";return toast("اضغط حذف مرة ثانية للتأكيد");}A._c=null;const client=window.ABCloud?.client;if(!client)return toast("خدمة الدخول غير جاهزة");const {data,error}=await client.functions.invoke("academy-auth",{body:{action:"delete_user",user_id:d.id}});if(error||data?.error)return toast("تعذّر حذف الحساب");toast("تم حذف حساب الدخول");A.accountManage();},
-  groupOpen:d=>{U.groupView=d.id;U.tab="groups";render();scrollTo(0,0)},
-  groupBack:()=>{U.groupView="";render()},
-  tab:d=>{if(userRole==="secretary"&&d.t==="por")return toast("القسم ده متاح للمدرّس فقط");if(d.t!=="groups")U.groupView="";U.tab=d.t;render();scrollTo(0,0)},
-  groupNew:()=>groupSheet(),
-  groupEdit:d=>groupSheet(grp(d.id)),
-  groupSave:async d=>{
-    const name=val("gN");if(!name)return toast("اكتب اسم المجموعة");
-    const days=[...new Set([...document.querySelectorAll('input[name=gd]:checked')].map(c=>Number(c.value)).concat($("#gFriday")?.checked?[5]:[]))];const id=d.id||uid("g");
-    if(await save(()=>db.doc("groups/"+id).set({name,grade:val("gG"),days,time:val("gT")}),"تم الحفظ")){U.attGroup=id;closeSheet()}
-  },
-  groupDel:async d=>{
-    if(!A._c){A._c=d.id;document.querySelector('[data-act=groupDel]').textContent="اضغط للتأكيد";return}
-    A._c=null;if(await save(()=>db.doc("groups/"+d.id).delete(),"تم الحذف"))closeSheet();
-  },
-  sample:async()=>{
-    const gid=uid("g");
-    await save(async()=>{
-      await db.doc("groups/"+gid).set({name:"ثالثة ثانوي (مثال)",grade:GRADES[2],days:[6,2],time:"17:00"});
-      for(const n of ["محمد علي (مثال)","سارة أحمد (مثال)","يوسف حسن (مثال)","مريم محمود (مثال)","عمر خالد (مثال)"])
-        await db.doc("students/"+uid("s")).set({name:n,groupId:gid,phone:"",parentPhone:"",fee:300,code:newCode()});
-    },"تمت إضافة بيانات تجريبية");
-  },
-  scheduleEdit:d=>{const g=grp(d.id);if(g)scheduleAttendanceSheet(g,d.date)},
-  scheduleMark:d=>{const key=U.attDate+"|"+U.attGroup,m=U.draft[key]||(U.draft[key]={});m[d.id]=m[d.id]===d.v?undefined:d.v;if(!m[d.id])delete m[d.id];const g=grp(U.attGroup);if(g)scheduleAttendanceSheet(g,U.attDate,true)},
-  scheduleAllP:()=>{const key=U.attDate+"|"+U.attGroup,m=U.draft[key]||(U.draft[key]={});S.students.filter(s=>s.groupId===U.attGroup).forEach(s=>m[s.id]="p");const g=grp(U.attGroup);if(g)scheduleAttendanceSheet(g,U.attDate,true)},
-  scheduleSave:async()=>{const key=U.attDate+"|"+U.attGroup,g=grp(U.attGroup);if(!g)return;const marks=U.draft[key]||{},absent=Object.entries(marks).filter(([,v])=>v==="a").map(([id])=>id);const ok=await save(()=>db.doc("att/"+U.attDate+"_"+U.attGroup).set({date:U.attDate,groupId:U.attGroup,marks}),"تم حفظ الحضور");if(ok){if(absent.length)await sendDevicePush({audience:"student_ids",student_ids:absent,event:"absence"});closeSheet();render()}},
-  takeAtt:d=>{U.attGroup=d.g;U.attDate=today();U.tab="att";render();scrollTo(0,0)},
-  mark:d=>{const k=U.attDate+"|"+U.attGroup,m=U.draft[k];m[d.id]=m[d.id]===d.v?undefined:d.v;if(!m[d.id])delete m[d.id];render()},
-  allP:()=>{const k=U.attDate+"|"+U.attGroup;S.students.filter(s=>s.groupId===U.attGroup).forEach(s=>U.draft[k][s.id]="p");render()},
-  attSave:async()=>{const k=U.attDate+"|"+U.attGroup,marks=U.draft[k]||{},absent=Object.entries(marks).filter(([,v])=>v==="a").map(([id])=>id);if(await save(()=>db.doc("att/"+U.attDate+"_"+U.attGroup).set({date:U.attDate,groupId:U.attGroup,marks}),"تم حفظ الحضور"))if(absent.length)await sendDevicePush({audience:"student_ids",student_ids:absent,event:"absence"})},
-  stuNew:()=>stuSheet(),
-  stuOpen:d=>stuProfile(d.id),
-  stuReport:d=>{const s=S.students.find(x=>x.id===d.id);if(!s)return;openSheet(`<h2>التقرير الشامل · ${esc(s.name)}</h2>${card(summary(s))}${studentFullReportHtml(s)}<div class="acts"><button class="btn line" data-act="close">إغلاق</button></div>`)},
-  stuEdit:d=>stuSheet(S.students.find(s=>s.id===d.id)),
-  studentPassToggle:()=>{const w=$("#studentPassWrap");if(w){w.hidden=!w.hidden;if(!w.hidden)$("#sLoginPass")?.focus()}},
-  stuSave:async d=>{
-    const name=val("sN");if(!name)return toast("اكتب اسم الطالب");
-    const old=S.students.find(s=>s.id===d.id)||{},id=d.id||uid("s");
-    const o={name,groupId:val("sG"),phone:val("sP").replace(/[\s()-]/g,""),parentPhone:val("sPP").replace(/[\s()-]/g,""),fee:Math.max(0,Number(val("sF"))||0),code:old.code||newCode(),studentNote:userRole==="teacher"?val("sStudentNote"):old.studentNote||""};
-    const password=val("sLoginPass");
-    if(!/^01[0125]\d{8}$/.test(o.phone))return toast("اكتب رقم موبايل الطالب المصري الصحيح");
-     if(!d.id&&!/^[A-Za-z0-9]{8,72}$/.test(password))return toast("كلمة المرور لازم تكون من 8 إلى 72 حرفًا أو رقمًا");
-     if(password&&!/^[A-Za-z0-9]{8,72}$/.test(password))return toast("كلمة المرور لازم تكون من 8 إلى 72 حرفًا أو رقمًا");
-    if(await save(async()=>{try{await db.doc("students/"+id).set(o);if(password){const client=window.ABCloud?.client;if(!client)throw Error("خدمة الدخول غير جاهزة");const {data,error}=await client.functions.invoke("academy-auth",{body:{action:"set_student_password",student_id:id,phone:o.phone,password,display_name:name}});let failure=data?.error;if(error&&!failure){try{const response=error.context;if(response?.clone){const body=await response.clone().json();failure=body?.error}}catch{}failure=failure||error.message||"student_login_failed"}if(failure){const messages={student_phone_mismatch:"رقم الموبايل لا يطابق بيانات الطالب المحفوظة. راجع رقم الطالب وحاول مرة أخرى.",invalid_egyptian_phone:"رقم الموبايل غير صحيح.",password_must_be_8_to_72_alphanumeric:"كلمة المرور لازم تكون من 8 إلى 72 حرفًا أو رقمًا.",phone_used_by_staff:"رقم الموبايل مستخدم لحساب موظف بالفعل.",student_account_lookup_failed:"تعذر التحقق من حساب الطالب. حاول مرة أخرى."};const ex=Error(failure);ex.userMessage=messages[failure]||("فشل إنشاء حساب الطالب ("+failure+")");throw ex}}}catch(err){if(!demoMode){if(old.id)await db.doc("students/"+id).set(old);else await db.doc("students/"+id).delete()}throw err}},"تم حفظ الطالب وإنشاء حساب دخوله")){closeSheet();if(password)copyText("بيانات دخول "+name+" إلى AB Academy\nاسم المستخدم: "+o.phone+"\nكلمة المرور: "+password+"\nرابط الدخول: "+location.href.split("#")[0]);}
-  },
-  stuDel:async d=>{
-    if(A._c!==d.id){A._c=d.id;document.querySelector('[data-act=stuDel]').textContent="اضغط للتأكيد";return}
-    A._c=null;const s=S.students.find(x=>x.id===d.id);
-    if(await save(async()=>{await db.doc("students/"+d.id).delete();if(s&&s.code&&userRole==="teacher")await db.doc("portal/"+s.code).delete()},"تم الحذف"))closeSheet();
-  },
-  copyRep:d=>copyText(reportText(summary(S.students.find(s=>s.id===d.id)))),
-  exNew:()=>S.groups.length?examSheet():toast("أضف مجموعة الأول"),
-  exOpen:d=>examSheet(d.id),
-  exSave:async()=>{
-    const title=val("eT"),max=Number(val("eM")),date=val("eD");
-    if(!title)return toast("اكتب اسم الامتحان");if(!(max>0))return toast("حدد الدرجة النهائية");
-    const inputs=[...document.querySelectorAll("[data-sc]")];
-    const ok=await save(async()=>{
-      for(const i of inputs){
-        const sid=i.dataset.sc,ref=db.doc("grades/"+EX.id+"_"+sid);
-        if(i.value==="")await ref.delete();
-        else await ref.set({examId:EX.id,title,groupId:EX.groupId,studentId:sid,score:Number(i.value),max,date});
-      }
-    },"تم حفظ الدرجات");
-    if(ok){const recipients=inputs.filter(i=>i.value!=="").map(i=>i.dataset.sc);if(recipients.length)await sendDevicePush({audience:"student_ids",student_ids:recipients,event:"grade"});closeSheet()}
-  },
-  exDel:async()=>{
-    if(!A._c){A._c="ex";document.querySelector('[data-act=exDel]').textContent="اضغط للتأكيد";return}
-    A._c=null;const rows=S.grades.filter(x=>x.examId===EX.id);
-    if(await save(async()=>{for(const r of rows)await db.doc("grades/"+r.id).delete()},"تم الحذف"))closeSheet();
-  },
-  expenseNew:()=>{if(userRole!=="teacher")return toast("تسجيل المصروفات للمدرّس فقط");openSheet(`<h2>تسجيل مصروف للأكاديمية</h2><div class="field"><label for="expenseCategory">بند المصروف</label><select id="expenseCategory"><option>إيجار</option><option>رواتب</option><option>كهرباء ومياه</option><option>أدوات ومستلزمات</option><option>صيانة</option><option>تسويق وإعلانات</option><option>أخرى</option></select></div><div class="field"><label for="expenseAmount">المبلغ بالجنيه</label><input id="expenseAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="مثال: 500"></div><div class="field"><label for="expenseDate">تاريخ المصروف</label><input id="expenseDate" type="date" value="${today()}"></div><div class="field"><label for="expenseNote">تفاصيل (اختياري)</label><textarea id="expenseNote" rows="3" placeholder="تفاصيل إضافية عن المصروف"></textarea></div><div class="acts"><button class="btn" data-act="expenseSave">حفظ المصروف</button><button class="btn line" data-act="close">إلغاء</button></div>`)},
-  expenseSave:async()=>{if(userRole!=="teacher")return toast("تسجيل المصروفات للمدرّس فقط");const amount=Number(val("expenseAmount")),date=val("expenseDate"),category=val("expenseCategory"),note=val("expenseNote");if(!(amount>0))return toast("اكتب مبلغًا صحيحًا أكبر من صفر");if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return toast("اختار تاريخ المصروف");const id=uid("x");if(await save(()=>db.doc("expenses/"+id).set({amount,date,category,note,createdAt:Date.now()}),"تم تسجيل المصروف"))closeSheet()},
-  expenseDel:async d=>{if(userRole!=="teacher")return toast("للمدرّس فقط");if(A._c!==d.id){A._c=d.id;const b=[...document.querySelectorAll("[data-act=expenseDel]")].find(x=>x.dataset.id===d.id);if(b)b.textContent="تأكيد الحذف";return toast("اضغط حذف مرة ثانية للتأكيد")}A._c=null;if(await save(()=>db.doc("expenses/"+d.id).delete(),"تم حذف المصروف"))render()},
-  pay:d=>{if(!["teacher","secretary"].includes(userRole))return toast("غير مسموح");const s=S.students.find(x=>x.id===d.id);if(!s)return;openSheet(`<h2>تسجيل دفع مصاريف الطالب</h2><div class="card"><b>${esc(s.name)}</b><div class="s">شهر الاستحقاق: ${esc(U.payMonth)}</div></div><div class="field"><label for="payAmount">المبلغ المدفوع (جنيه)</label><input id="payAmount" type="number" min="0.01" step="0.01" value="${esc(s.fee)}"></div><div class="field"><label for="payDate">تاريخ الدفع</label><input id="payDate" type="date" value="${today()}"></div><div class="acts"><button class="btn" data-act="paySave" data-id="${esc(s.id)}">تأكيد تسجيل الدفع</button><button class="btn line" data-act="close">إلغاء</button></div>`)},
-  paySave:async d=>{if(!["teacher","secretary"].includes(userRole))return toast("غير مسموح");const s=S.students.find(x=>x.id===d.id),amount=Number(val("payAmount")),date=val("payDate");if(!s)return;if(!(amount>0))return toast("اكتب مبلغًا صحيحًا أكبر من صفر");if(!/^\d{4}-\d{2}-\d{2}$/.test(date))return toast("اختار تاريخ الدفع");if(await save(()=>db.doc("pays/"+d.id+"_"+U.payMonth).set({studentId:d.id,month:U.payMonth,amount,date,recordedAt:Date.now()}),"تم تسجيل الدفع بالتاريخ المحدد")){closeSheet();render()}},
-  unpay:async d=>{if(!["teacher","secretary"].includes(userRole))return toast("غير مسموح");if(A._c!==d.id){A._c=d.id;render();return toast("اضغط إلغاء الدفع مرة أخرى للتأكيد")}A._c=null;if(await save(()=>db.doc("pays/"+d.id+"_"+U.payMonth).delete(),"تم إلغاء تسجيل الدفع"))render()},
-  portalPush:async()=>{if(userRole!=="teacher")return toast("تحديث البوابة للمدرّس فقط");
-    await save(async()=>{for(const s of S.students){let c=s.code;if(!c){c=newCode();await db.doc("students/"+s.id).update({code:c})}await db.doc("portal/"+c).set(summary(s))}},"تم تحديث البوابة");
-  },
-  copyLink:()=>copyText(location.href.split("#")[0]),
-  backup:async()=>{if(userRole!=="teacher")return toast("النسخ الاحتياطي للمدرّس فقط");try{const raw=await db.exportData();const blob=new Blob([raw],{type:"application/json"});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download="AB-Academy-backup-"+today()+".json";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("تم تنزيل النسخة الاحتياطية")}catch(e){toast("تعذّر إنشاء النسخة الاحتياطية")}},
-  restore:()=>{if(userRole!=="teacher")return toast("استعادة النسخة للمدرّس فقط");$("#backupFile").click()},
-  sendCode:d=>{const s=S.students.find(x=>x.id===d.id);copyText("كود متابعة "+s.name+" في AB Academy: "+s.code+"\nافتح الرابط وادخل الكود:\n"+location.href.split("#")[0])},
-  gLook:async()=>{
-    const c=val("gCode").toLowerCase();portalDoc=null;portalMsg="";
-    if(!/^[a-z0-9]{4,12}$/.test(c)){portalMsg="الكود غير صحيح";return render()}
-    try{const sn=await db.doc("portal/"+c).get();if(sn.exists)portalDoc=sn.data();else portalMsg="مفيش طالب بالكود ده، راجع الكود مع المدرس."}catch(e){portalMsg="تعذّر فتح البيانات حاليًا."}
-    render();
-  }
-};
-document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;if(!["groupDel","stuDel","exDel","expenseDel","accountDelete","unpay"].includes(b.dataset.act))A._c=null;const f=A[b.dataset.act];if(f)f(b.dataset)});
-document.addEventListener("input",e=>{if(e.target.id==="labSearch"){const q=e.target.value.trim().toLowerCase();document.querySelectorAll("#labGrid .lab-tile").forEach(card=>{card.hidden=!card.dataset.labTitle.includes(q)})}});
-document.addEventListener("click",e=>{const b=e.target.closest("[data-act='labFilter']");if(!b)return;const f=b.dataset.filter;document.querySelectorAll(".lab-filter").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll("#labGrid .lab-tile").forEach(card=>{card.hidden=f!=="all"&&card.dataset.labTag!==f})});
-document.addEventListener("change",e=>{
-  const i=e.target.id;
-  if(i==="attG"){U.attGroup=e.target.value;render()}
-  else if(i==="attD"){U.attDate=e.target.value||today();render()}
-  else if(i==="payM"){U.payMonth=e.target.value||curMonth();render()}
-  else if(i==="scheduleM"){U.scheduleMonth=e.target.value||"2026-12";render()}
-   else if(i==="absM"){U.absMonth=e.target.value||curMonth();render()}
-  else if(i==="payF"){U.payFilter=e.target.value;render()}
-  else if(i==="payG"){U.payGroup=e.target.value;render()}
-  else if(i==="grF"){U.grFilter=e.target.value;render()}else if(i==="messageAudience"){const w=$("#messageStudentWrap");if(w)w.hidden=e.target.value!=="individual"}
-  else if(i==="eG"&&EX){document.querySelectorAll("[data-sc]").forEach(x=>{if(x.value!=="")EX.vals[x.dataset.sc]=x.value});EX.groupId=e.target.value;eList()}
-});
-document.addEventListener("input",e=>{if(e.target.id==="stuQ"){U.q=e.target.value;$("#stuList").innerHTML=stuListHtml()}});
-document.addEventListener("change",e=>{if(e.target.id==="backupFile"&&e.target.files?.[0]){const file=e.target.files[0],reader=new FileReader();reader.onload=async()=>{try{await db.importData(String(reader.result));toast("تمت استعادة النسخة");e.target.value=""}catch(err){toast("تعذّرت استعادة النسخة: راجع الملف والاتصال")}};reader.readAsText(file)}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet();if(e.key==="Enter"&&e.target.id==="gCode")A.gLook();if(e.key==="Enter"&&e.target.id==="chemInput"&&!e.shiftKey){e.preventDefault();A.chemSend()}});
-
-/* ---------- cloud authentication and boot ---------- */
-function showLogin(message="") {
-  demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;userRole="";db=null;$("#tabs").hidden=true;$("#abLogout").hidden=true;$("#abPushToggle").hidden=true;
-  $("#main").innerHTML=`<div class="card"><h2>تسجيل الدخول إلى AB Academy</h2><p class="s">اكتب رقم الموبايل وكلمة المرور. لا تحتاج إلى بريد إلكتروني.</p>
-  ${message?`<p class="s" style="color:var(--bad)">${esc(message)}</p>`:""}
-  <form id="abAuthForm">
-  <div class="field" id="abNameWrap" hidden><label for="abName">اسم المدرّس</label><input id="abName" autocomplete="name" placeholder="اسم المدرّس"></div>
-  <div class="field"><label for="abPhone">رقم الموبايل</label><input id="abPhone" type="tel" inputmode="numeric" dir="ltr" required placeholder="011xxxxxxxx" ></div>
-  <div class="field"><label for="abPassword">كلمة المرور</label><input id="abPassword" type="password" required autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل"></div>
-  <div class="field" id="abTokenWrap" hidden><label for="abToken">رمز التفعيل لمرة واحدة</label><input id="abToken" dir="ltr" autocomplete="off" placeholder="رمز التفعيل"></div>
-  <button class="btn" id="abAuthSubmit" type="submit">دخول</button></form></div>`;
-  const mode=new URLSearchParams(location.search).get("setup")==="teacher"?"bootstrap":"login";
-  const boot=mode==="bootstrap";$("#abNameWrap").hidden=!boot;$("#abTokenWrap").hidden=!boot;$("#abAuthSubmit").textContent=boot?"إنشاء حساب المدرّس":"دخول";$("#abName").required=boot;$("#abToken").required=boot;
-  if(boot)$("#main").querySelector("h2").textContent="تفعيل حساب المدرّس لأول مرة";
+let ACADEMY_ACTIVE_EXAM=null;
+function academyHubCard(){
+ return '<div class="card"><div class="sec"><div><h3>مركز التطويرات التعليمية</h3><div class="s">امتحانات إلكترونية · واجبات · خزينة</div></div><span class="chip ok">جديد</span></div><div class="acts"><button class="btn" data-act="academyExamList">الامتحانات</button><button class="btn line" data-act="academyAssignmentList">الواجبات</button><button class="btn line" data-act="academyLedger">الخزينة</button></div></div>';
 }
-async function loadCloudData(){
- const client=window.ABCloud&&window.ABCloud.client;if(!client)return;
- const {data:userData,error:userError}=await client.auth.getUser();
- if(userError||!userData.user){showLogin("سجّل الدخول مرة أخرى.");return}
- const {data:profile,error:profileError}=await client.from("academy_profiles").select("role,active,display_name,academy_id").eq("user_id",userData.user.id).single();
- if(profileError||!profile?.active){await client.auth.signOut();showLogin("الحساب غير مفعّل أو غير مسجل في الأكاديمية.");return}
- userRole=profile.role;profileDisplayName=profile.display_name||"";teacher=profile.role==="teacher"||profile.role==="secretary";
- db=window.ABAcademyDB;
- reportSecretaryTotal=null;
- if(userRole==="teacher"){const {count,error}=await client.from("academy_profiles").select("user_id",{count:"exact",head:true}).eq("academy_id",profile.academy_id).eq("role","secretary").eq("active",true);reportSecretaryTotal=error?null:(count??0);}
- if(userRole==="student"){const {data,error}=await client.rpc("get_my_student_portal");studentSummary=error?null:data;render();return}
- studentSummary=null;U.ready=0;U.slow=false;render();
- const slow=setTimeout(()=>{U.slow=true;render()},12000);
- const collections=["students","groups","att","grades","pays","staff_notes"];if(userRole==="teacher")collections.push("expenses","student_messages");
- collections.forEach(n=>{
-  let first=true;
-  db.collection(n).onSnapshot(sn=>{S[n==="staff_notes"?"staffNotes":n]=sn.docs.map(d=>({id:d.id,...d.data()}));if(first){first=false;U.ready++;if(U.ready>=collections.length)clearTimeout(slow)}render()},()=>{if(first){first=false;U.ready++}render()});
- });
+function academyExamForm(){
+ return '<h2>إنشاء امتحان إلكتروني</h2><div class="field"><label>اسم الامتحان</label><input id="aeTitle" maxlength="180" placeholder="امتحان الباب الأول"></div><div class="field"><label>المجموعة</label><select id="aeGroup"><option value="">كل الطلاب</option>'+S.groups.map(g=>'<option value="'+esc(g.id)+'">'+esc(g.name)+'</option>').join('')+'</select></div><div class="field"><label>مدة الامتحان بالدقائق</label><input id="aeDuration" type="number" min="1" max="300" value="30"></div><div class="field"><label>السؤال الأول</label><textarea id="aePrompt" rows="3" placeholder="اكتب نص السؤال"></textarea></div><div class="field"><label>الاختيارات (كل اختيار في سطر)</label><textarea id="aeOptions" rows="4" placeholder="الاختيار الأول&#10;الاختيار الثاني&#10;الاختيار الثالث&#10;الاختيار الرابع"></textarea></div><div class="field"><label>الإجابة الصحيحة (اكتبها بنفس نص الاختيار)</label><input id="aeCorrect" placeholder="الإجابة الصحيحة"></div><div class="field"><label>تفسير الإجابة (اختياري)</label><textarea id="aeExplanation" rows="2"></textarea></div><button class="btn" data-act="academyExamSave">حفظ ونشر الامتحان</button>';
 }
-document.addEventListener("submit",async e=>{
- if(e.target.id!=="abAuthForm")return;
- e.preventDefault();
- const client=window.ABCloud&&window.ABCloud.client;if(!client)return toast("خدمة الدخول لسه بتحمّل");
- const mode=new URLSearchParams(location.search).get("setup")==="teacher"?"bootstrap":"login",phone=$("#abPhone").value.replace(/[\s()-]/g,""),password=$("#abPassword").value,email=phone+"@abacademy.invalid",button=$("#abAuthSubmit");
- button.disabled=true;button.textContent="جاري التنفيذ…";
- try{
-  if(mode==="bootstrap"){
-   const {data,error}=await client.functions.invoke("academy-auth",{body:{action:"bootstrap",phone,password,display_name:$("#abName").value.trim(),bootstrap_token:$("#abToken").value.trim()}});
-   if(error||data?.error)throw Error(data?.error||error.message);
-  }
-  const {error}=await client.auth.signInWithPassword({email,password});if(error)throw error;
-  toast(mode==="bootstrap"?"تم إنشاء حساب المدرّس":"تم تسجيل الدخول");
- }catch(err){button.disabled=false;button.textContent=mode==="bootstrap"?"إنشاء حساب المدرّس":"دخول";toast("تعذّر الدخول: "+(err.message||"راجع الرقم وكلمة المرور"))}
-});
-showLogin();
-let cloudAuthBound=false;
-async function bootCloudAuth(){
- const client=window.ABCloud&&window.ABCloud.client;
- if(!client||cloudAuthBound)return;
- cloudAuthBound=true;
- client.auth.onAuthStateChange((event,newSession)=>{
-  if(demoMode)return;
-  if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED"){if(newSession)loadCloudData();}
-  if(event==="SIGNED_OUT")showLogin("انتهت الجلسة. سجّل الدخول مرة أخرى.");
- });
- try{
-  const {data,error}=await client.auth.getSession();
-  if(error)throw error;
-  if(!demoMode&&data.session)await loadCloudData();
- }catch(e){
-  if(!demoMode)showLogin("تعذّر الاتصال بالحساب السحابي. حاول تحديث الصفحة أو راجع الاتصال.");
- }
-}
-window.addEventListener("ab-cloud-ready",bootCloudAuth);
-bootCloudAuth();
-</script>
-
-<script>if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
-</body></html>
