@@ -28,7 +28,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 h1,h2,h3{font-family:var(--font-display);margin:0;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
 .top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 0 10px}
-.brand-lockup{display:flex;align-items:center;gap:9px;min-width:0;flex:none}.brand-logo{width:58px;height:58px;flex:none;object-fit:contain;display:block;background:transparent;border-radius:0;mix-blend-mode:normal}.brand-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0;white-space:nowrap}.top h1{font-size:19px;font-weight:800;line-height:1.2;margin:0;white-space:nowrap;direction:ltr}.top small{display:block;color:var(--muted);font-size:13px;line-height:1.25;margin-top:2px;direction:ltr;text-align:left}
+.brand-lockup{display:flex;align-items:center;gap:9px;min-width:0;flex:none}.brand-logo{width:58px;height:58px;flex:none;object-fit:contain;display:block;background:transparent;border-radius:14px;mix-blend-mode:normal;transform-origin:50% 55%;filter:drop-shadow(0 5px 9px rgba(11,122,117,.18));animation:brandFloat 3.8s ease-in-out infinite}@keyframes brandFloat{0%,100%{transform:translateY(0) rotate(0deg) scale(1)}50%{transform:translateY(-4px) rotate(-2deg) scale(1.035)}}@media(prefers-reduced-motion:reduce){.brand-logo{animation:none}}.brand-copy{display:flex;flex-direction:column;align-items:flex-start;min-width:0;white-space:nowrap}.top h1{font-size:19px;font-weight:800;line-height:1.2;margin:0;white-space:nowrap;direction:ltr}.top small{display:block;color:var(--muted);font-size:13px;line-height:1.25;margin-top:2px;direction:ltr;text-align:left}
 .top h1{font-size:19px;font-weight:800;line-height:1.2}
 .top small{display:block;color:var(--muted);font-size:13px}
 .top .sp{flex:1}
@@ -636,14 +636,15 @@ function showLogin(message="") {
   demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;userRole="";db=null;$("#tabs").hidden=true;$("#abLogout").hidden=true;
   $("#main").innerHTML=`<div class="card"><h2>تسجيل الدخول إلى AB Academy</h2><p class="s">اكتب رقم الموبايل وكلمة المرور. لا تحتاج إلى بريد إلكتروني.</p>
   ${message?`<p class="s" style="color:var(--bad)">${esc(message)}</p>`:""}
-  <form id="abAuthForm"><div class="field"><label for="abMode">نوع العملية</label><select id="abMode"><option value="login">تسجيل الدخول</option><option value="bootstrap">تفعيل حساب المدرّس لأول مرة</option></select></div>
+  <form id="abAuthForm">
   <div class="field" id="abNameWrap" hidden><label for="abName">اسم المدرّس</label><input id="abName" autocomplete="name" placeholder="اسم المدرّس"></div>
   <div class="field"><label for="abPhone">رقم الموبايل</label><input id="abPhone" type="tel" inputmode="numeric" dir="ltr" required placeholder="011xxxxxxxx" ></div>
   <div class="field"><label for="abPassword">كلمة المرور</label><input id="abPassword" type="password" required autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل"></div>
   <div class="field" id="abTokenWrap" hidden><label for="abToken">رمز التفعيل لمرة واحدة</label><input id="abToken" dir="ltr" autocomplete="off" placeholder="رمز التفعيل"></div>
   <button class="btn" id="abAuthSubmit" type="submit">دخول</button></form></div>`;
-  const mode=$("#abMode"),sync=()=>{const boot=mode.value==="bootstrap";$("#abNameWrap").hidden=!boot;$("#abTokenWrap").hidden=!boot;$("#abAuthSubmit").textContent=boot?"إنشاء حساب المدرّس":"دخول";$("#abName").required=boot;$("#abToken").required=boot;};
-  mode.addEventListener("change",sync);sync();
+  const mode=new URLSearchParams(location.search).get("setup")==="teacher"?"bootstrap":"login";
+  const boot=mode==="bootstrap";$("#abNameWrap").hidden=!boot;$("#abTokenWrap").hidden=!boot;$("#abAuthSubmit").textContent=boot?"إنشاء حساب المدرّس":"دخول";$("#abName").required=boot;$("#abToken").required=boot;
+  if(boot)$("#main").querySelector("h2").textContent="تفعيل حساب المدرّس لأول مرة";
 }
 async function loadCloudData(){
  const client=window.ABCloud&&window.ABCloud.client;if(!client)return;
@@ -668,7 +669,7 @@ document.addEventListener("submit",async e=>{
  if(e.target.id!=="abAuthForm")return;
  e.preventDefault();
  const client=window.ABCloud&&window.ABCloud.client;if(!client)return toast("خدمة الدخول لسه بتحمّل");
- const mode=$("#abMode").value,phone=$("#abPhone").value.replace(/[\s()-]/g,""),password=$("#abPassword").value,email=phone+"@abacademy.invalid",button=$("#abAuthSubmit");
+ const mode=new URLSearchParams(location.search).get("setup")==="teacher"?"bootstrap":"login",phone=$("#abPhone").value.replace(/[\s()-]/g,""),password=$("#abPassword").value,email=phone+"@abacademy.invalid",button=$("#abAuthSubmit");
  button.disabled=true;button.textContent="جاري التنفيذ…";
  try{
   if(mode==="bootstrap"){
