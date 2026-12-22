@@ -658,7 +658,7 @@ async function loadCloudData(){
  if(userRole==="student"){const {data,error}=await client.rpc("get_my_student_portal");studentSummary=error?null:data;render();return}
  studentSummary=null;U.ready=0;U.slow=false;render();
  const slow=setTimeout(()=>{U.slow=true;render()},12000);
- const collections=["students","groups","att","grades","pays","staff_notes","student_messages"];
+ const collections=["students","groups","att","grades","pays","staff_notes"];if(userRole==="teacher")collections.push("student_messages");
  collections.forEach(n=>{
   let first=true;
   db.collection(n).onSnapshot(sn=>{S[n==="staff_notes"?"staffNotes":n]=sn.docs.map(d=>({id:d.id,...d.data()}));if(first){first=false;U.ready++;if(U.ready>=collections.length)clearTimeout(slow)}render()},()=>{if(first){first=false;U.ready++}render()});
