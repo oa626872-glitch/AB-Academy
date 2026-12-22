@@ -221,7 +221,7 @@ function makeDemoDB(){
  };
 }
 const demoListeners={};let demoUnsubs=[];
-function startDemo(role){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=true;demoRole=role;db=makeDemoDB();demoSeed();teacher=role==="teacher"||role==="secretary";U.ready=6;U.slow=false;["students","groups","att","grades","pays","staff_notes","student_messages"].forEach(n=>demoUnsubs.push(db.collection(n).onSnapshot(sn=>{S[n==="staff_notes"?"staffNotes":n]=sn.docs.map(d=>({id:d.id,...d.data()}));render()})));render()}
+function startDemo(role){if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=true;demoRole=role;db=makeDemoDB();demoSeed();teacher=role==="teacher"||role==="secretary";U.ready=6;U.slow=false;["students","groups","att","grades","pays","expenses","staff_notes","student_messages"].forEach(n=>demoUnsubs.push(db.collection(n).onSnapshot(sn=>{S[n==="staff_notes"?"staffNotes":n]=sn.docs.map(d=>({id:d.id,...d.data()}));render()})));render()}
 function toast(m){const t=$("#toast");t.innerHTML="<span>"+esc(m)+"</span>";clearTimeout(toast.h);toast.h=setTimeout(()=>t.innerHTML="",2200)}
 async function save(fn,ok){try{await fn();if(ok)toast(ok);return true}catch(e){console.error("AB Academy save error:",e);toast(e?.userMessage||"تعذّر الحفظ: "+(e?.message||"راجع الاتصال والبيانات"));return false}}
 async function copyText(t){try{await navigator.clipboard.writeText(t);toast("تم النسخ")}catch(e){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{document.execCommand("copy");toast("تم النسخ")}catch(_){toast("انسخ النص يدويًا")}a.remove()}}
@@ -461,7 +461,7 @@ function render(){
   const visibleTabs=userRole==="secretary"?[...TABS.filter(([k])=>k!=="por"),["abs","الغياب"]]:TABS;
   if(userRole==="secretary"&&U.tab==="por")U.tab="home";
   $("#tabs .tabs-in").innerHTML=visibleTabs.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}">${l}</button>`).join("")+(userRole==="teacher"?`<button class="tab" data-act="accountNew">الحسابات</button>`:"");
-  const expectedReady=6;
+  const expectedReady=userRole==="teacher"?7:6;
   const loadingNote=U.ready<expectedReady?`<div class="card s">جاري تحميل البيانات السحابية… يمكنك استخدام واجهة الأكاديمية الآن.</div>`:"";
   const v={home:vHome,groups:vGroups,att:vAtt,stu:vStu,gr:vGr,pay:vPay,por:vPor,abs:vAbsences}[U.tab]||vHome;
   M.innerHTML=loadingNote+(U.slow&&U.ready<expectedReady?`<div class="card s">الاتصال بالبيانات السحابية بطيء؛ قد لا تظهر البيانات حتى يكتمل الاتصال.</div>`:"")+v();
@@ -615,6 +615,9 @@ const A={
     A._c=null;const rows=S.grades.filter(x=>x.examId===EX.id);
     if(await save(async()=>{for(const r of rows)await db.doc("grades/"+r.id).delete()},"تم الحذف"))closeSheet();
   },
+  expenseNew:()=>{if(userRole!=="teacher")return toast("تسجيل المصروفات للمدرّس فقط");openSheet(`<h2>تسجيل مصروف للأكاديمية</h2><div class="field"><label for="expenseCategory">بند المصروف</label><select id="expenseCategory"><option>إيجار</option><option>رواتب</option><option>كهرباء ومياه</option><option>أدوات ومستلزمات</option><option>صيانة</option><option>تسويق وإعلانات</option><option>أخرى</option></select></div><div class="field"><label for="expenseAmount">المبلغ بالجنيه</label><input id="expenseAmount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="مثال: 500"></div><div class="field"><label for="expenseDate">تاريخ المصروف</label><input id="expenseDate" type="date" value="${today()}"></div><div class="field"><label for="expenseNote">تفاصيل (اختياري)</label><textarea id="expenseNote" rows="3" placeholder="تفاصيل إضافية عن المصروف"></textarea></div><div class="acts"><button class="btn" data-act="expenseSave">حفظ المصروف</button><button class="btn line" data-act="close">إلغاء</button></div>`)},
+  expenseSave:async()=>{if(userRole!=="teacher")return toast("تسجيل المصروفات للمدرّس فقط");const amount=Number(val("expenseAmount")),date=val("expenseDate"),category=val("expenseCategory"),note=val("expenseNote");if(!(amount>0))return toast("اكتب مبلغًا صحيحًا أكبر من صفر");if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(date))return toast("اختار تاريخ المصروف");const id=uid("x");if(await save(()=>db.doc("expenses/"+id).set({amount,date,category,note,createdAt:Date.now()}),"تم تسجيل المصروف"))closeSheet()},
+  expenseDel:async d=>{if(userRole!=="teacher")return toast("للمدرّس فقط");if(A._c!==d.id){A._c=d.id;const b=[...document.querySelectorAll("[data-act=expenseDel]")].find(x=>x.dataset.id===d.id);if(b)b.textContent="تأكيد الحذف";return toast("اضغط حذف مرة ثانية للتأكيد")}A._c=null;if(await save(()=>db.doc("expenses/"+d.id).delete(),"تم حذف المصروف"))render()},
   pay:async d=>{if(!["teacher","secretary"].includes(userRole))return toast("غير مسموح");const s=S.students.find(x=>x.id===d.id);if(!s)return;await save(()=>db.doc("pays/"+d.id+"_"+U.payMonth).set({studentId:d.id,month:U.payMonth,amount:s.fee,date:today()}),"تم تسجيل الدفع")},
   unpay:async d=>{if(userRole!=="teacher")return toast("المصاريف للمدرّس فقط");await save(()=>db.doc("pays/"+d.id+"_"+U.payMonth).delete(),"تم الإلغاء")},
   portalPush:async()=>{if(userRole!=="teacher")return toast("تحديث البوابة للمدرّس فقط");
@@ -676,7 +679,7 @@ async function loadCloudData(){
  if(userRole==="student"){const {data,error}=await client.rpc("get_my_student_portal");studentSummary=error?null:data;render();return}
  studentSummary=null;U.ready=0;U.slow=false;render();
  const slow=setTimeout(()=>{U.slow=true;render()},12000);
- const collections=["students","groups","att","grades","pays","expenses","staff_notes"];if(userRole==="teacher")collections.push("student_messages");
+ const collections=["students","groups","att","grades","pays","staff_notes"];if(userRole==="teacher")collections.push("expenses","student_messages");
  collections.forEach(n=>{
   let first=true;
   db.collection(n).onSnapshot(sn=>{S[n==="staff_notes"?"staffNotes":n]=sn.docs.map(d=>({id:d.id,...d.data()}));if(first){first=false;U.ready++;if(U.ready>=collections.length)clearTimeout(slow)}render()},()=>{if(first){first=false;U.ready++}render()});
