@@ -1221,7 +1221,7 @@ async function loadCloudData(){
  if(userRole==="student"){db.collection("daily_messages").onSnapshot(sn=>{S.dailyMessages=sn.docs.map(d=>({id:d.id,...d.data()}));render()});const [portalResult,leaderResult]=await Promise.all([client.rpc("get_my_student_portal"),client.rpc("get_academy_leaderboard")]);studentSummary=portalResult.error?null:portalResult.data;leaderboardData=leaderResult.error?null:(leaderResult.data||{groups:[],overall:[]});leaderboardLoading=false;await loadSupportData();render();window.dispatchEvent(new Event("ab-student-ready"));startSupportRealtime();const ticketParam=new URLSearchParams(location.search).get("supportTicket");if(ticketParam){const ticket=supportTickets.find(t=>t.id===ticketParam);if(ticket)openSheet(supportThreadHtml(ticket))}return}
  studentSummary=null;leaderboardData=null;leaderboardLoading=true;U.ready=0;U.slow=false;render();refreshLeaderboard(true);
  const slow=setTimeout(()=>{U.slow=true;render()},12000);
- const collections=["students","groups","att","grades","pays","staff_notes","daily_messages"];if(userRole==="teacher")collections.push("expenses","student_messages");
+ const collections=["students","groups","att","grades","pays","staff_notes","daily_messages"];if(userRole==="teacher")collections.push("expenses","student_messages");else if(userRole==="secretary")collections.push("expenses");
  collections.forEach(n=>{
   let first=true;
   db.collection(n).onSnapshot(sn=>{S[n==="staff_notes"?"staffNotes":n==="daily_messages"?"dailyMessages":n]=sn.docs.map(d=>({id:d.id,...d.data()}));if(first){first=false;U.ready++;if(U.ready>=collections.length)clearTimeout(slow)}render();if(["students","groups","grades"].includes(n))refreshLeaderboard(true)},()=>{if(first){first=false;U.ready++}render()});
