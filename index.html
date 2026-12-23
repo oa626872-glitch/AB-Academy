@@ -993,7 +993,8 @@ function render(){
   $("#tabs").hidden=false;
   const visibleTabs=userRole==="secretary"?[...TABS.filter(([k])=>k!=="por"),["att","الحضور"],["abs","الغياب"]]:userRole==="teacher"?[...TABS,["support","دعم الطلاب"]]:TABS;
   if(userRole==="secretary"&&U.tab==="por")U.tab="home";
-  $("#tabs .tabs-in").innerHTML=visibleTabs.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}">${l}</button>`).join("")+(userRole==="teacher"&&!demoMode?`<button class="tab" data-act="accountNew">الحسابات</button>`:"");
+  const tabIcons={home:"⌂",groups:"▦",stu:"♙",gr:"✎",pay:"ج",por:"▣",att:"✓",abs:"◷",support:"✉"};
+  $("#tabs .tabs-in").innerHTML=visibleTabs.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}" aria-current="${U.tab===k?"page":"false"}"><span class="tab-icon" aria-hidden="true">${tabIcons[k]||"•"}</span><span class="tab-label">${l}</span></button>`).join("")+(userRole==="teacher"&&!demoMode?`<button class="tab" data-act="accountNew"><span class="tab-icon" aria-hidden="true">⚙</span><span class="tab-label">الحسابات</span></button>`:"");
   const expectedReady=userRole==="teacher"?7:6;
   const loadingNote=U.ready<expectedReady?`<div class="card s">جاري تحميل البيانات السحابية… يمكنك استخدام واجهة الأكاديمية الآن.</div>`:"";
   const v={home:vHome,groups:vGroups,att:vAtt,stu:vStu,gr:vGr,pay:vPay,por:vPor,abs:vAbsences,dailyAbs:vDailyAbsences,support:vSupportInbox}[U.tab]||vHome;
