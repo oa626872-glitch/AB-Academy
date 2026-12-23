@@ -121,3 +121,6 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed}
 @keyframes toolsDockIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:390px){.tools-dock{right:max(10px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 78px)}.tools-dock-toggle{min-height:50px;padding-right:12px}.tools-dock-menu>button{min-height:48px}}
 @media(prefers-reduced-motion:reduce){.tools-dock-chevron,.tools-dock-menu{animation:none!important;transition:none!important}}
+
+/* Override legacy per-button fixed positioning after grouping them */
+#toolsDockMenu #chemFab,#toolsDockMenu #labFab,#toolsDockMenu #libraryFab,#toolsDockMenu #questFab{position:relative!important;inset:auto!important;bottom:auto!important;right:auto!important;left:auto!important;top:auto!important}
