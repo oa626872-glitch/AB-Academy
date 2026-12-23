@@ -60,5 +60,8 @@ jobs:
           grep -q 'function studyBankHtml' index.html
           grep -q 'function studentDailyTask' index.html
           grep -q 'studentTaskDone:' index.html
-          grep -q 'const CACHE="ab-academy-53"' sw.js
+          grep -q 'secretary-quick' index.html
+          grep -q 'setMany("grades",records)' index.html
+          grep -q 'b.dataset.busy==="1"' index.html
+          grep -q 'const CACHE="ab-academy-55"' sw.js
           echo "Required app assets and recent student features are present."
