@@ -1,6 +1,9 @@
 name: AB Academy staging validation
 
 on:
+  push:
+    branches:
+      - staging/talentova-visual-layer
   pull_request:
     branches:
       - staging/phase-1
