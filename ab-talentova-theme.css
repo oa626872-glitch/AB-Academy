@@ -295,7 +295,7 @@ body{font-family:var(--font-body);font-size:16px;line-height:1.5;color:var(--fg)
 #app[dir="rtl"]{font-family:var(--font-arabic);letter-spacing:0}
 h1,h2,h3,h4,.display{font-family:var(--font-display);font-weight:800;letter-spacing:-.02em;color:var(--fg)}
 [dir="rtl"] h1,[dir="rtl"] h2,[dir="rtl"] h3,[dir="rtl"] .display{font-family:var(--font-arabic);letter-spacing:0;font-weight:800}
-#app{max-width:720px}
+#app{max-width:640px}
 .top{background:var(--bg);gap:var(--s-3);padding-block:var(--s-3)}
 .brand-lockup{gap:var(--s-3)}
 .brand-copy{gap:var(--s-1)}
