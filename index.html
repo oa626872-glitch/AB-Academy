@@ -416,6 +416,7 @@ function card(x){
   ${x.recent.length?`<div class="s" style="margin:12px 0 6px">آخر الحصص (الأحدث أولاً)</div><div class="dots">${x.recent.map(r=>`<span class="dot ${r.p?"":"a"}" title="${esc(fmtD(r.d))}"></span>`).join("")}</div>`:""}
   ${x.fee&&userRole!=="secretary"?`<div style="margin-top:12px">مصاريف الشهر: <span class="chip ${x.paid?"ok":"bad"}">${x.paid?"مدفوعة":"لم تُدفع"}</span></div>`:""}
   ${x.grades.length?`<div class="s" style="margin:12px 0 6px">آخر الدرجات</div><div class="list">${x.grades.map(g=>`<div style="display:flex;justify-content:space-between;gap:8px"><span>${esc(g.title)} <span class="s">${esc(fmtD(g.date))}</span></span><b class="${g.status==="not_attended"?"chip mute":"mono"}">${g.status==="not_attended"?"لم يحضر التسميع":esc(g.score)+"/"+esc(g.max)}</b></div>`).join("")}</div>`:""}
+  <a class="talentova-lockup report-lockup" href="https://talentova.ai" target="_blank" rel="noopener">AB Academy — إحدى شركات <span class="brand">تالنتوفا</span></a>
   </div>`;
 }
 
@@ -1241,7 +1242,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden
 /* ---------- cloud authentication and boot ---------- */
 function showLogin(message="") {
   demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;userRole="";db=null;$("#tabs").hidden=true;$("#abLogout").hidden=true;$("#abPushToggle").hidden=true;
-  $("#main").innerHTML=`<div class="card"><h2>تسجيل الدخول إلى AB Academy</h2><p class="s">اكتب رقم الموبايل وكلمة المرور. لا تحتاج إلى بريد إلكتروني.</p>
+  $("#main").innerHTML=`<div class="card"><h2>تسجيل الدخول إلى AB Academy</h2><p class="s">اكتب رقم الموبايل وكلمة المرور. لا تحتاج إلى بريد إلكتروني.</p><a class="discount-line login-discount" href="https://www.talentova.ai/pricing?ref=ab-academy" target="_blank" rel="noopener"><span class="chip chip--gold">خصم خاص</span> لعملاء AB Academy على كورسات تالنتوفا</a>
   ${message?`<p class="s" style="color:var(--bad)">${esc(message)}</p>`:""}
   <form id="abAuthForm">
   <div class="field" id="abNameWrap" hidden><label for="abName">اسم المدرّس</label><input id="abName" autocomplete="name" placeholder="اسم المدرّس"></div>
