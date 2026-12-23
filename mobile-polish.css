@@ -151,3 +151,10 @@ body:has(.ab-bottom-nav:not([hidden])){padding-bottom:calc(88px + env(safe-area-
  .ab-bottom-item{font-size:9px}
  #toolsDock .tools-dock-toggle{width:64px!important;height:64px!important;min-height:64px!important}
 }
+
+
+/* Center launcher uses the approved Dr Ahmed Blasy profile photo. */
+#toolsDock .tools-dock-profile{display:block;width:42px;height:42px;flex:0 0 42px;object-fit:cover;object-position:center 28%;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 6px #0004;background:var(--surface)}
+#toolsDock .tools-dock-toggle{gap:4px!important}
+#toolsDock .tools-dock-toggle>span:not(.tools-dock-chevron){font:800 10px/1.15 var(--font-arabic)!important}
+@media(max-width:380px){#toolsDock .tools-dock-profile{width:38px;height:38px;flex-basis:38px}}
