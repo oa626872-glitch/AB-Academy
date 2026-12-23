@@ -23,7 +23,8 @@
 .lab-equation div{overflow-wrap:anywhere;text-align:center;font:700 14px/1.9 ui-monospace,monospace;margin-top:6px;color:var(--fg)}
 .lab-real-details p{line-height:1.8}
 @media(max-width:390px){.lab-material-grid{grid-template-columns:1fr}.lab-equation div{font-size:12px}}
-</style><script src="./lab3d.js" defer></script><script src="./blasy-quest.js?v=2" defer></script><style>@media print{body{background:#fff!important;color:#000!important;padding:0!important}#tabs,.top,#labFab,#libraryFab,#chemFab,#questFab,.acts,.btn{display:none!important}#app{max-width:none!important;padding:0!important}.card,.stat{break-inside:avoid;border:1px solid #bbb!important;box-shadow:none!important;background:#fff!important;color:#000!important}.daily-absence-card{break-inside:avoid}.s{color:#333!important}.view{gap:8px}}</style></head><body>
+</style><script src="./lab3d.js" defer></script><script src="./blasy-quest.js?v=2" defer></script><style>@media print{body{background:#fff!important;color:#000!important;padding:0!important}#tabs,.top,#labFab,#libraryFab,#chemFab,#questFab,.acts,.btn{display:none!important}#app{max-width:none!important;padding:0!important}.card,.stat{break-inside:avoid;border:1px solid #bbb!important;box-shadow:none!important;background:#fff!important;color:#000!important}.daily-absence-card{break-inside:avoid}.s{color:#333!important}.view{gap:8px}}</style><link rel="stylesheet" href="./mobile-polish.css?v=1">
+</head><body>
 <title>إدارة AB Academy</title>
 <meta name="claude:search" content="تطبيق عربي على الموبايل لمدرس كيمياء لتنظيم الحصص والمجموعات، تسجيل حضور وغياب الطلاب، الدرجات والامتحانات، مصاريف الشهر، وتقارير لأولياء الأمور. فيه بوابة يدخلها الطالب أو ولي الأمر بكود المتابعة. شبيه بتطبيقات إدارة السناتر والدروس الخصوصية.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -872,6 +873,44 @@ function upcomingVideos(role){
  const isTeacher=role==="teacher";
  return `<div class="sec"><h2>فيديوهات المنصة</h2><span class="chip warn">قريبًا</span></div><div class="card" style="border:1px solid var(--accent);background:linear-gradient(135deg,var(--surface),var(--accent-soft));padding:16px"><div style="display:flex;align-items:center;gap:12px"><div style="width:46px;height:46px;flex:none;border-radius:14px;background:var(--accent);color:var(--accent-fg);display:grid;place-items:center;font-size:23px">▶</div><div class="grow"><div class="t">${isTeacher?"مساحة فيديوهات AB Academy":"فيديوهات تعليمية قريبًا"}</div><div class="s">${isTeacher?"سيتم تجهيز هذا القسم لإضافة الفيديوهات التعليمية وإتاحتها للطلاب.":"نعمل على تجهيز فيديوهات تعليمية وشرح مبسّط لمساعدتك في المذاكرة."}</div></div></div><div class="s" style="margin-top:12px">سيتم نشر الفيديوهات هنا فور تجهيزها.</div></div>`;
 }
+const STUDY_QUESTIONS=[
+ {id:"c1",kind:"كيمياء",q:"ما قيمة pH للمحلول المتعادل عند 25°C؟",o:["1","7","10","14"],a:1,e:"عند 25°C تكون قيمة pH للمحلول المتعادل 7."},
+ {id:"c2",kind:"كيمياء",q:"أي الغازات التالية يعكر ماء الجير؟",o:["الأكسجين","الهيدروجين","ثاني أكسيد الكربون","النيتروجين"],a:2,e:"يتفاعل CO₂ مع ماء الجير مكونًا راسب كربونات الكالسيوم الذي يسبب التعكر."},
+ {id:"c3",kind:"كيمياء",q:"ما نوع الرابطة في جزيء الماء بين الأكسجين والهيدروجين؟",o:["أيونية","تساهمية قطبية","فلزية","هيدروجينية داخل الرابطة نفسها"],a:1,e:"تشارك ذرتا الأكسجين والهيدروجين في أزواج إلكترونية، والرابطة تساهمية قطبية."},
+ {id:"c4",kind:"كيمياء",q:"ما عدد مولات 18 جرامًا من الماء؟ (الكتلة المولية = 18 جم/مول)",o:["0.5 مول","1 مول","2 مول","18 مول"],a:1,e:"عدد المولات = الكتلة ÷ الكتلة المولية = 18 ÷ 18 = 1 مول."},
+ {id:"c5",kind:"كيمياء",q:"أي الجسيمات التالية شحنته سالبة؟",o:["البروتون","النيوترون","الإلكترون","النواة"],a:2,e:"الإلكترون يحمل شحنة سالبة، والبروتون موجب والنيوترون متعادل."},
+ {id:"c6",kind:"كيمياء",q:"عند زيادة درجة حرارة معظم التفاعلات، ماذا يحدث لسرعة التفاعل غالبًا؟",o:["تقل دائمًا","تزداد","تنعدم","لا تتغير مطلقًا"],a:1,e:"تزداد الطاقة الحركية وعدد التصادمات الفعالة غالبًا، فتزداد سرعة التفاعل."},
+ {id:"l1",kind:"ذكاء",q:"ما العدد التالي في النمط: 2، 6، 12، 20، 30، ...؟",o:["36","40","42","44"],a:2,e:"الفروق 4، 6، 8، 10؛ الفرق التالي 12، إذن العدد 42."},
+ {id:"l2",kind:"ذكاء",q:"إذا كان كل الأطباء متعلمين، وبعض المتعلمين رياضيين، فهل يلزم أن بعض الأطباء رياضيون؟",o:["نعم دائمًا","لا، لا يلزم من المعطيات","كل الأطباء رياضيون","لا يوجد أطباء"],a:1,e:"لا توجد معلومة تربط مجموعة الأطباء بمجموعة الرياضيين؛ لذلك لا يمكن الجزم."},
+ {id:"l3",kind:"ذكاء",q:"ساعة تتأخر 5 دقائق كل ساعة. بعد 6 ساعات، كم دقيقة تكون قد تأخرت؟",o:["5","10","25","30"],a:3,e:"5 دقائق × 6 ساعات = 30 دقيقة."},
+ {id:"l4",kind:"ذكاء",q:"أي كلمة لا تنتمي للمجموعة؟: مربع، مثلث، دائرة، مكعب",o:["مربع","مثلث","دائرة","مكعب"],a:3,e:"المكعب شكل ثلاثي الأبعاد، بينما البقية أشكال مستوية ثنائية الأبعاد."}
+];
+let STUDY={index:0,score:0,answers:[],finished:false};
+function studyKey(){return "ab_study_"+String(currentUserId||studentSummary?.phone||"student")}
+function studyReadMistakes(){try{return JSON.parse(localStorage.getItem(studyKey()+"_mistakes")||"[]")}catch(e){return []}}
+function studyBankHtml(){
+ const q=STUDY_QUESTIONS[STUDY.index],picked=STUDY.answers[STUDY.index];
+ const progress=Math.round((STUDY.index/STUDY_QUESTIONS.length)*100);
+ return '<div class="sec"><h2>بنك الأسئلة الذكي</h2><span class="chip">'+(STUDY.index+1)+' / '+STUDY_QUESTIONS.length+'</span></div><div class="bar"><i style="width:'+progress+'%"></i></div><div class="card study-question"><div class="sec"><span class="chip">'+esc(q.kind)+'</span><span class="s">سؤال '+(STUDY.index+1)+'</span></div><h3>'+esc(q.q)+'</h3><div class="study-options">'+q.o.map((o,i)=>'<button class="study-option '+(picked===i?(i===q.a?"correct":"wrong"):"")+'" data-act="studyAnswer" data-i="'+i+'" '+(picked!==undefined?"disabled":"")+'><b>'+(i+1)+'</b><span>'+esc(o)+'</span>'+(picked===i?(i===q.a?" ✓":" ✕"):"")+'</button>').join("")+'</div>'+(picked!==undefined?'<div class="study-feedback '+(picked===q.a?"good":"bad")+'"><b>'+(picked===q.a?"إجابة صحيحة!":"الإجابة الصحيحة: "+esc(q.o[q.a]))+'</b><p>'+esc(q.e)+'</p></div>':"")+'<div class="acts">'+(picked!==undefined?'<button class="btn" data-act="studyNext">'+(STUDY.index===STUDY_QUESTIONS.length-1?"عرض النتيجة":"السؤال التالي")+'</button>':"")+'<button class="btn ghost" data-act="studyQuit">إنهاء التدريب</button></div></div>';
+}
+function studyResultHtml(){
+ const wrong=STUDY.answers.map((a,i)=>({q:STUDY_QUESTIONS[i],answer:a})).filter(x=>x.answer!==x.q.a);
+ return '<div class="card study-result"><div class="sec"><h2>نتيجة التدريب</h2><span class="chip ok">اكتمل</span></div><div class="study-score">'+STUDY.score+' / '+STUDY_QUESTIONS.length+'</div><p class="s">أجبت إجابة صحيحة عن '+STUDY.score+' من '+STUDY_QUESTIONS.length+' أسئلة.</p><div class="bar"><i style="width:'+(STUDY.score/STUDY_QUESTIONS.length*100)+'%"></i></div><div class="acts"><button class="btn" data-act="studyRestart">إعادة التدريب</button><button class="btn line" data-act="studyReview">راجع أخطاءك ('+wrong.length+')</button><button class="btn ghost" data-act="close">إغلاق</button></div></div>';
+}
+function studyReviewHtml(){
+ const items=studyReadMistakes();
+ return '<div class="sec"><h2>مراجعة الأخطاء</h2><span class="chip">'+items.length+' سؤال</span></div>'+(items.length?items.slice().reverse().map(x=>'<div class="card study-mistake"><b>'+esc(x.kind)+' · '+esc(x.q)+'</b><p class="s">إجابتك: '+esc(x.yourAnswer)+' · الصحيحة: '+esc(x.correctAnswer)+'</p><p>'+esc(x.explanation)+'</p></div>').join(""):'<div class="card empty">ممتاز! لا توجد أخطاء محفوظة حتى الآن. ابدأ تدريبًا جديدًا.</div>')+'<div class="acts"><button class="btn" data-act="studyRestart">ابدأ تدريبًا جديدًا</button><button class="btn ghost" data-act="close">إغلاق</button></div>';
+}
+function studentDailyTask(x){
+ const key="ab_student_task_"+String(currentUserId||x.phone||"student")+"_"+today();
+ let done=false;try{done=localStorage.getItem(key)==="1"}catch(e){}
+ const abs=(x.recent||[]).filter(a=>!a.p).sort((a,b)=>String(b.d||"").localeCompare(String(a.d||"")));
+ const grades=(x.grades||[]).filter(g=>Number(g.max)>0&&g.status!=="not_attended").slice().sort((a,b)=>(Number(a.score)/Number(a.max))-(Number(b.score)/Number(b.max)));
+ let title="راجع آخر درس درسته اليوم",detail="خصص 15 دقيقة لمراجعة أهم أفكار آخر درس، ثم اكتب 3 نقاط فهمتها.";
+ if(abs.length){title="عوّض درس الغياب";detail="راجع درس حصة "+fmtD(abs[0].d)+" واسأل دكتور أحمد عن أي نقطة غير واضحة."}
+ else if(grades.length){title="قوّي أضعف نقطة عندك";detail="راجع موضوع «"+String(grades[0].title||"آخر تقييم")+"» وحل 5 أسئلة إضافية على نفس الفكرة."}
+ return '<section class="card student-daily-task"><div class="sec"><div><div class="eyebrow">مهمة اليوم</div><h3>'+esc(title)+'</h3></div><span class="chip '+(done?"ok":"warn")+'">'+(done?"مكتملة":"15 دقيقة")+'</span></div><p class="s">'+esc(detail)+'</p><div class="acts">'+(done?'<button class="btn line" disabled>أحسنت! أنجزت مهمة اليوم</button>':'<button class="btn" data-act="studentTaskDone">أنجزت المهمة</button>')+'</div><div class="s" style="margin-top:8px">تتجدد المهمة يوميًا. تسجيل الإنجاز محفوظ على هذا الجهاز.</div></section>';
+}
 function vStudentAccount(){
  if(!studentSummary)return `<div class="card empty"><h3>ملف الطالب غير مربوط</h3><p>تواصل مع المدرّس أو السكرتارية للتأكد من رقم الموبايل المسجل.</p></div>`;
  const x=studentSummary,days=Array.isArray(x.groupDays)?x.groupDays:[],dayNames=["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
@@ -882,7 +921,7 @@ function vStudentAccount(){
  const excellenceScore=gradeAvg!==null&&attendancePct!==null?Math.round(gradeAvg*.7+attendancePct*.3):(gradeAvg!==null?gradeAvg:attendancePct);
  const excellenceLabel=excellenceScore===null?"لسه بنجمع بيانات كفاية":excellenceScore>=90?"ممتاز · على طريق التفوق":excellenceScore>=80?"جيد جدًا · استمر":excellenceScore>=70?"جيد · عندك فرصة تتقدم":excellenceScore>=60?"محتاج تركيز أكتر":"محتاج خطة متابعة";
  const rows=(arr,empty,renderRow)=>arr.length?arr.map(renderRow).join(""):`<div class="card empty">${empty}</div>`;
- return `${teacherHero()}${upcomingVideos("student")}<div class="sec"><h2>بوابة الطالب وولي الأمر</h2><span class="chip ok">عرض بياناتك</span></div>${dailyCard("student")}${studentNotifications(x)}${window.blasyQuestSection?window.blasyQuestSection():""}${supportStudentSection()}${leaderboardSection(true)}
+ return `${teacherHero()}${upcomingVideos("student")}<div class="sec"><h2>بوابة الطالب وولي الأمر</h2><span class="chip ok">عرض بياناتك</span></div>${dailyCard("student")}<div class="card study-entry"><div class="sec"><div><div class="t">📚 بنك الأسئلة والمراجعة</div><div class="s">10 أسئلة كيمياء وذكاء · تصحيح فوري ومراجعة للأخطاء</div></div><span class="chip ok">تفاعلي</span></div><div class="acts"><button class="btn" data-act="studyOpen">ابدأ التدريب</button><button class="btn line" data-act="studyReview">مراجعة أخطائي</button></div></div>${studentDailyTask(x)}${studentNotifications(x)}${window.blasyQuestSection?window.blasyQuestSection():""}${supportStudentSection()}${leaderboardSection(true)}
  <div class="card" style="border:1px solid var(--accent);background:linear-gradient(135deg,var(--surface),var(--accent-soft))"><div class="sec"><div><h3>مؤشر التفوق</h3><div class="s">مؤشر إرشادي من الدرجات والحضور، وليس درجة امتحان</div></div><b class="mono" style="font-size:25px">${excellenceScore===null?"—":excellenceScore+"%"}</b></div><div class="bar" style="margin:10px 0"><i style="width:${excellenceScore===null?0:Math.max(0,Math.min(100,excellenceScore))}%"></i></div><div class="t">${excellenceLabel}</div><div class="s" style="margin-top:5px">متوسط الدرجات: ${gradeAvg===null?"لا توجد درجات":gradeAvg+"%"} · الحضور: ${attendancePct===null?"لا توجد بيانات":attendancePct+"%"}</div></div>
  <div class="card" style="border:1px solid var(--accent);background:linear-gradient(135deg,var(--surface),var(--accent-soft))"><div style="display:flex;justify-content:space-between;gap:10px;align-items:center"><div><div class="t">🧪 AB Chemistry Universe</div><div class="s">معملك الافتراضي الذكي · تجارب تفاعلية وتقييم فوري</div></div><button class="btn" data-act="labOpen">افتح المعمل</button></div></div>
  ${card({name:x.name,group:x.group,present:x.present,total:x.total,attPct:x.attPct,fee:x.fee,paid:x.paidCurrentMonth,avg:gradeAvg,recent:att.slice(0,10).map(a=>({d:a.date,p:a.present})) ,grades:grades.slice(0,10)})}
@@ -1029,6 +1068,13 @@ async function chemSend(){
 }
 /* ---------- actions ---------- */
 const A={
+  studyOpen:()=>{if(userRole!=="student")return;STUDY={index:0,score:0,answers:[],finished:false};openSheet(studyBankHtml())},
+  studyAnswer:d=>{if(userRole!=="student"||STUDY.answers[STUDY.index]!==undefined)return;const i=Number(d.i);if(!Number.isInteger(i)||i<0||i>3)return;const q=STUDY_QUESTIONS[STUDY.index];STUDY.answers[STUDY.index]=i;if(i===q.a)STUDY.score++;openSheet(studyBankHtml())},
+  studyNext:()=>{if(STUDY.answers[STUDY.index]===undefined)return;if(STUDY.index<STUDY_QUESTIONS.length-1){STUDY.index++;openSheet(studyBankHtml());return}STUDY.finished=true;const wrong=STUDY.answers.map((a,i)=>({q:STUDY_QUESTIONS[i],answer:a})).filter(x=>x.answer!==x.q.a).map(x=>({kind:x.q.kind,q:x.q.q,yourAnswer:x.q.o[x.answer],correctAnswer:x.q.o[x.q.a],explanation:x.q.e,date:today()}));try{const old=studyReadMistakes();localStorage.setItem(studyKey()+"_mistakes",JSON.stringify([...old,...wrong].slice(-100)))}catch(e){toast("تعذّر حفظ سجل الأخطاء على هذا الجهاز")}openSheet(studyResultHtml())},
+  studyReview:()=>{if(userRole!=="student")return;openSheet(studyReviewHtml())},
+  studyRestart:()=>{if(userRole!=="student")return;STUDY={index:0,score:0,answers:[],finished:false};openSheet(studyBankHtml())},
+  studyQuit:()=>closeSheet(),
+  studentTaskDone:()=>{if(userRole!=="student"||!studentSummary)return;const key="ab_student_task_"+String(currentUserId||studentSummary.phone||"student")+"_"+today();try{localStorage.setItem(key,"1")}catch(e){return toast("تعذّر حفظ الإنجاز على هذا الجهاز")}render();toast("برافو! تم تسجيل إنجاز مهمة اليوم 🌟")},
   supportNew:()=>{if(userRole!=="student")return;openSheet('<h2>احكي المشكلة لدكتور بلاسي</h2><div class="field"><label for="supportSubject">عنوان المشكلة</label><input id="supportSubject" maxlength="120" placeholder="مثال: مشكلة في الدخول"></div><div class="field"><label for="supportBody">اشرح المشكلة</label><textarea id="supportBody" rows="5" maxlength="5000" placeholder="اكتب المشكلة بالتفصيل..."></textarea></div><div class="acts"><button class="btn" data-act="supportCreate">إرسال</button><button class="btn line" data-act="close">إلغاء</button></div>')},
   supportCreate:async()=>{if(userRole!=="student")return toast("الخدمة للطلاب فقط");const body=val("supportBody"),subject=val("supportSubject")||"مشكلة أو استفسار";if(!body.trim())return toast("اكتب المشكلة");const client=window.ABCloud?.client;if(!client||!currentUserId)return toast("الحساب غير جاهز");try{const {data:ticketId,error}=await client.rpc("create_student_support_ticket",{p_subject:subject,p_body:body.trim()});if(error)throw error;await loadSupportData();const push=await sendDevicePush({audience:"support_teacher",event:"support_new",ticket_id:ticketId});closeSheet();render();toast(push?.sent>0?"وصلت المشكلة لدكتور بلاسي وتم تنبيهه":"وصلت المشكلة لدكتور بلاسي بنجاح")}catch(e){console.error("support create failed",e);toast("تعذّر إرسال المشكلة: "+(e.message||"حاول مرة أخرى"))}},
   supportOpen:async d=>{await loadSupportData();const t=supportTickets.find(x=>x.id===d.id);if(t)openSheet(supportThreadHtml(t))},

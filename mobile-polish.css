@@ -1,0 +1,42 @@
+/* AB Academy — mobile accessibility polish (phase 1) */
+:root{--ab-tap-min:44px}
+button,.btn,.tab,.seg button,[role="button"]{min-height:var(--ab-tap-min)}
+input,select,textarea{font-size:16px;min-height:var(--ab-tap-min)}
+.field input,.field select,.field textarea,.search{padding:12px 13px}
+.btn{padding:11px 17px}
+.tab{padding:11px 3px 9px;line-height:1.35}
+.card,.row,.stat{scroll-margin-block:12px}
+button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:360px){
+  body{font-size:15px}
+  #app{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .top h1{font-size:18px}
+  .tab{font-size:12px;padding-inline:1px}
+  .btn{max-width:100%;white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+.student-daily-task{border:1px solid var(--accent);background:linear-gradient(135deg,var(--surface),var(--accent-soft));padding:16px}
+.student-daily-task h3{margin:3px 0 0;font-size:17px;line-height:1.6}
+.student-daily-task p{line-height:1.9;margin:8px 0 12px}
+.student-daily-task .acts{margin-top:8px}
+
+.study-entry{border:1px solid var(--accent);background:linear-gradient(135deg,var(--surface),var(--accent-soft));padding:15px}
+.study-entry .t{font-size:17px;font-weight:800}
+.study-question h3{font-size:18px;line-height:1.8;margin:12px 0 18px}
+.study-options{display:grid;gap:9px;margin:12px 0}
+.study-option{display:flex;align-items:center;gap:11px;text-align:right;width:100%;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--surface);color:var(--fg);font:inherit;min-height:52px}
+.study-option b{display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:9px;background:var(--surface-2,var(--accent-soft))}
+.study-option.correct{border-color:var(--ok);background:var(--ok-soft,var(--accent-soft))}
+.study-option.wrong{border-color:var(--bad);background:var(--bad-soft,var(--surface))}
+.study-option:disabled{opacity:1}
+.study-feedback{padding:12px;border-radius:12px;margin:12px 0;line-height:1.8}
+.study-feedback p{margin:5px 0 0}
+.study-feedback.good{background:var(--accent-soft);border:1px solid var(--accent)}
+.study-feedback.bad{background:var(--surface-2,var(--surface));border:1px solid var(--bad)}
+.study-score{font-size:42px;font-weight:900;text-align:center;margin:18px 0}
+.study-mistake{line-height:1.85}
+.study-mistake p{margin:7px 0}
