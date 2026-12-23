@@ -6,6 +6,7 @@
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const client=()=>window.ABCloud?.client;
   async function load(){
+    if(typeof demoMode!=="undefined"&&demoMode)return;
     const c=client();
     if(!c||typeof userRole==="undefined"||userRole!=="student")return;
     state.loading=true;state.error="";
@@ -47,6 +48,7 @@
     openSheet(html);
   }
   async function submit(){
+    if(typeof demoMode!=="undefined"&&demoMode)return toast("مغامرة بلاسي التنافسية غير متاحة في الحساب الاستعراضي");
     if(state.busy)return;
     const d=state.data,c=client();if(!d?.questions?.length||!c)return;
     const answers={};
@@ -75,7 +77,7 @@
   window.blasyQuestSection=section;
   window.blasyQuestLoad=load;
   window.addEventListener("ab-student-ready",()=>load());
-  window.addEventListener("focus",()=>{if(typeof userRole!=="undefined"&&userRole==="student")load()});
-  setInterval(()=>{if(typeof userRole!=="undefined"&&userRole==="student"&&document.visibilityState==="visible")load()},60000);
-  if(typeof userRole!=="undefined"&&userRole==="student")load();
+  window.addEventListener("focus",()=>{if(typeof userRole!=="undefined"&&userRole==="student"&&!(typeof demoMode!=="undefined"&&demoMode))load()});
+  setInterval(()=>{if(typeof userRole!=="undefined"&&userRole==="student"&&!(typeof demoMode!=="undefined"&&demoMode)&&document.visibilityState==="visible")load()},60000);
+  if(typeof userRole!=="undefined"&&userRole==="student"&&!(typeof demoMode!=="undefined"&&demoMode))load();
 })();
