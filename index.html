@@ -1279,9 +1279,9 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden
 function showLogin(message="") {
   demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;userRole="";currentUserId=null;currentAcademyId=null;studentSummary=null;db=null;$("#tabs").hidden=true;$("#abLogout").hidden=true;$("#abPushToggle").hidden=true;
   $("#main").innerHTML=`<section class="login-shell">
-  <div class="login-intro"><span class="login-kicker">أهلاً بيك في</span><h2>AB Academy</h2><p class="s">سجّل دخولك لمتابعة الأكاديمية من مكان واحد.</p></div>
+  <div class="login-intro"><span class="login-kicker">مرحباً بعودتك</span><h2>تسجيل الدخول</h2><p class="s">سجّل دخولك لمتابعة الأكاديمية من مكان واحد.</p></div>
   <a class="talentova-promo" href="https://www.talentova.ai/pricing?ref=ab-academy" target="_blank" rel="noopener" aria-label="خصم خاص لعملاء AB Academy على كورسات Talentova">
-    <span class="talentova-promo-copy"><span class="talentova-promo-brand"><span class="talentova-symbol" aria-hidden="true">t</span><span class="talentova-wordmark">talentova</span></span><span class="talentova-promo-sub">إحدى شركات Talentova</span></span>
+    <span class="talentova-promo-copy"><span class="talentova-promo-brand"><span class="talentova-symbol" aria-hidden="true">t</span><span class="talentova-wordmark">talentova</span></span><span class="talentova-promo-sub">كورسات Talentova</span></span>
     <span class="talentova-promo-offer"><span class="talentova-offer-label">ميزة لعملاء الأكاديمية</span><strong>خصم خاص</strong><span class="talentova-offer-arrow" aria-hidden="true">←</span></span>
   </a>
   ${message?`<p class="s login-error" role="alert">${esc(message)}</p>`:""}
