@@ -471,3 +471,29 @@ body{padding-right:calc(max(16px,env(safe-area-inset-right,0px)) + 78px)}
 @media(max-width:370px){body{padding-right:calc(max(12px,env(safe-area-inset-right,0px)) + 68px)}.tabs{width:66px;padding-inline:4px}.tab{min-height:54px;font-size:9px}.tab-icon{font-size:18px}#app{max-width:none}}
 @media(min-width:900px){body{padding-right:calc(max(16px,env(safe-area-inset-right,0px)) + 88px)}.tabs{width:84px}.tab{min-height:64px;font-size:11px}}
 @media(prefers-reduced-motion:no-preference){.tab{transition:background .18s ease,color .18s ease,border-color .18s ease}}
+
+
+/* Sidebar usability correction: reclaim content width and pin logout inside the rail. */
+html,body{width:100%;min-width:0;margin:0}
+body{padding-right:62px!important;padding-left:0!important}
+#app{width:100%!important;max-width:none!important;margin:0!important;padding:0 12px 28px 12px!important;min-width:0}
+#main{width:100%;max-width:none;min-width:0}
+.tabs{inset:0 0 0 auto!important;width:58px!important;padding:calc(env(safe-area-inset-top,0px) + 8px) 4px 76px!important;justify-content:flex-start!important}
+.tabs-in{height:100%;justify-content:flex-start!important;gap:5px!important;overflow-y:auto;overscroll-behavior:contain;padding:4px 0}
+.tab{min-height:52px!important;padding:5px 1px!important;font-size:9px!important;gap:3px!important}
+.tab-icon{font-size:18px!important;min-height:19px!important}
+.tab-label{font-size:9px!important;line-height:1.15!important;overflow-wrap:normal!important;word-break:normal!important}
+#abLogout[hidden]{display:none!important}
+#abLogout:not([hidden]){position:fixed!important;z-index:32!important;right:4px!important;bottom:8px!important;width:50px!important;min-width:0!important;min-height:56px!important;height:auto!important;padding:5px 3px!important;display:flex!important;align-items:center!important;justify-content:center!important;white-space:normal!important;text-align:center!important;font:700 10px/1.25 var(--font-arabic)!important;border-radius:12px!important;box-shadow:0 4px 14px rgba(0,0,0,.16)!important}
+@media(min-width:700px){
+ body{padding-right:72px!important}
+ #app{padding-inline:clamp(18px,2.4vw,36px)!important}
+ .tabs{width:66px!important}
+ #abLogout:not([hidden]){right:8px!important;width:50px!important}
+}
+@media(max-width:370px){
+ body{padding-right:56px!important}
+ .tabs{width:52px!important}
+ #app{padding-inline:8px!important}
+ #abLogout:not([hidden]){right:2px!important;width:46px!important;font-size:9px!important}
+}
