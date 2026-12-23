@@ -904,10 +904,10 @@ function studyReviewHtml(){
 function studentDailyTask(x){
  const key="ab_student_task_"+String(currentUserId||x.phone||"student")+"_"+today();
  let done=false;try{done=localStorage.getItem(key)==="1"}catch(e){}
- const abs=(x.attendance||[]).filter(a=>!a.present).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||"")));
+ const abs=(x.recent||[]).filter(a=>!a.p).sort((a,b)=>String(b.d||"").localeCompare(String(a.d||"")));
  const grades=(x.grades||[]).filter(g=>Number(g.max)>0&&g.status!=="not_attended").slice().sort((a,b)=>(Number(a.score)/Number(a.max))-(Number(b.score)/Number(b.max)));
  let title="راجع آخر درس درسته اليوم",detail="خصص 15 دقيقة لمراجعة أهم أفكار آخر درس، ثم اكتب 3 نقاط فهمتها.";
- if(abs.length){title="عوّض درس الغياب";detail="راجع درس حصة "+fmtD(abs[0].date)+" واسأل دكتور أحمد عن أي نقطة غير واضحة."}
+ if(abs.length){title="عوّض درس الغياب";detail="راجع درس حصة "+fmtD(abs[0].d)+" واسأل دكتور أحمد عن أي نقطة غير واضحة."}
  else if(grades.length){title="قوّي أضعف نقطة عندك";detail="راجع موضوع «"+String(grades[0].title||"آخر تقييم")+"» وحل 5 أسئلة إضافية على نفس الفكرة."}
  return '<section class="card student-daily-task"><div class="sec"><div><div class="eyebrow">مهمة اليوم</div><h3>'+esc(title)+'</h3></div><span class="chip '+(done?"ok":"warn")+'">'+(done?"مكتملة":"15 دقيقة")+'</span></div><p class="s">'+esc(detail)+'</p><div class="acts">'+(done?'<button class="btn line" disabled>أحسنت! أنجزت مهمة اليوم</button>':'<button class="btn" data-act="studentTaskDone">أنجزت المهمة</button>')+'</div><div class="s" style="margin-top:8px">تتجدد المهمة يوميًا. تسجيل الإنجاز محفوظ على هذا الجهاز.</div></section>';
 }
