@@ -1,0 +1,20 @@
+/* AB Academy — mobile accessibility polish (phase 1) */
+:root{--ab-tap-min:44px}
+button,.btn,.tab,.seg button,[role="button"]{min-height:var(--ab-tap-min)}
+input,select,textarea{font-size:16px;min-height:var(--ab-tap-min)}
+.field input,.field select,.field textarea,.search{padding:12px 13px}
+.btn{padding:11px 17px}
+.tab{padding:11px 3px 9px;line-height:1.35}
+.card,.row,.stat{scroll-margin-block:12px}
+button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:360px){
+  body{font-size:15px}
+  #app{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .top h1{font-size:18px}
+  .tab{font-size:12px;padding-inline:1px}
+  .btn{max-width:100%;white-space:normal}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
