@@ -361,6 +361,24 @@ h1,h2,h3,h4,.display{font-family:var(--font-display);font-weight:800;letter-spac
 .discount-line .chip--gold{flex:none}
 
 
+
+/* Keyboard and high-contrast accessibility */
+:where(a,button,input,select,textarea,[tabindex]:not([tabindex="-1"]),[role="button"]):focus-visible{
+  outline:3px solid var(--accent-light);
+  outline-offset:3px;
+}
+:where(button,a,[role="button"]){-webkit-tap-highlight-color:transparent}
+:where(input,select,textarea):disabled,
+:where(button):disabled{
+  cursor:not-allowed;
+  opacity:.58;
+}
+@media(forced-colors:active){
+  :where(a,button,input,select,textarea,[tabindex]:not([tabindex="-1"]),[role="button"]):focus-visible{
+    outline:2px solid Highlight;
+  }
+}
+
 /* Final staging consistency pass: keep the app phone-first and theme legacy cards */
 #app{max-width:640px}
 .profile-welcome,.secretary-profile,.daily-card,.lab-live-result{
