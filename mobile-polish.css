@@ -90,3 +90,16 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){
  .btn,.seg button,.library-filter,.study-option,.tab{transition:none}
 }
+
+
+/* Secretary desk — fast, clear daily workflows */
+.secretary-quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:10px 0 18px}
+.secretary-quick>.btn{min-height:58px;white-space:normal;line-height:1.45;padding:12px 10px;font-size:14px}
+.secretary-quick>.btn:first-child{grid-column:1/-1;min-height:64px;font-size:16px}
+#eList .row{gap:10px;padding:12px 10px;border-radius:14px}
+#eList [data-sc]{width:92px;min-height:48px;flex:0 0 92px;text-align:center;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+#eList [data-na]{width:20px;height:20px;vertical-align:middle}
+#eList [data-recitation-absence]{display:flex;align-items:center;gap:6px}
+#sheet [data-act="exSave"],#main [data-act="attSave"]{min-height:54px;font-size:16px;font-weight:900}
+#main .secretary-quick .btn:disabled,#sheet .btn:disabled{opacity:.72;cursor:wait}
+@media(max-width:360px){.secretary-quick{grid-template-columns:1fr}.secretary-quick>.btn:first-child{grid-column:auto}}
