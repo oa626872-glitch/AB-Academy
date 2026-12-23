@@ -31,20 +31,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800;900&family=Figtree:wght@400;500;600;700;800&family=Cairo:wght@400;600;700;800;900&display=swap">
 <style>
 /* Layout: one-column phone app. Sticky header, scrolling view, fixed bottom tab bar, bottom sheet for forms. */
-:root{
-  --bg:#f3f6f6; --surface:#ffffff; --fg:#10201f; --muted:#5b6e6c; --line:#dbe4e3;
-  --accent:#0b7a75; --accent-soft:#d9efed; --accent-fg:#ffffff;
-  --ok:#17803d; --ok-soft:#dcf3e4; --bad:#c2410c; --bad-soft:#fde6da; --warn:#a16207; --warn-soft:#fbefc9;
-  --font-display:"Cairo","Tajawal",system-ui,sans-serif; --font-body:"Tajawal","Cairo",system-ui,sans-serif;
-}
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --bg:#0d1716; --surface:#152221; --fg:#e6f1f0; --muted:#97aeab; --line:#263938;
-  --accent:#3fc1b9; --accent-soft:#16403e; --accent-fg:#06201e;
-  --ok:#5fd68a; --ok-soft:#173b26; --bad:#ff9a6b; --bad-soft:#442114; --warn:#f1c35a; --warn-soft:#3f3112; color-scheme:dark}}
-:root[data-theme="dark"]{
-  --bg:#0d1716; --surface:#152221; --fg:#e6f1f0; --muted:#97aeab; --line:#263938;
-  --accent:#3fc1b9; --accent-soft:#16403e; --accent-fg:#06201e;
-  --ok:#5fd68a; --ok-soft:#173b26; --bad:#ff9a6b; --bad-soft:#442114; --warn:#f1c35a; --warn-soft:#3f3112; color-scheme:dark}
+/* All brand and theme tokens are centralized in ab-talentova-theme.css. */
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.55;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
