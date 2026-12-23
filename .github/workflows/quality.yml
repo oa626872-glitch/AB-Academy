@@ -65,3 +65,8 @@ jobs:
           grep -q 'b.dataset.busy==="1"' index.html
           grep -q 'const CACHE="ab-academy-55"' sw.js
           echo "Required app assets and recent student features are present."
+
+          grep -q 'id="toolsDock"' index.html
+          grep -q 'id="toolsDockToggle"' index.html
+          grep -q 'id="toolsDockMenu"' index.html
+          grep -q 'toolsDockToggle' index.html
