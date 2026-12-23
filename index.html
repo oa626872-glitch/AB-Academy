@@ -255,7 +255,7 @@ window.__abInitCloud=function(){
    return()=>{active=false;clearTimeout(timer);client.removeChannel(channel)};
   }
  });
- window.ABAcademyDB={doc,collection,
+ window.ABAcademyDB={doc,collection,invalidateContext(){academyContextCache=null;academyContextAt=0},
   async setMany(name,items){if(!items.length)return;const ctx=await academyContext();const rows=items.map(item=>({owner_id:ctx.ownerId,collection:name,id:String(item.id),data:item.data}));const {error}=await client.from("records").upsert(rows,{onConflict:"owner_id,collection,id"});if(error)throw error},
   async deleteMany(name,ids){if(!ids.length)return;const ctx=await academyContext();const {error}=await client.from("records").delete().eq("owner_id",ctx.ownerId).eq("collection",name).in("id",ids);if(error)throw error},
   async exportData(){
@@ -953,7 +953,7 @@ function render(){
   if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>سجّل الدخول ببريد المدرّس لفتح الأكاديمية.</p></div>`;return}
   if(!teacher){M.innerHTML=userRole==="student"?vStudentAccount():(demoMode&&demoRole==="student"?vDemoStudent():vGuest());return}
   $("#tabs").hidden=false;
-  const visibleTabs=userRole==="secretary"?[...TABS.filter(([k])=>k!=="por"),["abs","الغياب"]]:userRole==="teacher"?[...TABS,["support","دعم الطلاب"]]:TABS;
+  const visibleTabs=userRole==="secretary"?[...TABS.filter(([k])=>k!=="por"),["att","الحضور"],["abs","الغياب"]]:userRole==="teacher"?[...TABS,["support","دعم الطلاب"]]:TABS;
   if(userRole==="secretary"&&U.tab==="por")U.tab="home";
   $("#tabs .tabs-in").innerHTML=visibleTabs.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}">${l}</button>`).join("")+(userRole==="teacher"?`<button class="tab" data-act="accountNew">الحسابات</button>`:"");
   const expectedReady=userRole==="teacher"?7:6;
@@ -1293,6 +1293,7 @@ async function bootCloudAuth(){
  if(!client||cloudAuthBound)return;
  cloudAuthBound=true;
  client.auth.onAuthStateChange((event,newSession)=>{
+  if(event==="SIGNED_IN"||event==="SIGNED_OUT")window.ABAcademyDB?.invalidateContext?.();
   if(demoMode)return;
   if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED"){if(newSession)loadCloudData();}
   if(event==="SIGNED_OUT")showLogin("انتهت الجلسة. سجّل الدخول مرة أخرى.");
