@@ -1,0 +1,63 @@
+name: AB Academy staging validation
+
+on:
+  push:
+    branches:
+      - staging/talentova-visual-layer
+  pull_request:
+    branches:
+      - staging/phase-1
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out staging branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
+      - name: Validate app scripts, styles, and theme contract
+        run: |
+          node <<'NODE'
+          const fs = require('node:fs');
+          const html = fs.readFileSync('index.html', 'utf8');
+          const theme = fs.readFileSync('ab-talentova-theme.css', 'utf8');
+          const sw = fs.readFileSync('sw.js', 'utf8');
+          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
+            .map(m => m[1]).filter(s => s.trim());
+          if (!scripts.length) throw new Error('No inline application scripts found');
+          scripts.forEach((source, i) => {
+            try { new Function(source); }
+            catch (error) { throw new Error(`Inline script ${i + 1} failed syntax validation: ${error.message}`); }
+          });
+          const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)]
+            .map(m => m[1]).concat(theme);
+          for (const [i, css] of styles.entries()) {
+            if ((css.match(/{/g) || []).length !== (css.match(/}/g) || []).length)
+              throw new Error(`CSS block ${i + 1} has unbalanced braces`);
+          }
+          const combined = html + theme;
+          for (const token of ['#f3f6f6', '#10201f', '#5b6e6c', '#dbe4e3']) {
+            if (combined.toLowerCase().includes(token)) throw new Error(`Legacy palette token remains: ${token}`);
+          }
+          if (/tajawal/i.test(combined)) throw new Error('Legacy Tajawal font reference remains');
+          for (const required of ['--bg:#0F0A2E', '#app{max-width:640px}', '#app[dir="rtl"]', '.talentova-lockup', '.discount-line']) {
+            if (!theme.includes(required)) throw new Error(`Missing required theme rule/token: ${required}`);
+          }
+          const embeddedStyles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)].map(m => m[1]);
+          const declarations = embeddedStyles.flatMap(block =>
+            [...block.matchAll(/(?:^|[;{])\s*[-\w]+\s*:\s*([^;{}]+)/g)].map(m => m[1])
+          );
+          if (declarations.some(value => /(?<![-\w])-?\d+(?:\.\d+)?px\b|#[0-9a-f]{3,8}\b/i.test(value)))
+            throw new Error('Embedded CSS contains a hardcoded size or color; use theme tokens');
+          const inlineStyles = [...html.matchAll(/\sstyle\s*=\s*(["'])(.*?)\1/gi)].map(m => m[2]);
+          if (inlineStyles.some(style => /-?\d+(?:\.\d+)?px|#[0-9a-f]{3,8}\b/i.test(style)))
+            throw new Error('Inline style contains a hardcoded size or color; use theme tokens');
+          if (!html.includes('ab-talentova-theme.css?v=4')) throw new Error('HTML does not load the current versioned theme stylesheet');
+          if (!sw.includes('./ab-talentova-theme.css?v=4')) throw new Error('Service worker does not precache the versioned theme stylesheet');
+          console.log(`Validated ${scripts.length} inline scripts and ${styles.length} CSS blocks.`);
+          NODE
