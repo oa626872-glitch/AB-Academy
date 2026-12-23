@@ -393,7 +393,7 @@ function reportText(x){
   L.push(x.total?"الحضور: "+x.present+" من "+x.total+" حصة ("+x.attPct+"%)":"الحضور: لم تُسجَّل حصص بعد");
   if(x.avg!=null){L.push("متوسط الدرجات: "+x.avg+"%");x.grades.filter(g=>g.status!=="not_attended").slice(0,5).forEach(g=>L.push("• "+g.title+": "+g.score+"/"+g.max))}
   if(x.fee&&userRole!=="secretary")L.push("مصاريف الشهر: "+(x.paid?"مدفوعة":"لم تُدفع بعد"));
-  L.push("AB Academy");return L.join("\n");
+  L.push("AB Academy — إحدى شركات تالنتوفا");return L.join("\n");
 }
 function card(x){
   return `<div class="card"><div class="t" style="font-size:18px">${esc(x.name)}</div><div class="s">${esc(x.group||"بدون مجموعة")}</div>
@@ -922,7 +922,7 @@ function vStudentAccount(){
 function vGuest(){
   return `<div class="card"><div class="t">متابعة الطالب</div><p class="s" style="margin:4px 0 10px">ادخل كود المتابعة اللي استلمته من المدرس.</p>
   <div style="display:flex;gap:8px"><input class="search" id="gCode" dir="ltr" placeholder="مثال: k7m2xa" autocomplete="off" autocapitalize="none"><button class="btn" data-act="gLook">عرض</button></div>
-  ${portalMsg?`<p class="s" style="margin:8px 0 0;color:var(--bad)">${esc(portalMsg)}</p>`:""}</div>${portalDoc?card(portalDoc)+`<div class="s">آخر تحديث: ${esc(fmtD(portalDoc.updated))}</div>`:""}`;
+  ${portalMsg?`<p class="s" style="margin:8px 0 0;color:var(--bad)">${esc(portalMsg)}</p>`:""}</div>${portalDoc?card(portalDoc)+`<div class="s">آخر تحديث: ${esc(fmtD(portalDoc.updated))}</div>`:""}<a class="talentova-lockup" href="https://talentova.ai" target="_blank" rel="noopener">AB Academy — إحدى شركات <span class="brand">تالنتوفا</span></a><a class="discount-line" href="https://www.talentova.ai/pricing?ref=ab-academy" target="_blank" rel="noopener"><span class="chip chip--gold">خصم خاص</span> لعملاء AB Academy على كورسات تالنتوفا</a>`;
 }
 
 /* ---------- render ---------- */
