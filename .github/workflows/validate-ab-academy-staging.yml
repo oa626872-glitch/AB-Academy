@@ -48,8 +48,8 @@ jobs:
           for (const required of ['--bg:#0F0A2E', '#app{max-width:640px}', '#app[dir="rtl"]', '.talentova-lockup', '.discount-line']) {
             if (!theme.includes(required)) throw new Error(`Missing required theme rule/token: ${required}`);
           }
-          const inlineStyles = [...html.matchAll(/\\sstyle\\s*=\\s*(["'])(.*?)\\1/gi)].map(m => m[2]);
-          if (inlineStyles.some(style => /-?\\d+(?:\\.\\d+)?px|#[0-9a-f]{3,8}\\b/i.test(style)))
+          const inlineStyles = [...html.matchAll(/\sstyle\s*=\s*(["'])(.*?)\1/gi)].map(m => m[2]);
+          if (inlineStyles.some(style => /-?\d+(?:\.\d+)?px|#[0-9a-f]{3,8}\b/i.test(style)))
             throw new Error('Inline style contains a hardcoded size or color; use theme tokens');
           if (!html.includes('ab-talentova-theme.css?v=4')) throw new Error('HTML does not load the current versioned theme stylesheet');
           if (!sw.includes('./ab-talentova-theme.css?v=4')) throw new Error('Service worker does not precache the versioned theme stylesheet');
