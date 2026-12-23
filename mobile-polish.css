@@ -18,3 +18,8 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+.student-daily-task{border:1px solid var(--accent);background:linear-gradient(135deg,var(--surface),var(--accent-soft));padding:16px}
+.student-daily-task h3{margin:3px 0 0;font-size:17px;line-height:1.6}
+.student-daily-task p{line-height:1.9;margin:8px 0 12px}
+.student-daily-task .acts{margin-top:8px}
