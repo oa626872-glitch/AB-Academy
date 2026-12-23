@@ -24,7 +24,7 @@
 .lab-real-details p{line-height:1.8}
 @media(max-width:390px){.lab-material-grid{grid-template-columns:1fr}.lab-equation div{font-size:12px}}
 </style><script src="./lab3d.js" defer></script><script src="./blasy-quest.js?v=2" defer></script><style>@media print{body{background:#fff!important;color:#000!important;padding:0!important}#tabs,.top,#labFab,#libraryFab,#chemFab,#questFab,.acts,.btn{display:none!important}#app{max-width:none!important;padding:0!important}.card,.stat{break-inside:avoid;border:1px solid #bbb!important;box-shadow:none!important;background:#fff!important;color:#000!important}.daily-absence-card{break-inside:avoid}.s{color:#333!important}.view{gap:8px}}</style><link rel="stylesheet" href="./mobile-polish.css?v=1">
-<link rel="stylesheet" href="./ab-talentova-theme.css?v=3">
+<link rel="stylesheet" href="./ab-talentova-theme.css?v=4">
 </head><body>
 <title>إدارة AB Academy</title>
 <meta name="claude:search" content="تطبيق عربي على الموبايل لمدرس كيمياء لتنظيم الحصص والمجموعات، تسجيل حضور وغياب الطلاب، الدرجات والامتحانات، مصاريف الشهر، وتقارير لأولياء الأمور. فيه بوابة يدخلها الطالب أو ولي الأمر بكود المتابعة. شبيه بتطبيقات إدارة السناتر والدروس الخصوصية.">
@@ -365,7 +365,7 @@ function askPushChoice(){
   if(localStorage.getItem(key)||document.getElementById("abPushWelcome"))return;
   const layer=document.createElement("div");layer.id="abPushWelcome";layer.dir="rtl";layer.lang="ar";
   layer.style.cssText="position:fixed;inset:0;z-index:99999;background:#0009;display:grid;place-items:center;padding:20px";
-  layer.innerHTML='<section style="width:min(100%,var(--content-narrow));background:var(--card,#fff);color:var(--text,#111);border-radius:var(--px-20);padding:var(--px-24);text-align:center;box-shadow:0 var(--px-18) var(--px-60) var(--shadow-inline-color)"><div style="font-size:var(--px-30);margin-bottom:var(--px-8)">🔔</div><h2 style="margin:0 0 var(--px-10)">إشعارات AB Academy</h2><p style="line-height:1.8;margin:0 0 var(--px-20)">هل تريد أن تصلك إشعارات الأكاديمية على جهازك، حتى عندما لا يكون التطبيق مفتوحًا؟</p><div style="display:flex;gap:var(--px-10)"><button type="button" id="abPushYes" class="btn" style="flex:1">أيوه، فعّل الإشعارات</button><button type="button" id="abPushNo" class="btn ghost" style="flex:1">لا، شكرًا</button></div></section>';
+  layer.innerHTML='<section style="width:min(100%,var(--content-narrow));background:var(--surface);color:var(--fg);border-radius:var(--px-20);padding:var(--px-24);text-align:center;box-shadow:0 var(--px-18) var(--px-60) var(--shadow-inline-color)"><div style="font-size:var(--px-30);margin-bottom:var(--px-8)">🔔</div><h2 style="margin:0 0 var(--px-10)">إشعارات AB Academy</h2><p style="line-height:1.8;margin:0 0 var(--px-20)">هل تريد أن تصلك إشعارات الأكاديمية على جهازك، حتى عندما لا يكون التطبيق مفتوحًا؟</p><div style="display:flex;gap:var(--px-10)"><button type="button" id="abPushYes" class="btn" style="flex:1">أيوه، فعّل الإشعارات</button><button type="button" id="abPushNo" class="btn ghost" style="flex:1">لا، شكرًا</button></div></section>';
   document.body.appendChild(layer);
   layer.querySelector("#abPushYes").addEventListener("click",async()=>{layer.remove();const enabled=await toggleDeviceNotifications();if(enabled)localStorage.setItem(key,"yes")});
   layer.querySelector("#abPushNo").addEventListener("click",()=>{localStorage.setItem(key,"no");layer.remove()});
