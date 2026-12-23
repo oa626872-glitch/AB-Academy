@@ -1278,22 +1278,31 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden
 /* ---------- cloud authentication and boot ---------- */
 function showLogin(message="") {
   demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;userRole="";currentUserId=null;currentAcademyId=null;studentSummary=null;db=null;$("#tabs").hidden=true;$("#abLogout").hidden=true;$("#abPushToggle").hidden=true;
-  $("#main").innerHTML=`<div class="card"><h2>تسجيل الدخول إلى AB Academy</h2><p class="s">اكتب رقم الموبايل وكلمة المرور. لا تحتاج إلى بريد إلكتروني.</p><a class="discount-line login-discount" href="https://www.talentova.ai/pricing?ref=ab-academy" target="_blank" rel="noopener"><span class="chip chip--gold">خصم خاص</span> لعملاء AB Academy على كورسات تالنتوفا</a>
-  ${message?`<p class="s" style="color:var(--bad)">${esc(message)}</p>`:""}
-  <form id="abAuthForm">
+  $("#main").innerHTML=`<section class="login-shell">
+  <div class="login-intro"><span class="login-kicker">أهلاً بيك في</span><h2>AB Academy</h2><p class="s">سجّل دخولك لمتابعة الأكاديمية من مكان واحد.</p></div>
+  <a class="talentova-promo" href="https://www.talentova.ai/pricing?ref=ab-academy" target="_blank" rel="noopener" aria-label="خصم خاص لعملاء AB Academy على كورسات Talentova">
+    <span class="talentova-promo-copy"><span class="talentova-promo-brand"><span class="talentova-symbol" aria-hidden="true">t</span><span class="talentova-wordmark">talentova</span></span><span class="talentova-promo-sub">إحدى شركات Talentova</span></span>
+    <span class="talentova-promo-offer"><span class="talentova-offer-label">ميزة لعملاء الأكاديمية</span><strong>خصم خاص</strong><span class="talentova-offer-arrow" aria-hidden="true">←</span></span>
+  </a>
+  ${message?`<p class="s login-error" role="alert">${esc(message)}</p>`:""}
+  <form id="abAuthForm" class="login-form">
   <div class="field" id="abNameWrap" hidden><label for="abName">اسم المدرّس</label><input id="abName" autocomplete="name" placeholder="اسم المدرّس"></div>
-  <div class="field"><label for="abPhone">رقم الموبايل</label><input id="abPhone" type="text" inputmode="text" dir="ltr" required autocomplete="username" placeholder="رقم الموبايل أو اسم حساب العرض" ></div>
+  <div class="field"><label for="abPhone">رقم الموبايل</label><input id="abPhone" type="text" inputmode="text" dir="ltr" required autocomplete="username" placeholder="رقم الموبايل أو اسم حساب العرض"></div>
   <div class="field"><label for="abPassword">كلمة المرور</label><input id="abPassword" type="password" required autocomplete="current-password" minlength="8" placeholder="8 أحرف على الأقل"></div>
   <div class="field" id="abTokenWrap" hidden><label for="abToken">رمز التفعيل لمرة واحدة</label><input id="abToken" dir="ltr" autocomplete="off" placeholder="رمز التفعيل"></div>
-  <button class="btn" id="abAuthSubmit" type="submit">دخول</button></form></div>
-  <div class="card" style="margin-top:14px;border:1px dashed var(--accent);background:var(--surface)">
-   <h3 style="margin:0 0 6px">حسابات العرض التجريبية</h3><p class="s">بيانات وهمية بالكامل ومعزولة عن الأكاديمية الحقيقية. استخدم اسم المستخدم وكلمة المرور كما هما.</p>
-   <div class="list">
-    <div class="row"><div class="grow"><b>واجهة المدرس</b><div class="s" dir="ltr">demo.teacher · ABteacher26!</div></div><button class="btn sm" type="button" data-demo-role="teacher">دخول</button></div>
-    <div class="row"><div class="grow"><b>واجهة السكرتارية</b><div class="s" dir="ltr">demo.secretary · ABsecretary26!</div></div><button class="btn sm" type="button" data-demo-role="secretary">دخول</button></div>
-    <div class="row"><div class="grow"><b>واجهة الطالب</b><div class="s" dir="ltr">demo.student · ABstudent26!</div></div><button class="btn sm" type="button" data-demo-role="student">دخول</button></div>
+  <button class="btn login-submit" id="abAuthSubmit" type="submit">دخول</button></form>
+  <details class="demo-access">
+   <summary><span class="demo-access-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3.5 14.2 9.8 20.5 12l-6.3 2.2L12 20.5l-2.2-6.3L3.5 12l6.3-2.2L12 3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><span>استكشف حسابات العرض</span><span class="demo-access-hint">تجربة سريعة</span><span class="demo-chevron" aria-hidden="true">⌄</span></summary>
+   <div class="demo-content"><p class="s">حسابات وهمية بالكامل ومنفصلة عن بيانات الأكاديمية الحقيقية.</p>
+    <div class="demo-list">
+     <div class="demo-row"><div><b>واجهة المدرس</b><code dir="ltr">demo.teacher · ABteacher26!</code></div><button class="btn sm" type="button" data-demo-role="teacher">جرّب</button></div>
+     <div class="demo-row"><div><b>واجهة السكرتارية</b><code dir="ltr">demo.secretary · ABsecretary26!</code></div><button class="btn sm" type="button" data-demo-role="secretary">جرّب</button></div>
+     <div class="demo-row"><div><b>واجهة الطالب</b><code dir="ltr">demo.student · ABstudent26!</code></div><button class="btn sm" type="button" data-demo-role="student">جرّب</button></div>
+    </div>
    </div>
-  </div>`;
+  </details>
+  <div class="login-footer"><span class="login-footer-dot"></span> AB Academy <span>·</span> Where Minds Evolve <span class="login-footer-divider"></span> <span class="login-footer-parent">A Talentova company</span></div>
+  </section>`
   document.querySelectorAll("[data-demo-role]").forEach(el=>el.addEventListener("click",()=>startDemo(el.dataset.demoRole)));
   const mode=new URLSearchParams(location.search).get("setup")==="teacher"?"bootstrap":"login";
   const boot=mode==="bootstrap";$("#abNameWrap").hidden=!boot;$("#abTokenWrap").hidden=!boot;$("#abAuthSubmit").textContent=boot?"إنشاء حساب المدرّس":"دخول";$("#abName").required=boot;$("#abToken").required=boot;
