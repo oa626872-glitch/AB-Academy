@@ -23,7 +23,7 @@
 .lab-equation div{overflow-wrap:anywhere;text-align:center;font:700 14px/1.9 ui-monospace,monospace;margin-top:6px;color:var(--fg)}
 .lab-real-details p{line-height:1.8}
 @media(max-width:390px){.lab-material-grid{grid-template-columns:1fr}.lab-equation div{font-size:12px}}
-</style><script src="./lab3d.js" defer></script></head><body>
+</style><script src="./lab3d.js" defer></script><style>@media print{body{background:#fff!important;color:#000!important;padding:0!important}#tabs,.top,#labFab,#libraryFab,#chemFab,.acts,.btn{display:none!important}#app{max-width:none!important;padding:0!important}.card,.stat{break-inside:avoid;border:1px solid #bbb!important;box-shadow:none!important;background:#fff!important;color:#000!important}.daily-absence-card{break-inside:avoid}.s{color:#333!important}.view{gap:8px}}</style></head><body>
 <title>إدارة AB Academy</title>
 <meta name="claude:search" content="تطبيق عربي على الموبايل لمدرس كيمياء لتنظيم الحصص والمجموعات، تسجيل حضور وغياب الطلاب، الدرجات والامتحانات، مصاريف الشهر، وتقارير لأولياء الأمور. فيه بوابة يدخلها الطالب أو ولي الأمر بكود المتابعة. شبيه بتطبيقات إدارة السناتر والدروس الخصوصية.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -295,7 +295,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const newCode=()=>{const a="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
 
 const S={students:[],groups:[],att:[],grades:[],pays:[],expenses:[],staffNotes:[],dailyMessages:[]};
-const U={tab:"home",attGroup:"",attDate:today(),draft:{},q:"",payMonth:curMonth(),payFilter:"all",payGroup:"all",grFilter:"all",groupView:"",scheduleMonth:"2026-12",absMonth:curMonth(),ready:0,slow:false};
+const U={tab:"home",attGroup:"",attDate:today(),draft:{},q:"",payMonth:curMonth(),payFilter:"all",payGroup:"all",grFilter:"all",groupView:"",scheduleMonth:"2026-12",absMonth:curMonth(),dailyAbsDate:today(),ready:0,slow:false};
 let db=null,teacher=false,dirty=false,portalDoc=null,portalMsg="",demoMode=false,demoRole="",userRole="",studentSummary=null,reportSecretaryTotal=null,profileDisplayName="",currentUserId=null,currentAcademyId=null,supportTickets=[],supportMessages=[],supportRealtimeChannel=null,leaderboardData=null,leaderboardLoading=true,leaderboardRequest=0;
 
 const DEMO_KEY="ab_academy_demo_v1";
@@ -731,6 +731,25 @@ function vAbsences(){
  });
  return html;
 }
+function vDailyAbsences(){
+ const date=U.dailyAbsDate||today(),day=new Date(date+"T12:00:00").getDay();
+ const filter=$("#dailyAbsGroup")?.value||"all";
+ const groups=S.groups.filter(g=>(filter==="all"||g.id===filter)&&(((g.days||[]).map(Number).includes(day))||S.att.some(a=>a.id===date+"_"+g.id))).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+ let html='<div class="sec"><h2>تقرير الغياب اليومي</h2><button class="btn sm ghost" data-act="printDaily">طباعة التقرير</button></div><div class="two"><div class="field"><label for="dailyAbsDate">تاريخ التقرير</label><input id="dailyAbsDate" type="date" value="'+esc(date)+'"></div><div class="field"><label for="dailyAbsGroup">المجموعة</label><select id="dailyAbsGroup"><option value="all">كل المجموعات</option>'+S.groups.map(g=>'<option value="'+esc(g.id)+'" '+(filter===g.id?'selected':'')+'>'+esc(g.name)+'</option>').join('')+'</select></div></div>';
+ if(!groups.length)return html+'<div class="card empty">لا توجد حصص مجدولة أو سجلات حضور لهذا التاريخ.</div>';
+ let totalAbsent=0,totalPresent=0,unrecorded=0;
+ groups.forEach(g=>{const a=S.att.find(x=>x.id===date+'_'+g.id),marks=a?.marks||{},students=S.students.filter(st=>st.groupId===g.id).sort((x,y)=>x.name.localeCompare(y.name,'ar')),absent=students.filter(st=>marks[st.id]==='a'),present=students.filter(st=>marks[st.id]==='p'),unknown=students.filter(st=>!['a','p'].includes(marks[st.id]));totalAbsent+=absent.length;totalPresent+=present.length;if(!a)unrecorded++;
+ html+='<div class="card daily-absence-card"><div class="sec"><h3>'+esc(g.name)+'</h3><span class="chip">'+(g.time?esc(fmtT(g.time)):'موعد غير محدد')+'</span></div><div class="s">'+esc(g.grade||'')+' · '+students.length+' طالب</div>';
+ if(!a)html+='<p class="s" style="color:var(--warn)">لم يتم تسجيل الحضور لهذه الحصة بعد.</p>';
+ html+='<div class="stats"><div class="stat"><b>'+present.length+'</b><span>حاضر</span></div><div class="stat"><b>'+absent.length+'</b><span>غائب</span></div></div>';
+ html+='<div class="s" style="margin-top:10px"><b>الطلاب الغائبون:</b> '+(absent.length?absent.map(st=>esc(st.name)).join('، '):a?'لا يوجد غياب مسجل':'لم يُسجل بعد')+'</div>';
+ if(unknown.length)html+='<div class="s">لم تُحدد حالتهم: '+unknown.map(st=>esc(st.name)).join('، ')+'</div>';
+ html+='<div class="acts"><button class="btn sm line" data-act="scheduleEdit" data-id="'+esc(g.id)+'" data-date="'+esc(date)+'">فتح سجل الحضور وتعديله</button></div></div>';
+ });
+ html='<div class="stats"><div class="stat"><b>'+totalAbsent+'</b><span>إجمالي الغياب</span></div><div class="stat"><b>'+totalPresent+'</b><span>إجمالي الحضور</span></div></div>'+html;
+ if(unrecorded)html+='<div class="card s">تنبيه: '+unrecorded+' حصة لم يُسجل حضورها بعد.</div>';
+ return html;
+}
 function vPay(){
   const m=U.payMonth,allStudents=[...S.students].sort((a,b)=>a.name.localeCompare(b.name,"ar")),payers=allStudents.filter(s=>(Number(s.fee)||0)>0);
   const exp=payers.reduce((a,s)=>a+(Number(s.fee)||0),0),got=S.pays.filter(p=>p.month===m).reduce((a,p)=>a+(Number(p.amount)||0),0);
@@ -869,12 +888,12 @@ function render(){
   if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>سجّل الدخول ببريد المدرّس لفتح الأكاديمية.</p></div>`;return}
   if(!teacher){M.innerHTML=userRole==="student"?vStudentAccount():(demoMode&&demoRole==="student"?vDemoStudent():vGuest());return}
   $("#tabs").hidden=false;
-  const visibleTabs=userRole==="secretary"?[...TABS.filter(([k])=>k!=="por"),["abs","الغياب"]]:userRole==="teacher"?[...TABS,["support","دعم الطلاب"]]:TABS;
+  const visibleTabs=userRole==="secretary"?[...TABS.filter(([k])=>k!=="por"),["abs","الغياب"],["dailyAbs","تقرير اليوم"]]:userRole==="teacher"?[...TABS,["dailyAbs","تقرير اليوم"],["support","دعم الطلاب"]]:TABS;
   if(userRole==="secretary"&&U.tab==="por")U.tab="home";
   $("#tabs .tabs-in").innerHTML=visibleTabs.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}">${l}</button>`).join("")+(userRole==="teacher"?`<button class="tab" data-act="accountNew">الحسابات</button>`:"");
   const expectedReady=userRole==="teacher"?7:6;
   const loadingNote=U.ready<expectedReady?`<div class="card s">جاري تحميل البيانات السحابية… يمكنك استخدام واجهة الأكاديمية الآن.</div>`:"";
-  const v={home:vHome,groups:vGroups,att:vAtt,stu:vStu,gr:vGr,pay:vPay,por:vPor,abs:vAbsences,support:vSupportInbox}[U.tab]||vHome;
+  const v={home:vHome,groups:vGroups,att:vAtt,stu:vStu,gr:vGr,pay:vPay,por:vPor,abs:vAbsences,dailyAbs:vDailyAbsences,support:vSupportInbox}[U.tab]||vHome;
   M.innerHTML=loadingNote+(U.slow&&U.ready<expectedReady?`<div class="card s">الاتصال بالبيانات السحابية بطيء؛ قد لا تظهر البيانات حتى يكتمل الاتصال.</div>`:"")+v();
 }
 document.addEventListener("focusout",()=>{setTimeout(()=>{if(dirty)render()},50)});
@@ -1044,6 +1063,7 @@ const A={
         await db.doc("students/"+uid("s")).set({name:n,groupId:gid,phone:"",parentPhone:"",fee:300,code:newCode()});
     },"تمت إضافة بيانات تجريبية");
   },
+  printDaily:()=>window.print(),
   scheduleEdit:d=>{const g=grp(d.id);if(g)scheduleAttendanceSheet(g,d.date)},
   scheduleMark:d=>{const key=U.attDate+"|"+U.attGroup,m=U.draft[key]||(U.draft[key]={});m[d.id]=m[d.id]===d.v?undefined:d.v;if(!m[d.id])delete m[d.id];const g=grp(U.attGroup);if(g)scheduleAttendanceSheet(g,U.attDate,true)},
   scheduleAllP:()=>{const key=U.attDate+"|"+U.attGroup,m=U.draft[key]||(U.draft[key]={});S.students.filter(s=>s.groupId===U.attGroup).forEach(s=>m[s.id]="p");const g=grp(U.attGroup);if(g)scheduleAttendanceSheet(g,U.attDate,true)},
@@ -1134,6 +1154,8 @@ document.addEventListener("change",e=>{
   else if(i==="payM"){U.payMonth=e.target.value||curMonth();render()}
   else if(i==="scheduleM"){U.scheduleMonth=e.target.value||"2026-12";render()}
    else if(i==="absM"){U.absMonth=e.target.value||curMonth();render()}
+  else if(i==="dailyAbsDate"){U.dailyAbsDate=e.target.value||today();render()}
+  else if(i==="dailyAbsGroup"){render()}
   else if(i==="payF"){U.payFilter=e.target.value;render()}
   else if(i==="payG"){U.payGroup=e.target.value;render()}
   else if(i==="grF"){U.grFilter=e.target.value;render()}else if(i==="messageAudience"){const w=$("#messageStudentWrap");if(w)w.hidden=e.target.value!=="individual"}
