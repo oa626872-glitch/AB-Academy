@@ -101,3 +101,34 @@ h1,h2,h3,h4,.display{font-family:var(--font-display);font-weight:800;letter-spac
 .login-discount{margin:0 0 var(--s-4);flex-wrap:wrap}
 .report-lockup{margin-top:var(--s-4);padding-top:var(--s-3);border-top:1px solid var(--line)}
 .discount-line .chip--gold{flex:none}
+
+
+/* Final staging consistency pass: keep the app phone-first and theme legacy cards */
+#app{max-width:640px}
+.profile-welcome,.secretary-profile,.daily-card,.lab-live-result{
+  background:var(--surface-2);
+  color:var(--fg);
+  border-color:var(--line);
+  box-shadow:var(--sh-card);
+}
+.profile-welcome .pw-sub,.secretary-profile small,.daily-card .daily-label{
+  color:var(--muted);
+}
+.daily-card .daily-label{color:var(--accent)}
+.profile-welcome img{border-color:var(--surface)}
+.secretary-avatar{border-color:var(--surface)}
+.lab-live-result p{color:var(--fg)}
+.lab-reward{
+  background:var(--discount-bg);
+  color:var(--discount-fg);
+  border-color:var(--discount-border);
+}
+.lab-reward p{color:var(--discount-fg)}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --discount-bg:#3A2E12;
+    --discount-fg:#FFE4A3;
+    --discount-border:#725B2A;
+    --discount-hover:#4A3915;
+  }
+}
