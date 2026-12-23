@@ -1281,7 +1281,8 @@ document.addEventListener("submit",async e=>{
  if(e.target.id!=="abAuthForm")return;
  e.preventDefault();
  const client=window.ABCloud&&window.ABCloud.client;if(!client)return toast("خدمة الدخول لسه بتحمّل");
- const mode=new URLSearchParams(location.search).get("setup")==="teacher"?"bootstrap":"login",phone=$("#abPhone").value.replace(/[\s()-]/g,""),password=$("#abPassword").value,email=phone+"@abacademy.invalid",button=$("#abAuthSubmit");
+ const mode=new URLSearchParams(location.search).get("setup")==="teacher"?"bootstrap":"login",rawPhone=$("#abPhone").value.replace(/[٠-٩۰-۹]/g,ch=>String("٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹".indexOf(ch)%10)),digits=rawPhone.replace(/\D/g,""),phone=digits.startsWith("0020")?"0"+digits.slice(4):digits.startsWith("20")&&digits.length===12?"0"+digits.slice(2):digits,password=$("#abPassword").value.trim(),email=phone+"@abacademy.invalid",button=$("#abAuthSubmit");
+ if(mode==="login"&&!/^01[0125]\d{8}$/.test(phone))return toast("اكتب رقم الموبايل المصري 11 رقم، أو استخدم +20 قبل الرقم.");
  button.disabled=true;button.textContent="جاري التنفيذ…";
  try{
   if(mode==="bootstrap"){
@@ -1290,7 +1291,7 @@ document.addEventListener("submit",async e=>{
   }
   const {error}=await client.auth.signInWithPassword({email,password});if(error)throw error;
   toast(mode==="bootstrap"?"تم إنشاء حساب المدرّس":"تم تسجيل الدخول");
- }catch(err){button.disabled=false;button.textContent=mode==="bootstrap"?"إنشاء حساب المدرّس":"دخول";toast("تعذّر الدخول: "+(err.message||"راجع الرقم وكلمة المرور"))}
+ }catch(err){button.disabled=false;button.textContent=mode==="bootstrap"?"إنشاء حساب المدرّس":"دخول";toast(mode==="login"&&/invalid login credentials/i.test(err.message||"")?"رقم الموبايل أو كلمة المرور غير صحيح. راجع البيانات التي استلمتها.":"تعذّر الدخول: "+(err.message||"راجع الرقم وكلمة المرور"))}
 });
 showLogin();
 let cloudAuthBound=false;
