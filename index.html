@@ -991,7 +991,7 @@ function render(){
   askPushChoice();
   if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>سجّل الدخول ببريد المدرّس لفتح الأكاديمية.</p></div>`;return}
   if(!teacher){if(demoMode&&demoRole==="student"){M.innerHTML='<div class="card" style="border:1px solid var(--warn);background:var(--warn-soft)"><b>نسخة استعراضية · بيانات وهمية</b><div class="s">هذا حساب طالب تجريبي ولا يعرض أي بيانات حقيقية.</div></div>'+vDemoStudent()}else M.innerHTML=userRole==="student"?vStudentAccount():vGuest();return}
-  $("#tabs").hidden=false;
+  $("#tabs").hidden=false;$("#abNavToggle").hidden=false;
   const visibleTabs=userRole==="secretary"?[...TABS.filter(([k])=>k!=="por"),["att","الحضور"],["abs","الغياب"]]:userRole==="teacher"?[...TABS,["support","دعم الطلاب"]]:TABS;
   if(userRole==="secretary"&&U.tab==="por")U.tab="home";
   const tabIcons={home:"⌂",groups:"▦",stu:"♙",gr:"✎",pay:"ج",por:"▣",att:"✓",abs:"◷",support:"✉"};
@@ -1295,7 +1295,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden
 
 /* ---------- cloud authentication and boot ---------- */
 function showLogin(message="") {
-  demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;userRole="";currentUserId=null;currentAcademyId=null;studentSummary=null;db=null;$("#tabs").hidden=true;$("#abLogout").hidden=true;$("#abPushToggle").hidden=true;
+  demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;userRole="";currentUserId=null;currentAcademyId=null;studentSummary=null;db=null;$("#tabs").hidden=true;$("#abNavToggle").hidden=true;$("#abLogout").hidden=true;$("#abPushToggle").hidden=true;
   $("#main").innerHTML=`<section class="login-shell">
   <div class="login-intro"><span class="login-kicker">مرحباً بعودتك</span><h2>تسجيل الدخول</h2><p class="s">سجّل دخولك لمتابعة الأكاديمية من مكان واحد.</p></div>
   <a class="talentova-promo" href="https://www.talentova.ai/pricing?ref=ab-academy" target="_blank" rel="noopener" aria-label="خصم خاص لعملاء AB Academy على كورسات Talentova">
