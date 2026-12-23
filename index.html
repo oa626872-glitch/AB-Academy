@@ -23,7 +23,7 @@
 .lab-equation div{overflow-wrap:anywhere;text-align:center;font:700 14px/1.9 ui-monospace,monospace;margin-top:6px;color:var(--fg)}
 .lab-real-details p{line-height:1.8}
 @media(max-width:390px){.lab-material-grid{grid-template-columns:1fr}.lab-equation div{font-size:12px}}
-</style><script src="./lab3d.js" defer></script><script src="./blasy-quest.js?v=2" defer></script><style>@media print{body{background:#fff!important;color:#000!important;padding:0!important}#tabs,.top,#labFab,#libraryFab,#chemFab,#questFab,.acts,.btn{display:none!important}#app{max-width:none!important;padding:0!important}.card,.stat{break-inside:avoid;border:1px solid #bbb!important;box-shadow:none!important;background:#fff!important;color:#000!important}.daily-absence-card{break-inside:avoid}.s{color:#333!important}.view{gap:8px}}</style><link rel="stylesheet" href="./mobile-polish.css?v=3">
+</style><script src="./lab3d.js" defer></script><script src="./blasy-quest.js?v=2" defer></script><style>@media print{body{background:#fff!important;color:#000!important;padding:0!important}#tabs,.top,#labFab,#libraryFab,#chemFab,#questFab,.acts,.btn{display:none!important}#app{max-width:none!important;padding:0!important}.card,.stat{break-inside:avoid;border:1px solid #bbb!important;box-shadow:none!important;background:#fff!important;color:#000!important}.daily-absence-card{break-inside:avoid}.s{color:#333!important}.view{gap:8px}}</style><link rel="stylesheet" href="./mobile-polish.css?v=4">
 </head><body>
 <title>إدارة AB Academy</title>
 <meta name="claude:search" content="تطبيق عربي على الموبايل لمدرس كيمياء لتنظيم الحصص والمجموعات، تسجيل حضور وغياب الطلاب، الدرجات والامتحانات، مصاريف الشهر، وتقارير لأولياء الأمور. فيه بوابة يدخلها الطالب أو ولي الأمر بكود المتابعة. شبيه بتطبيقات إدارة السناتر والدروس الخصوصية.">
@@ -217,6 +217,7 @@ button.row{cursor:pointer}
   <button id="abNavToggle" type="button" aria-label="فتح القائمة الرئيسية" aria-expanded="false" aria-controls="tabs" hidden><span aria-hidden="true">☰</span></button>
   <nav class="tabs" id="tabs" hidden><div class="tabs-in"></div></nav>
 </div>
+<nav id="abBottomNav" class="ab-bottom-nav" aria-label="التنقل السريع" hidden><div id="abBottomNavIn" class="ab-bottom-nav-in"></div></nav>
 <div id="toolsDock" class="tools-dock" hidden>
   <div class="tools-dock-menu" id="toolsDockMenu" aria-hidden="true">
     <button id="chemFab" type="button" data-act="chemOpen" hidden aria-label="اسأل بلاسي"><span class="blasy-avatar" aria-hidden="true"></span><span class="blasy-label">اسأل بلاسي</span></button>
@@ -985,7 +986,7 @@ function render(){
   const a=document.activeElement;
   if(a&&a.closest&&a.closest("#main")&&/INPUT|TEXTAREA/.test(a.tagName)&&a.id!=="attD"&&a.id!=="payM"&&a.id!=="scheduleM"){dirty=true;return}
   dirty=false;const M=$("#main");
-  const toolsDock=$("#toolsDock");if(toolsDock)toolsDock.hidden=!db;const chemFab=$("#chemFab");if(chemFab)chemFab.hidden=!db;const labFab=$("#labFab");if(labFab)labFab.hidden=!db;const libraryFab=$("#libraryFab");if(libraryFab)libraryFab.hidden=!db;const questFab=$("#questFab");if(questFab)questFab.hidden=!db;const out=$("#abLogout");
+  const toolsDock=$("#toolsDock");if(toolsDock)toolsDock.hidden=!db;const bottomNav=$("#abBottomNav");if(bottomNav)bottomNav.hidden=true;const chemFab=$("#chemFab");if(chemFab)chemFab.hidden=!db;const labFab=$("#labFab");if(labFab)labFab.hidden=!db;const libraryFab=$("#libraryFab");if(libraryFab)libraryFab.hidden=!db;const questFab=$("#questFab");if(questFab)questFab.hidden=!db;const out=$("#abLogout");
   if(out)out.hidden=!db;const pushButton=$("#abPushToggle");if(pushButton){pushButton.hidden=!db||demoMode;if(!pushButton.dataset.bound){pushButton.dataset.bound="1";pushButton.addEventListener("click",toggleDeviceNotifications)}}
   if(out&&!out.dataset.bound){out.dataset.bound="1";out.addEventListener("click",async()=>{if(demoMode){demoUnsubs.forEach(fn=>fn());demoUnsubs=[];studentSummary=null;showLogin();toast("تم الخروج من الحساب الاستعراضي");return}out.disabled=true;out.textContent="جاري الخروج…";try{const client=window.ABCloud&&window.ABCloud.client;if(!client)throw Error("خدمة الدخول غير جاهزة");const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;showLogin("تم تسجيل الخروج من هذا الجهاز.");toast("تم تسجيل الخروج")}catch(e){out.disabled=false;out.textContent="تسجيل خروج";toast("تعذّر تسجيل الخروج")}})}
   askPushChoice();
@@ -996,6 +997,7 @@ function render(){
   if(userRole==="secretary"&&U.tab==="por")U.tab="home";
   const tabIcons={home:"⌂",groups:"▦",stu:"♙",gr:"✎",pay:"ج",por:"▣",att:"✓",abs:"◷",support:"✉"};
   $("#tabs .tabs-in").innerHTML=visibleTabs.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}" aria-current="${U.tab===k?"page":"false"}"><span class="tab-icon" aria-hidden="true">${tabIcons[k]||"•"}</span><span class="tab-label">${l}</span></button>`).join("")+(userRole==="teacher"&&!demoMode?`<button class="tab" data-act="accountNew"><span class="tab-icon" aria-hidden="true">⚙</span><span class="tab-label">الحسابات</span></button>`:"");
+  if(bottomNav&&teacher){const quickKeys=["home","groups","stu","pay"];const quick=quickKeys.map(k=>visibleTabs.find(t=>t[0]===k)).filter(Boolean);const markup=quick.map(([k,l])=>`<button class="ab-bottom-item ${U.tab===k?"on":""}" data-act="tab" data-t="${k}" aria-current="${U.tab===k?"page":"false"}"><span class="ab-bottom-icon" aria-hidden="true">${tabIcons[k]||"•"}</span><span>${l}</span></button>`);$("#abBottomNavIn").innerHTML=markup.slice(0,2).join("")+'<span class="ab-bottom-spacer" aria-hidden="true"></span>'+markup.slice(2).join("");bottomNav.hidden=false;}
   const expectedReady=userRole==="teacher"?7:6;
   const loadingNote=U.ready<expectedReady?`<div class="card s">جاري تحميل البيانات السحابية… يمكنك استخدام واجهة الأكاديمية الآن.</div>`:"";
   const v={home:vHome,groups:vGroups,att:vAtt,stu:vStu,gr:vGr,pay:vPay,por:vPor,abs:vAbsences,dailyAbs:vDailyAbsences,support:vSupportInbox}[U.tab]||vHome;
@@ -1295,7 +1297,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden
 
 /* ---------- cloud authentication and boot ---------- */
 function showLogin(message="") {
-  demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;userRole="";currentUserId=null;currentAcademyId=null;studentSummary=null;db=null;$("#tabs").hidden=true;$("#abNavToggle").hidden=true;$("#abLogout").hidden=true;$("#abPushToggle").hidden=true;
+  demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;userRole="";currentUserId=null;currentAcademyId=null;studentSummary=null;db=null;$("#tabs").hidden=true;$("#abNavToggle").hidden=true;$("#abBottomNav").hidden=true;$("#abLogout").hidden=true;$("#abPushToggle").hidden=true;
   $("#main").innerHTML=`<section class="login-shell">
   <div class="login-intro"><span class="login-kicker">مرحباً بعودتك</span><h2>تسجيل الدخول</h2><p class="s">سجّل دخولك لمتابعة الأكاديمية من مكان واحد.</p></div>
   <a class="talentova-promo" href="https://www.talentova.ai/pricing?ref=ab-academy" target="_blank" rel="noopener" aria-label="خصم خاص لعملاء AB Academy على كورسات Talentova">
