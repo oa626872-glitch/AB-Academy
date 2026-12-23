@@ -48,6 +48,7 @@
     openSheet(html);
   }
   async function submit(){
+    if(typeof demoMode!=="undefined"&&demoMode)return toast("مغامرة بلاسي التنافسية غير متاحة في الحساب الاستعراضي");
     if(state.busy)return;
     const d=state.data,c=client();if(!d?.questions?.length||!c)return;
     const answers={};
