@@ -124,3 +124,30 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed}
 
 /* Override legacy per-button fixed positioning after grouping them */
 #toolsDockMenu #chemFab,#toolsDockMenu #labFab,#toolsDockMenu #libraryFab,#toolsDockMenu #questFab{position:relative!important;inset:auto!important;bottom:auto!important;right:auto!important;left:auto!important;top:auto!important}
+
+
+/* Talentova-inspired AB Academy mobile navigation: four shortcuts + a centered Blasy tools launcher. */
+.ab-bottom-nav{position:fixed;z-index:42;inset:auto 0 0 0;display:flex;justify-content:center;padding:6px max(10px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 7px) max(10px,env(safe-area-inset-left,0px));border-top:1px solid var(--line);background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 -5px 24px rgba(12,24,36,.07)}
+.ab-bottom-nav[hidden]{display:none!important}
+.ab-bottom-nav-in{width:100%;max-width:680px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;gap:3px}
+.ab-bottom-item{min-width:0;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px 1px;border:0;border-radius:13px;background:transparent;color:var(--muted);font:700 10px/1.25 var(--font-arabic);white-space:nowrap}
+.ab-bottom-item.on{color:var(--accent);background:var(--accent-soft)}
+.ab-bottom-icon{font:700 21px/1 system-ui,sans-serif}
+.ab-bottom-spacer{display:block;min-width:0}
+#toolsDock{position:fixed!important;z-index:46!important;right:auto!important;left:50%!important;bottom:calc(env(safe-area-inset-bottom,0px) + 7px)!important;transform:translateX(-50%)!important;align-items:center!important;gap:8px!important}
+#toolsDock .tools-dock-toggle{width:70px!important;height:70px!important;min-height:70px!important;padding:7px 4px!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:center!important;gap:3px!important;border:3px solid var(--surface)!important;border-radius:50%!important;background:linear-gradient(145deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#151b2a))!important;color:#fff!important;box-shadow:0 5px 20px rgba(0,0,0,.22),0 0 0 1px var(--line)!important;font:800 10px/1.1 var(--font-arabic)!important}
+#toolsDock .tools-dock-mark{width:29px!important;height:29px!important;background:rgba(255,255,255,.2)!important;color:#fff!important;font-size:12px!important}
+#toolsDock .tools-dock-chevron{display:none!important}
+#toolsDock.is-open .tools-dock-menu{align-items:center!important}
+#toolsDock .tools-dock-menu{align-items:center!important;max-width:min(90vw,340px)!important}
+#toolsDock .tools-dock-menu>button{background:var(--surface)!important;color:var(--fg)!important;border:1px solid var(--line)!important}
+body:has(.ab-bottom-nav:not([hidden])){padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))!important}
+@media(min-width:760px){
+ .ab-bottom-nav{padding-inline:24px}
+ .ab-bottom-nav-in{max-width:620px}
+ .ab-bottom-item{font-size:12px;min-height:58px}
+}
+@media(max-width:380px){
+ .ab-bottom-item{font-size:9px}
+ #toolsDock .tools-dock-toggle{width:64px!important;height:64px!important;min-height:64px!important}
+}
