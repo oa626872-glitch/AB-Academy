@@ -214,6 +214,7 @@ button.row{cursor:pointer}
     <button class="btn ghost sm" id="abPushToggle" type="button" hidden style="flex:none;white-space:nowrap">إشعارات</button><button class="btn line sm" id="abLogout" type="button" hidden style="flex:none;white-space:nowrap">تسجيل خروج</button>
   </div>
   <main id="main" class="view"><div class="empty">جاري التحميل…</div></main>
+  <button id="abNavToggle" type="button" aria-label="فتح القائمة الرئيسية" aria-expanded="false" aria-controls="tabs" hidden><span aria-hidden="true">☰</span></button>
   <nav class="tabs" id="tabs" hidden><div class="tabs-in"></div></nav>
 </div>
 <div id="toolsDock" class="tools-dock" hidden>
@@ -1245,6 +1246,22 @@ const A={
 };
 document.addEventListener("click",e=>{const toggle=e.target.closest("#toolsDockToggle");if(!toggle)return;const dock=$("#toolsDock");if(!dock)return;const opened=dock.classList.toggle("is-open");toggle.setAttribute("aria-expanded",String(opened));toggle.setAttribute("aria-label",opened?"إغلاق أدوات بلاسي":"فتح أدوات بلاسي");const menu=$("#toolsDockMenu");if(menu)menu.setAttribute("aria-hidden",String(!opened));});
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.dataset.busy==="1")return;if(!["groupDel","stuDel","exDel","expenseDel","accountDelete","unpay"].includes(b.dataset.act))A._c=null;const f=A[b.dataset.act];if(!f)return;let result;try{result=f(b.dataset)}catch(err){console.error("AB Academy action error",err);toast("حصل خطأ أثناء تنفيذ العملية");return}if(result&&typeof result.then==="function"){b.dataset.busy="1";b.disabled=true;const old=b.textContent;b.setAttribute("aria-busy","true");if(/حفظ|تسجيل|إنشاء/.test(old))b.textContent="جاري الحفظ…";Promise.resolve(result).catch(err=>{console.error("AB Academy action failed",err);toast("تعذّر إتمام العملية؛ راجع الاتصال وحاول مرة أخرى")}).finally(()=>{delete b.dataset.busy;b.removeAttribute("aria-busy");if(b.isConnected){b.disabled=false;b.textContent=old}})}});
+document.addEventListener("click",e=>{
+ const toggle=e.target.closest("#abNavToggle");
+ const nav=$("#tabs"),button=$("#abNavToggle");
+ if(toggle&&nav&&button){
+  const opened=nav.classList.toggle("nav-open");
+  button.setAttribute("aria-expanded",String(opened));
+  button.setAttribute("aria-label",opened?"إغلاق القائمة الرئيسية":"فتح القائمة الرئيسية");
+  return;
+ }
+ if(!nav||!button)return;
+ if(e.target.closest("#tabs .tab")){
+  nav.classList.remove("nav-open");button.setAttribute("aria-expanded","false");button.setAttribute("aria-label","فتح القائمة الرئيسية");
+ }else if(!e.target.closest("#tabs")){
+  nav.classList.remove("nav-open");button.setAttribute("aria-expanded","false");button.setAttribute("aria-label","فتح القائمة الرئيسية");
+ }
+});
 document.addEventListener("input",e=>{
  if(e.target.id==="labSearch"){const q=e.target.value.trim().toLowerCase();document.querySelectorAll("#labGrid .lab-tile").forEach(card=>{card.hidden=!card.dataset.labTitle.includes(q)});return}
   if(e.target.id==="librarySearch"){libraryPageState=1;libraryRenderGrid();return}
