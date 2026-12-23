@@ -455,6 +455,6 @@ h1,h2,h3,h4,.display{font-family:var(--font-display);font-weight:800;letter-spac
 .login-footer-divider{height:12px;width:1px;background:var(--line-strong);margin-inline:4px}
 .login-footer-parent{color:var(--violet);font-weight:800}
 @media(max-width:390px){#main:has(#abAuthForm){padding:14px 12px 28px}.login-shell{padding:19px 16px;border-radius:23px}.talentova-promo{padding:11px 12px}.talentova-wordmark{font-size:18px}}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){.talentova-promo{background:linear-gradient(110deg,rgba(91,50,230,.19),rgba(255,181,71,.10));border-color:rgba(167,159,208,.2)}.talentova-wordmark{color:#C7B9FF}}}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .talentova-promo{background:linear-gradient(110deg,rgba(91,50,230,.19),rgba(255,181,71,.10));border-color:rgba(167,159,208,.2)}@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .talentova-wordmark{color:#C7B9FF}}
 :root[data-theme="dark"] .talentova-promo{background:linear-gradient(110deg,rgba(91,50,230,.19),rgba(255,181,71,.10));border-color:rgba(167,159,208,.2)}
 :root[data-theme="dark"] .talentova-wordmark{color:#C7B9FF}
