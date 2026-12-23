@@ -28,7 +28,6 @@
 <title>إدارة AB Academy</title>
 <meta name="claude:search" content="تطبيق عربي على الموبايل لمدرس كيمياء لتنظيم الحصص والمجموعات، تسجيل حضور وغياب الطلاب، الدرجات والامتحانات، مصاريف الشهر، وتقارير لأولياء الأمور. فيه بوابة يدخلها الطالب أو ولي الأمر بكود المتابعة. شبيه بتطبيقات إدارة السناتر والدروس الخصوصية.">
 <meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800&family=Tajawal:wght@400;500;700&display=swap">
 <style>
 /* Layout: one-column phone app. Sticky header, scrolling view, fixed bottom tab bar, bottom sheet for forms. */
 :root{
@@ -211,7 +210,7 @@ button.row{cursor:pointer}
 
 <div id="app" dir="rtl" lang="ar">
   <div class="top">
-    <div class="brand-lockup"><img class="brand-logo" src="./5A97E1A8-BD89-4A1F-AE44-E9EB3F38B43B.png?v=24" alt="AB Academy"><div class="brand-copy"><h1>AB Academy</h1><small id="sub" dir="ltr">أحمد بلاسي · Where Minds Evolve</small></div></div>
+    <div class="brand-lockup"><img class="brand-logo" src="./5A97E1A8-BD89-4A1F-AE44-E9EB3F38B43B.png?v=24" alt="AB Academy"><div class="brand-copy"><h1>AB Academy</h1><small id="sub" dir="ltr">أحمد بلاسي · Where Minds Evolve</small><a class="talentova-lockup" href="https://www.talentova.ai" target="_blank" rel="noopener">إحدى شركات <span class="brand">تالنتوفا</span></a></div></div>
     <button class="btn ghost sm" id="abPushToggle" type="button" hidden style="flex:none;white-space:nowrap">إشعارات</button><button class="btn line sm" id="abLogout" type="button" hidden style="flex:none;white-space:nowrap">تسجيل خروج</button>
   </div>
   <main id="main" class="view"><div class="empty">جاري التحميل…</div></main>
@@ -977,7 +976,7 @@ function vStudentAccount(){
 function vGuest(){
   return `<div class="card"><div class="t">متابعة الطالب</div><p class="s" style="margin:4px 0 10px">ادخل كود المتابعة اللي استلمته من المدرس.</p>
   <div style="display:flex;gap:8px"><input class="search" id="gCode" dir="ltr" placeholder="مثال: k7m2xa" autocomplete="off" autocapitalize="none"><button class="btn" data-act="gLook">عرض</button></div>
-  ${portalMsg?`<p class="s" style="margin:8px 0 0;color:var(--bad)">${esc(portalMsg)}</p>`:""}</div>${portalDoc?card(portalDoc)+`<div class="s">آخر تحديث: ${esc(fmtD(portalDoc.updated))}</div>`:""}`;
+  ${portalMsg?`<p class="s" style="margin:8px 0 0;color:var(--bad)">${esc(portalMsg)}</p>`:""}</div>${portalDoc?card(portalDoc)+`<div class="s">آخر تحديث: ${esc(fmtD(portalDoc.updated))}</div>`:""}<a class="talentova-lockup" href="https://www.talentova.ai" target="_blank" rel="noopener">AB Academy — إحدى شركات <span class="brand">تالنتوفا</span></a><a class="discount-line" href="https://www.talentova.ai/pricing?ref=ab-academy" target="_blank" rel="noopener"><span class="chip chip--gold">خصم خاص</span> لعملاء AB Academy على كورسات تالنتوفا</a>`;
 }
 
 /* ---------- render ---------- */
@@ -1279,7 +1278,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden
 /* ---------- cloud authentication and boot ---------- */
 function showLogin(message="") {
   demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;userRole="";currentUserId=null;currentAcademyId=null;studentSummary=null;db=null;$("#tabs").hidden=true;$("#abLogout").hidden=true;$("#abPushToggle").hidden=true;
-  $("#main").innerHTML=`<div class="card"><h2>تسجيل الدخول إلى AB Academy</h2><p class="s">اكتب رقم الموبايل وكلمة المرور. لا تحتاج إلى بريد إلكتروني.</p>
+  $("#main").innerHTML=`<div class="card"><h2>تسجيل الدخول إلى AB Academy</h2><p class="s">اكتب رقم الموبايل وكلمة المرور. لا تحتاج إلى بريد إلكتروني.</p><a class="discount-line login-discount" href="https://www.talentova.ai/pricing?ref=ab-academy" target="_blank" rel="noopener"><span class="chip chip--gold">خصم خاص</span> لعملاء AB Academy على كورسات تالنتوفا</a>
   ${message?`<p class="s" style="color:var(--bad)">${esc(message)}</p>`:""}
   <form id="abAuthForm">
   <div class="field" id="abNameWrap" hidden><label for="abName">اسم المدرّس</label><input id="abName" autocomplete="name" placeholder="اسم المدرّس"></div>
@@ -1363,4 +1362,5 @@ bootCloudAuth();
 </script>
 
 <script>if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
+<link rel="stylesheet" href="./ab-talentova-theme.css?v=4">
 </body></html>
