@@ -2,6 +2,13 @@
 
 /* AB Academy x Talentova — shared structure, independent AB color identity */
 :root{
+
+  /* Inline presentation values: shared scale for legacy generated templates */
+  --px-1:1px; --px-2:2px; --px-4:4px; --px-5:5px; --px-6:6px;
+  --px-7:7px; --px-8:8px; --px-10:10px; --px-12:12px; --px-14:14px;
+  --px-16:16px; --px-18:18px; --px-20:20px; --px-23:23px; --px-24:24px;
+  --px-25:25px; --px-28:28px; --px-30:30px; --px-46:46px; --px-60:60px;
+  --px-84:84px; --content-narrow:390px; --shadow-inline-color:rgba(0,0,0,.25);
   --font-display:"Outfit","Cairo",system-ui,sans-serif;
   --font-body:"Figtree","Cairo",system-ui,sans-serif;
   --font-arabic:"Cairo","Figtree",system-ui,sans-serif;
@@ -14,6 +21,7 @@
   --warn:#A16207; --warn-soft:#FBEFC9;
   --discount-bg:#FFF1D6; --discount-fg:#8A5A00; --discount-border:#F3D79B; --discount-hover:#FFE9BD;
   --r-pill:999px; --r-card:18px; --r-panel:26px; --r-feature:32px; --r-input:14px;
+  --shadow-inline-color:rgba(0,0,0,.25);
   --sh-card:0 6px 14px rgba(94,48,183,.12);
   --sh-panel:0 24px 50px rgba(36,19,122,.16);
   --sh-feature:0 30px 60px rgba(40,20,120,.20);
@@ -93,6 +101,7 @@ h1,h2,h3,h4,.display{font-family:var(--font-display);font-weight:800;letter-spac
     --accent:#19B8A6; --accent-light:#3FD3C1; --accent-deep:#0A6E63;
     --accent-soft:#0F3B38; --accent-fg:#06201E;
     --ok-soft:#123524; --bad-soft:#3A1D12; --warn-soft:#3A2E12;
+    --shadow-inline-color:rgba(255,255,255,.22);
     --sh-card:0 6px 14px rgba(0,0,0,.35); --sh-panel:0 24px 50px rgba(0,0,0,.45);
     --sh-feature:0 30px 60px rgba(0,0,0,.55);
     --sh-btn:inset 0 2px rgba(255,255,255,.12),0 4px var(--accent-deep),0 8px 14px rgba(0,0,0,.35);
