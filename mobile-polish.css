@@ -158,3 +158,46 @@ body:has(.ab-bottom-nav:not([hidden])){padding-bottom:calc(88px + env(safe-area-
 #toolsDock .tools-dock-toggle{gap:4px!important}
 #toolsDock .tools-dock-toggle>span:not(.tools-dock-chevron){font:800 10px/1.15 var(--font-arabic)!important}
 @media(max-width:380px){#toolsDock .tools-dock-profile{width:38px;height:38px;flex-basis:38px}}
+
+
+/* Mobile nav repair: give the fixed center launcher enough room above the bar. */
+.ab-bottom-nav{
+  min-height:108px!important;
+  padding-top:9px!important;
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 9px)!important;
+}
+.ab-bottom-nav-in{min-height:88px!important;align-items:center!important}
+.ab-bottom-item{min-height:76px!important;padding:6px 2px!important;gap:6px!important;font-size:11px!important}
+.ab-bottom-icon{font-size:22px!important}
+#toolsDock{
+  bottom:calc(env(safe-area-inset-bottom,0px) + 17px)!important;
+  gap:0!important;
+}
+#toolsDock .tools-dock-toggle{
+  width:88px!important;height:88px!important;min-height:88px!important;
+  padding:6px 4px!important;gap:3px!important;
+  justify-content:center!important;overflow:visible!important;
+}
+#toolsDock .tools-dock-profile{
+  width:48px!important;height:48px!important;flex:0 0 48px!important;
+  object-position:center 28%!important;
+}
+#toolsDock .tools-dock-toggle>span:not(.tools-dock-chevron){
+  display:block!important;max-width:100%!important;
+  font-size:10px!important;line-height:1.15!important;white-space:nowrap!important;
+}
+body:has(.ab-bottom-nav:not([hidden])){
+  padding-bottom:calc(124px + env(safe-area-inset-bottom,0px))!important;
+}
+@media(max-width:390px){
+  .ab-bottom-nav{min-height:104px!important}
+  .ab-bottom-nav-in{min-height:84px!important}
+  .ab-bottom-item{min-height:72px!important;font-size:10px!important}
+  #toolsDock .tools-dock-toggle{width:82px!important;height:82px!important;min-height:82px!important}
+  #toolsDock .tools-dock-profile{width:44px!important;height:44px!important;flex-basis:44px!important}
+}
+@media(max-width:350px){
+  .ab-bottom-item{font-size:9px!important}
+  #toolsDock .tools-dock-toggle{width:78px!important;height:78px!important;min-height:78px!important}
+  #toolsDock .tools-dock-profile{width:41px!important;height:41px!important;flex-basis:41px!important}
+}
