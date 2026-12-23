@@ -24,14 +24,14 @@ jobs:
           const html = fs.readFileSync('index.html', 'utf8');
           const theme = fs.readFileSync('ab-talentova-theme.css', 'utf8');
           const sw = fs.readFileSync('sw.js', 'utf8');
-          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+          const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
             .map(m => m[1]).filter(s => s.trim());
           if (!scripts.length) throw new Error('No inline application scripts found');
           scripts.forEach((source, i) => {
             try { new Function(source); }
             catch (error) { throw new Error(`Inline script ${i + 1} failed syntax validation: ${error.message}`); }
           });
-          const styles = [...html.matchAll(/<style\\b[^>]*>([\\s\\S]*?)<\\/style>/gi)]
+          const styles = [...html.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style>/gi)]
             .map(m => m[1]).concat(theme);
           for (const [i, css] of styles.entries()) {
             if ((css.match(/{/g) || []).length !== (css.match(/}/g) || []).length)
