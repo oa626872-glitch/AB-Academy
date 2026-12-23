@@ -379,7 +379,7 @@ function startDemo(role){
  if(!["teacher","secretary","student"].includes(role))return;
  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
  demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=true;demoRole=role;userRole=role;profileDisplayName=role==="secretary"?"ندى (حساب تجريبي)":role==="teacher"?"دكتور العرض":"محمد أحمد (طالب تجريبي)";
- studentSummary=null;U.tab="home";U.ready=6;U.slow=false;db=makeDemoDB();demoSeed();teacher=role==="teacher"||role==="secretary";
+ studentSummary=null;currentUserId=null;currentAcademyId=null;supportTickets=[];supportMessages=[];leaderboardData={groups:[],overall:[]};leaderboardLoading=false;U.tab="home";U.ready=6;U.slow=false;db=makeDemoDB();demoSeed();teacher=role==="teacher"||role==="secretary";
  ["students","groups","att","grades","pays","expenses","staff_notes","student_messages","daily_messages"].forEach(n=>demoUnsubs.push(db.collection(n).onSnapshot(sn=>{S[n==="staff_notes"?"staffNotes":n==="daily_messages"?"dailyMessages":n]=sn.docs.map(d=>({id:d.id,...d.data()}));render()})));
  render();window.scrollTo(0,0);
 }
@@ -1278,7 +1278,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden
 
 /* ---------- cloud authentication and boot ---------- */
 function showLogin(message="") {
-  demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;userRole="";db=null;$("#tabs").hidden=true;$("#abLogout").hidden=true;$("#abPushToggle").hidden=true;
+  demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;userRole="";currentUserId=null;currentAcademyId=null;studentSummary=null;db=null;$("#tabs").hidden=true;$("#abLogout").hidden=true;$("#abPushToggle").hidden=true;
   $("#main").innerHTML=`<div class="card"><h2>تسجيل الدخول إلى AB Academy</h2><p class="s">اكتب رقم الموبايل وكلمة المرور. لا تحتاج إلى بريد إلكتروني.</p>
   ${message?`<p class="s" style="color:var(--bad)">${esc(message)}</p>`:""}
   <form id="abAuthForm">
