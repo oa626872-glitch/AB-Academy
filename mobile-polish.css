@@ -103,3 +103,21 @@ button:disabled,.btn:disabled{opacity:.58;cursor:not-allowed}
 #sheet [data-act="exSave"],#main [data-act="attSave"]{min-height:54px;font-size:16px;font-weight:900}
 #main .secretary-quick .btn:disabled,#sheet .btn:disabled{opacity:.72;cursor:wait}
 @media(max-width:360px){.secretary-quick{grid-template-columns:1fr}.secretary-quick>.btn:first-child{grid-column:auto}}
+
+
+/* Compact AB tools dock: one launcher expands four existing shortcuts */
+.tools-dock{position:fixed;z-index:45;right:max(14px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 86px);display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.tools-dock[hidden]{display:none!important}
+.tools-dock-toggle{display:flex;align-items:center;gap:9px;min-height:54px;padding:7px 15px 7px 9px;border:1px solid #b8d8d5;border-radius:999px;background:linear-gradient(135deg,#101c1c,#174b49);color:#fff;box-shadow:0 8px 25px #0004;font:800 14px var(--font-display);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tools-dock-mark{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;background:linear-gradient(145deg,#fff,#b9e5df);color:#102b2a;font:900 13px Arial,sans-serif;letter-spacing:-1px}
+.tools-dock-chevron{font-size:19px;transition:transform .18s ease}
+.tools-dock.is-open .tools-dock-chevron{transform:rotate(180deg)}
+.tools-dock-menu{display:none;flex-direction:column;align-items:flex-end;gap:9px;max-width:min(88vw,320px)}
+.tools-dock.is-open .tools-dock-menu{display:flex;animation:toolsDockIn .16s ease-out}
+.tools-dock-menu>button{position:relative!important;inset:auto!important;bottom:auto!important;right:auto!important;z-index:auto!important;display:flex;align-items:center;gap:9px;min-height:52px;padding:7px 13px 7px 9px;border-radius:999px;box-shadow:0 5px 18px #0003;white-space:nowrap}
+.tools-dock-menu>button[hidden]{display:none!important}
+.tools-dock-menu .blasy-label{font:800 14px var(--font-display)}
+.tools-dock-menu #questFab{display:flex}
+@keyframes toolsDockIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:390px){.tools-dock{right:max(10px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 78px)}.tools-dock-toggle{min-height:50px;padding-right:12px}.tools-dock-menu>button{min-height:48px}}
+@media(prefers-reduced-motion:reduce){.tools-dock-chevron,.tools-dock-menu{animation:none!important;transition:none!important}}
