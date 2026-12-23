@@ -642,12 +642,19 @@ function leaderboardSection(isStudent=false){
  }
  return html;
 }
+function dailyAbsenceHomeCard(){
+ const date=today(),day=new Date(date+"T12:00:00").getDay();
+ const groups=S.groups.filter(g=>(g.days||[]).map(Number).includes(day)||S.att.some(a=>a.id===date+"_"+g.id)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+ let absentTotal=0,notRecorded=0;
+ const rows=groups.map(g=>{const a=S.att.find(x=>x.id===date+"_"+g.id),marks=a?.marks||{},students=S.students.filter(st=>st.groupId===g.id),absent=students.filter(st=>marks[st.id]==="a");absentTotal+=absent.length;if(!a)notRecorded++;return '<div class="row"><div class="grow"><div class="t">'+esc(g.name)+'</div><div class="s">'+(a?(absent.length?'<b>الغائبون:</b> '+absent.map(st=>esc(st.name)).join('، '):'لا يوجد غياب مسجل'):'لم يتم تسجيل الحضور بعد')+'</div></div><span class="chip '+(a?(absent.length?'bad':'ok'):'warn')+'">'+(a?absent.length+' غياب':'غير مسجل')+'</span></div>'}).join("");
+ return '<div class="sec"><h2>غياب اليوم</h2><span class="chip">'+esc(fmtFullD(date))+'</span></div><div class="card"><div class="stats"><div class="stat"><b>'+absentTotal+'</b><span>إجمالي الغياب</span></div><div class="stat"><b>'+groups.length+'</b><span>مجموعات اليوم</span></div></div>'+(rows?'<div class="list">'+rows+'</div>':'<div class="s">لا توجد مجموعات مجدولة اليوم.</div>')+(notRecorded?'<div class="s" style="margin-top:8px">لم يُسجل الحضور في '+notRecorded+' مجموعة بعد.</div>':'')+'<div class="acts"><button class="btn sm line" data-act="openDailyAbs">عرض تقرير الغياب اليومي بالتفصيل</button></div></div>';
+}
 function vHome(){
   const dow=new Date().getDay(),m=curMonth(),date=today();
   const todays=S.groups.filter(g=>(g.days||[]).includes(dow)).sort((a,b)=>(a.time||"")<(b.time||"")?-1:1);
   if(userRole==="secretary"){
     const noteRaw=S.staffNotes.find(n=>n.id==="current"),note=noteRaw||null;
-    return `${teacherHero()}${secretaryProfile()}${dailyCard("staff")}${secretaryNotifications(todays)}${leaderboardSection(false)}<div class="s">${esc(new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"}))}</div><div class="stats"><div class="stat"><b class="mono">${S.groups.length}</b><span>إجمالي المجموعات</span></div><div class="stat"><b class="mono">${todays.length}</b><span>حصص اليوم</span></div></div><div class="sec"><h2>ملاحظات المدرّس</h2></div><div class="card">${note?.text?`<div style="white-space:pre-wrap">${esc(note.text)}</div><div class="s" style="margin-top:8px">آخر تحديث: ${esc(note.updated||"")} · تتجدد تلقائيًا كل أسبوع حتى تستبدلها بملاحظة جديدة</div>`:`<div class="s">لا توجد ملاحظات حاليًا.</div>`}</div>`;
+    return `${teacherHero()}${secretaryProfile()}${dailyCard("staff")}${secretaryNotifications(todays)}${leaderboardSection(false)}<div class="s">${esc(new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"}))}</div>${dailyAbsenceHomeCard()}<div class="stats"><div class="stat"><b class="mono">${S.groups.length}</b><span>إجمالي المجموعات</span></div><div class="stat"><b class="mono">${todays.length}</b><span>حصص اليوم</span></div></div><div class="sec"><h2>ملاحظات المدرّس</h2></div><div class="card">${note?.text?`<div style="white-space:pre-wrap">${esc(note.text)}</div><div class="s" style="margin-top:8px">آخر تحديث: ${esc(note.updated||"")} · تتجدد تلقائيًا كل أسبوع حتى تستبدلها بملاحظة جديدة</div>`:`<div class="s">لا توجد ملاحظات حاليًا.</div>`}</div>`;
   }
   const payers=S.students.filter(s=>(Number(s.fee)||0)>0),unpaid=payers.filter(s=>!isPaid(s.id,m));
   const collected=S.pays.filter(p=>p.month===m).reduce((a,p)=>a+(Number(p.amount)||0),0);
@@ -671,6 +678,7 @@ function vHome(){
   const attendanceRanked=[...attendanceRows].sort((a,b)=>b.present-a.present||b.pct-a.pct),topPresent=attendanceRanked[0],topAbsent=[...attendanceRows].sort((a,b)=>b.absent-a.absent||a.pct-b.pct)[0];
   const attendanceRankHtml='<div class="sec"><h2>ترتيب الحضور والغياب</h2></div><div class="list">'+(topPresent?'<div class="row"><div class="grow"><div class="t">الأكثر حضورًا: '+esc(topPresent.s.name)+'</div><div class="s">'+topPresent.present+' حضور · '+topPresent.pct+'%</div></div></div>':'')+(topAbsent&&topAbsent.absent?'<div class="row"><div class="grow"><div class="t">الأكثر غيابًا: '+esc(topAbsent.s.name)+'</div><div class="s">'+topAbsent.absent+' غياب · '+topAbsent.pct+'% حضور</div></div></div>':'')+(!attendanceRows.length?'<div class="card s">سجّل الحضور لعرض ترتيب الطلاب.</div>':'')+'</div>';
   return `${teacherHero()}${teacherProfile()}${userRole==="teacher"?upcomingVideos("teacher"):""}${userRole==="teacher"?dailyApprovalCard():""}${leaderboardSection(false)}<div class="s">${esc(new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long",year:"numeric"}))}</div>
+  ${dailyAbsenceHomeCard()}
   <div class="stats"><div class="stat"><b class="mono">${S.students.length}</b><span>إجمالي الطلاب</span></div><div class="stat"><b class="mono">${S.groups.length}</b><span>إجمالي المجموعات</span></div><div class="stat"><b class="mono">${todays.length}</b><span>حصص اليوم</span></div><div class="stat"><b class="mono">${doneGroups.length}/${todays.length}</b><span>حصص تم تسجيل حضورها</span></div>${userRole==="teacher"?`<div class="stat"><b class="mono">${unpaid.length}</b><span>طلاب لم يدفعوا هذا الشهر</span></div><div class="stat"><b class="mono">${collected.toLocaleString("en-US")}</b><span>المحصّل هذا الشهر (ج)</span></div><div class="stat"><b class="mono">${todayTotal.toLocaleString("en-US")}</b><span>مدفوعات اليوم (ج)</span></div><div class="stat"><b class="mono">${avgGrade===null?"—":avgGrade+"%"}</b><span>متوسط درجات الطلاب</span></div>`:""}</div>
   ${userRole==="teacher"?`<div class="sec"><h2>ملخص ذكي للأكاديمية</h2></div><div class="card"><div class="s">مؤشرات محسوبة من سجلات الطلاب والحضور والدرجات والمدفوعات المحفوظة.</div><div style="display:flex;justify-content:space-between;gap:10px;margin-top:12px"><span>تحصيل المصروفات الشهرية</span><b class="mono">${collectionPct}%</b></div><div class="bar" style="margin-top:7px"><i style="width:${collectionPct}%"></i></div><div class="two" style="margin-top:12px"><div class="stat"><b class="mono">${attendanceTodayPct===null?"—":attendanceTodayPct+"%"}</b><span>حضور حصص اليوم المسجلة</span></div><div class="stat"><b class="mono">${lowAttendance.length+absencesTwice.length}</b><span>حالات حضور تحتاج متابعة</span></div></div><div class="s" style="margin-top:10px">${todays.length?`تم تسجيل ${doneGroups.length} من ${todays.length} مجموعة مجدولة اليوم.`:"لا توجد مجموعات مجدولة اليوم."} ${lowGrades.length?`يوجد ${lowGrades.length} طالب بمتوسط أقل من 60% في امتحانين أو أكثر.`:""}</div></div>`:""}
   ${userRole==="teacher"?teacherNotifications(todays,unpaid,absencesTwice,lowAttendance,lowGrades):''}
@@ -888,7 +896,7 @@ function render(){
   if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>سجّل الدخول ببريد المدرّس لفتح الأكاديمية.</p></div>`;return}
   if(!teacher){M.innerHTML=userRole==="student"?vStudentAccount():(demoMode&&demoRole==="student"?vDemoStudent():vGuest());return}
   $("#tabs").hidden=false;
-  const visibleTabs=userRole==="secretary"?[...TABS.filter(([k])=>k!=="por"),["abs","الغياب"],["dailyAbs","تقرير اليوم"]]:userRole==="teacher"?[...TABS,["dailyAbs","تقرير اليوم"],["support","دعم الطلاب"]]:TABS;
+  const visibleTabs=userRole==="secretary"?[...TABS.filter(([k])=>k!=="por"),["abs","الغياب"]]:userRole==="teacher"?[...TABS,["support","دعم الطلاب"]]:TABS;
   if(userRole==="secretary"&&U.tab==="por")U.tab="home";
   $("#tabs .tabs-in").innerHTML=visibleTabs.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}">${l}</button>`).join("")+(userRole==="teacher"?`<button class="tab" data-act="accountNew">الحسابات</button>`:"");
   const expectedReady=userRole==="teacher"?7:6;
@@ -1063,6 +1071,7 @@ const A={
         await db.doc("students/"+uid("s")).set({name:n,groupId:gid,phone:"",parentPhone:"",fee:300,code:newCode()});
     },"تمت إضافة بيانات تجريبية");
   },
+  openDailyAbs:()=>{U.dailyAbsDate=today();U.tab="dailyAbs";render();scrollTo(0,0)},
   printDaily:()=>window.print(),
   scheduleEdit:d=>{const g=grp(d.id);if(g)scheduleAttendanceSheet(g,d.date)},
   scheduleMark:d=>{const key=U.attDate+"|"+U.attGroup,m=U.draft[key]||(U.draft[key]={});m[d.id]=m[d.id]===d.v?undefined:d.v;if(!m[d.id])delete m[d.id];const g=grp(U.attGroup);if(g)scheduleAttendanceSheet(g,U.attDate,true)},
