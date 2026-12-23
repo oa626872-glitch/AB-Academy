@@ -236,7 +236,8 @@ window.__abInitCloud=function(){
   "sb_publishable_M9cs09zq-bVDRJDwYMYE5A_iHFWaA1-"
  );
  window.ABCloud={client};
- const academyContext=async()=>{const {data:u,error:ue}=await client.auth.getUser();if(ue)throw ue;if(!u.user)throw Error("not signed in");const {data:p,error:pe}=await client.from("academy_profiles").select("academy_id,role,active,display_name").eq("user_id",u.user.id).single();if(pe)throw pe;if(!p.active)throw Error("account disabled");return {user:u.user,profile:p,ownerId:p.academy_id};};
+ let academyContextCache=null,academyContextAt=0;
+ const academyContext=async()=>{if(academyContextCache&&Date.now()-academyContextAt<30000)return academyContextCache;academyContextCache=(async()=>{const {data:u,error:ue}=await client.auth.getUser();if(ue)throw ue;if(!u.user)throw Error("not signed in");const {data:p,error:pe}=await client.from("academy_profiles").select("academy_id,role,active,display_name").eq("user_id",u.user.id).single();if(pe)throw pe;if(!p.active)throw Error("account disabled");return {user:u.user,profile:p,ownerId:p.academy_id}})();try{const value=await academyContextCache;academyContextAt=Date.now();return value}catch(e){academyContextCache=null;academyContextAt=0;throw e}};
  const parts=p=>String(p).split("/");
  const doc=path=>({
   async set(data){const [collection,id]=parts(path);const ctx=await academyContext();const {error}=await client.from("records").upsert({owner_id:ctx.ownerId,collection,id,data},{onConflict:"owner_id,collection,id"});if(error)throw error},
@@ -246,14 +247,17 @@ window.__abInitCloud=function(){
  });
  const collection=name=>({
   onSnapshot(next,error){
-   let active=true;
-   const refresh=async()=>{const ctx=await academyContext();const {data,error:err}=await client.from("records").select("id,data").eq("owner_id",ctx.ownerId).eq("collection",name);if(err){if(error)error(err);return}if(active)next({docs:(data||[]).map(row=>({id:row.id,data:()=>row.data}))})};
+   let active=true,timer=0,running=false,again=false;
+   const refresh=async()=>{if(!active)return;if(running){again=true;return}running=true;try{const ctx=await academyContext();const {data,error:err}=await client.from("records").select("id,data").eq("owner_id",ctx.ownerId).eq("collection",name);if(err)throw err;if(active)next({docs:(data||[]).map(row=>({id:row.id,data:()=>row.data}))})}catch(err){if(active&&error)error(err)}finally{running=false;if(again&&active){again=false;schedule()}}};
+   const schedule=()=>{clearTimeout(timer);timer=setTimeout(refresh,140)};
    refresh();
-   const channel=client.channel("ab-"+name+"-"+Math.random().toString(36).slice(2)).on("postgres_changes",{event:"*",schema:"public",table:"records",filter:"collection=eq."+name},refresh).subscribe();
-   return()=>{active=false;client.removeChannel(channel)};
+   const channel=client.channel("ab-"+name+"-"+Math.random().toString(36).slice(2)).on("postgres_changes",{event:"*",schema:"public",table:"records",filter:"collection=eq."+name},schedule).subscribe();
+   return()=>{active=false;clearTimeout(timer);client.removeChannel(channel)};
   }
  });
  window.ABAcademyDB={doc,collection,
+  async setMany(name,items){if(!items.length)return;const ctx=await academyContext();const rows=items.map(item=>({owner_id:ctx.ownerId,collection:name,id:String(item.id),data:item.data}));const {error}=await client.from("records").upsert(rows,{onConflict:"owner_id,collection,id"});if(error)throw error},
+  async deleteMany(name,ids){if(!ids.length)return;const ctx=await academyContext();const {error}=await client.from("records").delete().eq("owner_id",ctx.ownerId).eq("collection",name).in("id",ids);if(error)throw error},
   async exportData(){
    const ctx=await academyContext();
    const backup={students:{},groups:{},att:{},grades:{},pays:{},expenses:{},portal:{},staff_notes:{},student_messages:{},daily_messages:{}};
@@ -668,7 +672,7 @@ function vHome(){
   const todays=S.groups.filter(g=>(g.days||[]).includes(dow)).sort((a,b)=>(a.time||"")<(b.time||"")?-1:1);
   if(userRole==="secretary"){
     const noteRaw=S.staffNotes.find(n=>n.id==="current"),note=noteRaw||null;
-    return `${teacherHero()}${secretaryProfile()}${dailyCard("staff")}${secretaryNotifications(todays)}${leaderboardSection(false)}<div class="s">${esc(new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"}))}</div>${dailyAbsenceHomeCard()}${dailyExpensesHomeCard()}<div class="stats"><div class="stat"><b class="mono">${S.groups.length}</b><span>إجمالي المجموعات</span></div><div class="stat"><b class="mono">${todays.length}</b><span>حصص اليوم</span></div></div><div class="sec"><h2>ملاحظات المدرّس</h2></div><div class="card">${note?.text?`<div style="white-space:pre-wrap">${esc(note.text)}</div><div class="s" style="margin-top:8px">آخر تحديث: ${esc(note.updated||"")} · تتجدد تلقائيًا كل أسبوع حتى تستبدلها بملاحظة جديدة</div>`:`<div class="s">لا توجد ملاحظات حاليًا.</div>`}</div>`;
+    return `${teacherHero()}${secretaryProfile()}<div class="sec"><h2>إنجاز سريع</h2><span class="chip ok">اختصارات السكرتارية</span></div><div class="acts secretary-quick"><button class="btn" data-act="tab" data-t="att">تسجيل الحضور والغياب</button><button class="btn ghost" data-act="tab" data-t="gr">إدخال الدرجات</button><button class="btn line" data-act="openDailyAbs">غياب اليوم</button><button class="btn ghost" data-act="tab" data-t="stu">ملفات الطلاب</button><button class="btn line" data-act="dailyExpenseNew">مصروف اليوم</button></div>${dailyCard("staff")}${secretaryNotifications(todays)}${leaderboardSection(false)}<div class="s">${esc(new Date().toLocaleDateString("ar-EG",{weekday:"long",day:"numeric",month:"long"}))}</div>${dailyAbsenceHomeCard()}${dailyExpensesHomeCard()}<div class="stats"><div class="stat"><b class="mono">${S.groups.length}</b><span>إجمالي المجموعات</span></div><div class="stat"><b class="mono">${todays.length}</b><span>حصص اليوم</span></div></div><div class="sec"><h2>ملاحظات المدرّس</h2></div><div class="card">${note?.text?`<div style="white-space:pre-wrap">${esc(note.text)}</div><div class="s" style="margin-top:8px">آخر تحديث: ${esc(note.updated||"")} · تتجدد تلقائيًا كل أسبوع حتى تستبدلها بملاحظة جديدة</div>`:`<div class="s">لا توجد ملاحظات حاليًا.</div>`}</div>`;
   }
   const payers=S.students.filter(s=>(Number(s.fee)||0)>0),unpaid=payers.filter(s=>!isPaid(s.id,m));
   const collected=S.pays.filter(p=>p.month===m).reduce((a,p)=>a+(Number(p.amount)||0),0);
@@ -1168,15 +1172,9 @@ const A={
     const title=val("eT"),max=Number(val("eM")),date=val("eD");
     if(!title)return toast("اكتب اسم التقييم");if(!(max>0))return toast("حدد الدرجة النهائية");
     captureExamInputs();
-    const inputs=[...document.querySelectorAll("[data-sc]")];
-    const ok=await save(async()=>{
-      for(const i of inputs){
-        const sid=i.dataset.sc,ref=db.doc("grades/"+EX.id+"_"+sid),status=EX.statuses[sid]||"attended";
-        if(status==="not_attended"&&/تسميع/.test(title))await ref.set({examId:EX.id,title,groupId:EX.groupId,studentId:sid,score:0,max,date,status:"not_attended"});
-        else if(i.value==="")await ref.delete();
-        else await ref.set({examId:EX.id,title,groupId:EX.groupId,studentId:sid,score:Number(i.value),max,date,status:"attended"});
-      }
-    },"تم حفظ التقييم");
+    const inputs=[...document.querySelectorAll("[data-sc]")],records=[],remove=[];
+    for(const i of inputs){const sid=i.dataset.sc,status=EX.statuses[sid]||"attended";if(status==="not_attended"&&/تسميع/.test(title))records.push({id:EX.id+"_"+sid,data:{examId:EX.id,title,groupId:EX.groupId,studentId:sid,score:0,max,date,status:"not_attended"}});else if(i.value==="")remove.push(EX.id+"_"+sid);else{const score=Number(i.value);if(!Number.isFinite(score)||score<0||score>max)return toast("راجع درجات الطلاب: الدرجة لازم تكون من صفر إلى "+max);records.push({id:EX.id+"_"+sid,data:{examId:EX.id,title,groupId:EX.groupId,studentId:sid,score,max,date,status:"attended"}})}}
+    const ok=await save(async()=>{await db.setMany("grades",records);await db.deleteMany("grades",remove)},"تم حفظ التقييم");
     if(ok){const recipients=inputs.filter(i=>i.value!==""&&EX.statuses[i.dataset.sc]!=="not_attended").map(i=>i.dataset.sc);if(recipients.length)await sendDevicePush({audience:"student_ids",student_ids:recipients,event:"grade"});closeSheet()}
   },
   exDel:async()=>{
@@ -1206,7 +1204,7 @@ const A={
     render();
   }
 };
-document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;if(!["groupDel","stuDel","exDel","expenseDel","accountDelete","unpay"].includes(b.dataset.act))A._c=null;const f=A[b.dataset.act];if(f)f(b.dataset)});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b||b.dataset.busy==="1")return;if(!["groupDel","stuDel","exDel","expenseDel","accountDelete","unpay"].includes(b.dataset.act))A._c=null;const f=A[b.dataset.act];if(!f)return;let result;try{result=f(b.dataset)}catch(err){console.error("AB Academy action error",err);toast("حصل خطأ أثناء تنفيذ العملية");return}if(result&&typeof result.then==="function"){b.dataset.busy="1";b.disabled=true;const old=b.textContent;b.setAttribute("aria-busy","true");if(/حفظ|تسجيل|إنشاء/.test(old))b.textContent="جاري الحفظ…";Promise.resolve(result).catch(err=>{console.error("AB Academy action failed",err);toast("تعذّر إتمام العملية؛ راجع الاتصال وحاول مرة أخرى")}).finally(()=>{delete b.dataset.busy;b.removeAttribute("aria-busy");if(b.isConnected){b.disabled=false;b.textContent=old}})}});
 document.addEventListener("input",e=>{
  if(e.target.id==="labSearch"){const q=e.target.value.trim().toLowerCase();document.querySelectorAll("#labGrid .lab-tile").forEach(card=>{card.hidden=!card.dataset.labTitle.includes(q)});return}
   if(e.target.id==="librarySearch"){libraryPageState=1;libraryRenderGrid();return}
