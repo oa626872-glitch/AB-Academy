@@ -32,9 +32,9 @@
   --sh-btn:inset 0 2px rgba(255,255,255,.12),0 4px var(--accent-deep),0 8px 14px rgba(0,0,0,.35);
 }
 *{box-sizing:border-box}
-html[lang="ar"]{direction:rtl}
+html[lang="ar"],#app[lang="ar"]{direction:rtl}
 body{font-family:var(--font-body);font-size:16px;line-height:1.5;color:var(--fg);background:var(--bg)}
-[dir="rtl"] body,html[lang="ar"] body{font-family:var(--font-arabic)}
+#app[dir="rtl"]{font-family:var(--font-arabic);letter-spacing:0}
 h1,h2,h3,h4,.display{font-family:var(--font-display);font-weight:800;letter-spacing:-.02em;color:var(--fg)}
 [dir="rtl"] h1,[dir="rtl"] h2,[dir="rtl"] h3,[dir="rtl"] .display{font-family:var(--font-arabic);letter-spacing:0;font-weight:800}
 #app{max-width:720px}
