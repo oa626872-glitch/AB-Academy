@@ -24,8 +24,8 @@
 .lab-real-details p{line-height:1.8}
 @media(max-width:390px){.lab-material-grid{grid-template-columns:1fr}.lab-equation div{font-size:12px}}
 </style><script src="./lab3d.js" defer></script><script src="./blasy-quest.js?v=2" defer></script><style>@media print{body{background:#fff!important;color:#000!important;padding:0!important}#tabs,.top,#labFab,#libraryFab,#chemFab,#questFab,.acts,.btn{display:none!important}#app{max-width:none!important;padding:0!important}.card,.stat{break-inside:avoid;border:1px solid #bbb!important;box-shadow:none!important;background:#fff!important;color:#000!important}.daily-absence-card{break-inside:avoid}.s{color:#333!important}.view{gap:8px}}</style><link rel="stylesheet" href="./mobile-polish.css?v=6">
+<title>عُقُول | AB Academy</title><meta name="description" content="عُقُول — كل عقول مصر.. في منصة واحدة. AB Academy هي الأكاديمية الأولى داخل المنصة.">
 </head><body>
-<title>عُقُول | AB Academy</title>
 <meta name="claude:search" content="تطبيق عربي على الموبايل لمدرس كيمياء لتنظيم الحصص والمجموعات، تسجيل حضور وغياب الطلاب، الدرجات والامتحانات، مصاريف الشهر، وتقارير لأولياء الأمور. فيه بوابة يدخلها الطالب أو ولي الأمر بكود المتابعة. شبيه بتطبيقات إدارة السناتر والدروس الخصوصية.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <style>
@@ -1298,7 +1298,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden
 /* ---------- cloud authentication and boot ---------- */
 function showLogin(message="") {
   demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;userRole="";currentUserId=null;currentAcademyId=null;studentSummary=null;db=null;$("#tabs").hidden=true;$("#abNavToggle").hidden=true;$("#abBottomNav").hidden=true;$("#abLogout").hidden=true;$("#abPushToggle").hidden=true;
-  $("#main").innerHTML=`<section class="login-shell">
+  $("#main").innerHTML=`<section class="login-shell"><div class="aqool-login-brand" dir="rtl" style="text-align:center;margin:0 auto 22px;padding:18px 14px;border:1px solid #0b7a7530;border-radius:20px;background:linear-gradient(135deg,#f3fbf9,#ffffff)"><div style="font-size:30px;font-weight:900;letter-spacing:.2px;color:#0b756d">عُقُول</div><div style="font-size:14px;font-weight:700;color:#315b55;margin-top:4px">كل عقول مصر.. في منصة واحدة</div><div style="font-size:13px;color:#5b6e6c;margin-top:9px">تسجيل الدخول إلى <strong style="color:#0b756d">AB Academy</strong></div></div>
   <div class="login-intro"><span class="login-kicker">مرحباً بعودتك</span><h2>تسجيل الدخول</h2><p class="s">سجّل دخولك لمتابعة الأكاديمية من مكان واحد.</p></div>
   <a class="talentova-promo" href="https://www.talentova.ai/pricing?ref=ab-academy" target="_blank" rel="noopener" aria-label="خصم خاص لعملاء AB Academy على كورسات Talentova">
     <span class="talentova-promo-copy"><span class="talentova-promo-brand"><span class="talentova-symbol" aria-hidden="true">t</span><span class="talentova-wordmark">talentova</span></span><span class="talentova-promo-sub">كورسات Talentova</span></span>
@@ -1321,7 +1321,7 @@ function showLogin(message="") {
     </div>
    </div>
   </details>
-  <div class="login-footer"><span class="login-footer-dot"></span> AB Academy <span>·</span> Where Minds Evolve <span class="login-footer-divider"></span> <span class="login-footer-parent">A Talentova company</span></div>
+  <div class="login-footer"><span class="login-footer-dot"></span> عُقُول <span>·</span> AB Academy <span class="login-footer-divider"></span> <span class="login-footer-parent">كل عقول مصر.. في منصة واحدة</span></div>
   </section>`
   document.querySelectorAll("[data-demo-role]").forEach(el=>el.addEventListener("click",()=>startDemo(el.dataset.demoRole)));
   const mode=new URLSearchParams(location.search).get("setup")==="teacher"?"bootstrap":"login";
