@@ -209,8 +209,8 @@ button.row{cursor:pointer}
 </style>
 
 <div id="app" dir="rtl" lang="ar">
-  <div class="top">
-    <div class="brand-lockup"><img class="brand-logo" src="./5A97E1A8-BD89-4A1F-AE44-E9EB3F38B43B.png?v=24" alt="عُقُول — AB Academy"><div class="brand-copy"><h1 dir="rtl">عُقُول</h1><small id="sub" dir="ltr">AB Academy · Where Minds Evolve</small><a class="talentova-lockup" href="https://www.talentova.ai" target="_blank" rel="noopener">إحدى شركات <span class="brand">تالنتوفا</span></a></div></div>
+  <div class="top" id="academyHeader" hidden>
+    <div class="brand-lockup academy-lockup"><img class="academy-owner-photo" src="./assets/teacher-profile.jpg?v=21" alt="صورة دكتور أحمد بلاسي"><div class="brand-copy"><h1 dir="ltr">AB Academy</h1><small id="sub" dir="ltr">Where Minds Evolve</small></div></div>
     <button class="btn ghost sm" id="abPushToggle" type="button" hidden style="flex:none;white-space:nowrap">إشعارات</button><button class="btn line sm" id="abLogout" type="button" hidden style="flex:none;white-space:nowrap">تسجيل خروج</button>
   </div>
   <main id="main" class="view"><div class="empty">جاري التحميل…</div></main>
@@ -985,7 +985,7 @@ function vGuest(){
 function render(){
   const a=document.activeElement;
   if(a&&a.closest&&a.closest("#main")&&/INPUT|TEXTAREA/.test(a.tagName)&&a.id!=="attD"&&a.id!=="payM"&&a.id!=="scheduleM"){dirty=true;return}
-  dirty=false;const M=$("#main");
+  dirty=false;const M=$("#main");const academyHeader=$("#academyHeader");if(academyHeader)academyHeader.hidden=!db;if(db){document.body.classList.remove("aqool-landing");document.body.classList.add("ab-academy-app")}else{document.body.classList.add("aqool-landing");document.body.classList.remove("ab-academy-app")}
   const toolsDock=$("#toolsDock");if(toolsDock)toolsDock.hidden=!db;const bottomNav=$("#abBottomNav");if(bottomNav)bottomNav.hidden=true;const chemFab=$("#chemFab");if(chemFab)chemFab.hidden=!db;const labFab=$("#labFab");if(labFab)labFab.hidden=!db;const libraryFab=$("#libraryFab");if(libraryFab)libraryFab.hidden=!db;const questFab=$("#questFab");if(questFab)questFab.hidden=!db;const out=$("#abLogout");
   if(out)out.hidden=!db;const pushButton=$("#abPushToggle");if(pushButton){pushButton.hidden=!db||demoMode;if(!pushButton.dataset.bound){pushButton.dataset.bound="1";pushButton.addEventListener("click",toggleDeviceNotifications)}}
   if(out&&!out.dataset.bound){out.dataset.bound="1";out.addEventListener("click",async()=>{if(demoMode){demoUnsubs.forEach(fn=>fn());demoUnsubs=[];studentSummary=null;showLogin();toast("تم الخروج من الحساب الاستعراضي");return}out.disabled=true;out.textContent="جاري الخروج…";try{const client=window.ABCloud&&window.ABCloud.client;if(!client)throw Error("خدمة الدخول غير جاهزة");const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;showLogin("تم تسجيل الخروج من هذا الجهاز.");toast("تم تسجيل الخروج")}catch(e){out.disabled=false;out.textContent="تسجيل خروج";toast("تعذّر تسجيل الخروج")}})}
@@ -1298,12 +1298,9 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden
 /* ---------- cloud authentication and boot ---------- */
 function showLogin(message="") {
   demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;userRole="";currentUserId=null;currentAcademyId=null;studentSummary=null;db=null;$("#tabs").hidden=true;$("#abNavToggle").hidden=true;$("#abBottomNav").hidden=true;$("#abLogout").hidden=true;$("#abPushToggle").hidden=true;
-  $("#main").innerHTML=`<section class="login-shell"><div class="aqool-login-brand" dir="rtl" style="text-align:center;margin:0 auto 22px;padding:18px 14px;border:1px solid #0b7a7530;border-radius:20px;background:linear-gradient(135deg,#f3fbf9,#ffffff)"><div style="font-size:30px;font-weight:900;letter-spacing:.2px;color:#0b756d">عُقُول</div><div style="font-size:14px;font-weight:700;color:#315b55;margin-top:4px">كل عقول مصر.. في منصة واحدة</div><div style="font-size:13px;color:#5b6e6c;margin-top:9px">تسجيل الدخول إلى <strong style="color:#0b756d">AB Academy</strong></div></div>
-  <div class="login-intro"><span class="login-kicker">مرحباً بعودتك</span><h2>تسجيل الدخول</h2><p class="s">سجّل دخولك لمتابعة الأكاديمية من مكان واحد.</p></div>
-  <a class="talentova-promo" href="https://www.talentova.ai/pricing?ref=ab-academy" target="_blank" rel="noopener" aria-label="خصم خاص لعملاء AB Academy على كورسات Talentova">
-    <span class="talentova-promo-copy"><span class="talentova-promo-brand"><span class="talentova-symbol" aria-hidden="true">t</span><span class="talentova-wordmark">talentova</span></span><span class="talentova-promo-sub">كورسات Talentova</span></span>
-    <span class="talentova-promo-offer"><span class="talentova-offer-label">ميزة لعملاء الأكاديمية</span><strong>خصم خاص</strong><span class="talentova-offer-arrow" aria-hidden="true">←</span></span>
-  </a>
+  document.body.classList.add("aqool-landing");document.body.classList.remove("ab-academy-app");const academyHeader=$("#academyHeader");if(academyHeader)academyHeader.hidden=true;
+  $("#main").innerHTML=`<section class="login-shell aqool-login-shell"><div class="aqool-brand" dir="rtl"><div class="aqool-mark" aria-hidden="true"><span>ع</span><i></i></div><div class="aqool-word">عُقُول</div><div class="aqool-tagline">كل عقول مصر.. في منصة واحدة</div><p class="aqool-welcome">بوابتك إلى مساحة تعليمية تجمع المعرفة والطموح.</p></div>
+  <div class="login-intro"><span class="login-kicker">أهلاً بك</span><h2>ادخل إلى مساحتك التعليمية</h2><p class="s">سجّل الدخول للمتابعة.</p></div>
   ${message?`<p class="s login-error" role="alert">${esc(message)}</p>`:""}
   <form id="abAuthForm" class="login-form">
   <div class="field" id="abNameWrap" hidden><label for="abName">اسم المدرّس</label><input id="abName" autocomplete="name" placeholder="اسم المدرّس"></div>
@@ -1321,7 +1318,6 @@ function showLogin(message="") {
     </div>
    </div>
   </details>
-  <div class="login-footer"><span class="login-footer-dot"></span> عُقُول <span>·</span> AB Academy <span class="login-footer-divider"></span> <span class="login-footer-parent">كل عقول مصر.. في منصة واحدة</span></div>
   </section>`
   document.querySelectorAll("[data-demo-role]").forEach(el=>el.addEventListener("click",()=>startDemo(el.dataset.demoRole)));
   const mode=new URLSearchParams(location.search).get("setup")==="teacher"?"bootstrap":"login";
