@@ -51,22 +51,33 @@ jobs:
           for file in /tmp/ab-inline-*.js; do node --check "$file"; done
       - name: Check required assets and app wiring
         run: |
-          test -s index.html
-          test -s mobile-polish.css
-          test -s sw.js
-          test -s library-articles.js
-          test -s blasy-quest.js
-          grep -q 'mobile-polish.css' index.html
-          grep -q 'function studyBankHtml' index.html
-          grep -q 'function studentDailyTask' index.html
-          grep -q 'studentTaskDone:' index.html
-          grep -q 'secretary-quick' index.html
-          grep -q 'setMany("grades",records)' index.html
-          grep -q 'b.dataset.busy==="1"' index.html
-          grep -q 'const CACHE="ab-academy-56"' sw.js
-          echo "Required app assets and recent student features are present."
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
 
-          grep -q 'id="toolsDock"' index.html
-          grep -q 'id="toolsDockToggle"' index.html
-          grep -q 'id="toolsDockMenu"' index.html
-          grep -q 'toolsDockToggle' index.html
+          required_files = [
+              "index.html", "mobile-polish.css", "sw.js",
+              "library-articles.js", "blasy-quest.js",
+          ]
+          missing_files = [name for name in required_files
+                           if not Path(name).is_file() or Path(name).stat().st_size == 0]
+          if missing_files:
+              raise SystemExit("Missing required files: " + ", ".join(missing_files))
+
+          html = Path("index.html").read_text(encoding="utf-8")
+          required_markers = [
+              "mobile-polish.css", "function studyBankHtml",
+              "function studentDailyTask", "studentTaskDone:",
+              "secretary-quick", 'setMany("grades",records)',
+              'b.dataset.busy==="1"', 'id="toolsDock"',
+              'id="toolsDockToggle"', 'id="toolsDockMenu"', "toolsDockToggle",
+          ]
+          missing_markers = [marker for marker in required_markers if marker not in html]
+          if missing_markers:
+              raise SystemExit("Missing app wiring: " + ", ".join(missing_markers))
+
+          sw = Path("sw.js").read_text(encoding="utf-8")
+          if not re.search(r'const CACHE="ab-academy-[0-9]+";', sw):
+              raise SystemExit("Service-worker cache version is missing or invalid")
+          print("Required app assets, wiring, and versioned service-worker cache are present.")
+          PY
