@@ -686,3 +686,17 @@ body.aqool-landing .login-error{background:#fff0ed;color:#a13b2d!important}
 .academy-lockup small{font:700 12px/1.2 var(--font-display);color:var(--muted);direction:ltr}
 @media(max-width:390px){body.aqool-landing #main:has(#abAuthForm){padding:18px 12px 30px}body.aqool-landing .aqool-login-shell{padding:21px 17px;border-radius:24px}.academy-owner-photo{width:52px;height:52px;flex-basis:52px}}
 @media(prefers-reduced-motion:reduce){body.aqool-landing .aqool-mark{animation:none}}
+
+
+/* Aqool public landing: Blasy tools belong to the academy/showcase, never the Aqool sign-in page. */
+body.aqool-landing #toolsDock,
+body.aqool-landing #toolsDockMenu,
+body.aqool-landing #toolsDockToggle,
+body.aqool-landing #chemFab,
+body.aqool-landing #labFab,
+body.aqool-landing #libraryFab,
+body.aqool-landing #questFab{
+  display:none!important;
+  visibility:hidden!important;
+  pointer-events:none!important;
+}
