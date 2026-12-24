@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "AB Academy",
+  "name": "عُقُول | AB Academy",
   "short_name": "AB Academy",
-  "description": "إدارة طلاب ومجموعات وحضور ودرجات ومصاريف AB Academy",
+  "description": "AB Academy، الأكاديمية الأولى داخل منصة عُقُول لإدارة الطلاب والمجموعات والحضور والدرجات والمصاريف",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
