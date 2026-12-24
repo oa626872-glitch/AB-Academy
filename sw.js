@@ -1,5 +1,5 @@
-const CACHE="ab-academy-60"; // Adds daily BLASY QUEST competition
-const CORE=["./","./index.html","./ab-talentova-theme.css?v=6","./mobile-polish.css","./lab3d.js","./library-articles.js","./blasy-quest.js","./manifest.webmanifest","./5A97E1A8-BD89-4A1F-AE44-E9EB3F38B43B.png","./assets/ab-academy-logo-transparent.svg","./5A97E1A8-BD89-4A1F-AE44-E9EB3F38B43B.png","./assets/academy-hero.jpg","./assets/teacher-profile.jpg","./assets/secretary-avatars.jpg"];
+const CACHE="ab-academy-61"; // Adds daily BLASY QUEST competition
+const CORE=["./","./index.html","./ab-talentova-theme.css?v=6","./mobile-polish.css","./lab3d.js","./library-articles.js","./blasy-quest.js","./manifest.webmanifest","./aqool-app-icon.png?v=1","./assets/ab-academy-logo-transparent.svg","./5A97E1A8-BD89-4A1F-AE44-E9EB3F38B43B.png","./assets/academy-hero.jpg","./assets/teacher-profile.jpg","./assets/secretary-avatars.jpg"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)));
   self.skipWaiting();
@@ -28,11 +28,11 @@ self.addEventListener("fetch",e=>{
 self.addEventListener("push",event=>{
   let data={};
   try{data=event.data?event.data.json():{}}catch(_){data={body:event.data?.text?.()||""}}
-  const title=String(data.title||"AB Academy");
+  const title=String(data.title||"عُقُول");
   const options={
     body:String(data.body||"لديك إشعار جديد من الأكاديمية"),
-    icon:"./5A97E1A8-BD89-4A1F-AE44-E9EB3F38B43B.png?v=24",
-    badge:"./5A97E1A8-BD89-4A1F-AE44-E9EB3F38B43B.png?v=24",
+    icon:"./aqool-app-icon.png?v=1",
+    badge:"./aqool-app-icon.png?v=1",
     tag:String(data.tag||"ab-academy-notification"),
     data:{url:String(data.url||"./")}
   };
