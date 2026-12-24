@@ -656,3 +656,33 @@ body{padding-right:0!important;padding-left:0!important}
   #abLogout:not([hidden]){position:absolute!important;left:16px!important;right:auto!important;top:12px!important}
   #abNavToggle{top:12px!important;right:16px!important}
 }
+
+
+/* Aqool public landing and AB Academy authenticated workspace are separate identities. */
+body.aqool-landing{--bg:#f3f6fb;--surface:#fff;--surface-2:#f7f9fd;--fg:#152238;--muted:#63718a;--line:#e1e7f0;--accent:#176b83;--accent-soft:#e2f2f6;--accent-fg:#fff;background:radial-gradient(ellipse at 50% 0%,#e1f2f5 0%,#f3f6fb 52%,#f7f8fc 100%);color:#152238;min-height:100vh}
+body.aqool-landing #academyHeader{display:none!important}
+body.aqool-landing #app{max-width:680px;padding-bottom:30px}
+body.aqool-landing #main:has(#abAuthForm){max-width:520px;padding:clamp(22px,6vw,48px) 18px 44px}
+body.aqool-landing .aqool-login-shell{position:relative;border:1px solid #dce6ef;border-radius:30px;padding:clamp(22px,6vw,38px);background:rgba(255,255,255,.94);box-shadow:0 24px 70px rgba(20,48,74,.10)}
+body.aqool-landing .aqool-brand{text-align:center;padding:12px 4px 26px}
+body.aqool-landing .aqool-mark{position:relative;display:grid;place-items:center;width:76px;height:76px;margin:0 auto 14px;border-radius:25px;background:linear-gradient(145deg,#15334b,#176b83);color:#fff;box-shadow:0 12px 26px rgba(23,107,131,.22);font:900 44px/1 var(--font-arabic)}
+body.aqool-landing .aqool-mark i{position:absolute;width:13px;height:13px;left:13px;bottom:13px;border:3px solid #e7b96b;border-radius:50%}
+body.aqool-landing .aqool-word{font:900 clamp(38px,10vw,52px)/1.15 var(--font-arabic);letter-spacing:-1px;color:#15334b}
+body.aqool-landing .aqool-tagline{margin-top:9px;color:#176b83;font:800 clamp(15px,4vw,18px)/1.6 var(--font-arabic)}
+body.aqool-landing .aqool-welcome{max-width:330px;margin:13px auto 0;color:#63718a;font:500 13px/1.9 var(--font-arabic)}
+body.aqool-landing .login-intro{margin-bottom:20px}
+body.aqool-landing .login-intro h2{color:#15334b;font-size:22px}
+body.aqool-landing .login-kicker{color:#176b83}
+body.aqool-landing .login-form .field input{border:1px solid #dce6ef;background:#f7f9fc;color:#152238}
+body.aqool-landing .login-submit{background:linear-gradient(110deg,#153b55,#176b83);color:#fff;box-shadow:0 9px 20px rgba(23,107,131,.18)}
+body.aqool-landing .demo-access{border-color:#e1e7f0}
+body.aqool-landing .demo-access-icon{background:#e2f2f6;color:#176b83}
+body.aqool-landing .demo-row{background:#f7f9fc;border-color:#e1e7f0}
+body.aqool-landing .login-error{background:#fff0ed;color:#a13b2d!important}
+.academy-lockup{gap:12px}
+.academy-owner-photo{width:58px;height:58px;flex:0 0 58px;display:block;object-fit:cover;border-radius:50%;border:3px solid var(--surface);box-shadow:0 3px 12px rgba(10,25,35,.18)}
+.academy-lockup .brand-copy{gap:3px}
+.academy-lockup h1{font:900 20px/1.15 var(--font-display);color:var(--fg);direction:ltr}
+.academy-lockup small{font:700 12px/1.2 var(--font-display);color:var(--muted);direction:ltr}
+@media(max-width:390px){body.aqool-landing #main:has(#abAuthForm){padding:18px 12px 30px}body.aqool-landing .aqool-login-shell{padding:21px 17px;border-radius:24px}.academy-owner-photo{width:52px;height:52px;flex-basis:52px}}
+@media(prefers-reduced-motion:reduce){body.aqool-landing .aqool-mark{animation:none}}
