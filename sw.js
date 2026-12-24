@@ -28,11 +28,11 @@ self.addEventListener("fetch",e=>{
 self.addEventListener("push",event=>{
   let data={};
   try{data=event.data?event.data.json():{}}catch(_){data={body:event.data?.text?.()||""}}
-  const title=String(data.title||"AB Academy");
+  const title=String(data.title||"عُقُول");
   const options={
     body:String(data.body||"لديك إشعار جديد من الأكاديمية"),
     icon:"./aqool-app-icon.png?v=1",
-    badge:"./5A97E1A8-BD89-4A1F-AE44-E9EB3F38B43B.png?v=24",
+    badge:"./aqool-app-icon.png?v=1",
     tag:String(data.tag||"ab-academy-notification"),
     data:{url:String(data.url||"./")}
   };
