@@ -1,8 +1,8 @@
 {
   "id": "./",
   "name": "عُقُول | AB Academy",
-  "short_name": "AB Academy",
-  "description": "AB Academy، الأكاديمية الأولى داخل منصة عُقُول لإدارة الطلاب والمجموعات والحضور والدرجات والمصاريف",
+  "short_name": "عُقُول",
+  "description": "عُقُول — كل عقول مصر.. في منصة واحدة. AB Academy هي الأكاديمية الأولى داخل المنصة.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
