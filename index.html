@@ -312,7 +312,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const newCode=()=>{const a="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
 
 const S={students:[],groups:[],att:[],grades:[],pays:[],expenses:[],staffNotes:[],dailyMessages:[]};
-const U={tab:"home",attGroup:"",attDate:today(),draft:{},q:"",payMonth:curMonth(),payFilter:"all",payGroup:"all",grFilter:"all",groupView:"",scheduleMonth:"2026-12",absMonth:curMonth(),dailyAbsDate:today(),ready:0,slow:false};
+const U={tab:"home",attGroup:"",attDate:today(),draft:{},q:"",payMonth:curMonth(),payFilter:"all",payGroup:"all",grFilter:"all",groupView:"",scheduleMonth:"2026-12",absMonth:curMonth(),dailyAbsDate:today(),reportType:"daily",reportDate:today(),reportGroup:"",reportFrom:curMonth()+"-01",reportTo:today(),ready:0,slow:false};
 let db=null,teacher=false,dirty=false,portalDoc=null,portalMsg="",demoMode=false,demoRole="",userRole="",studentSummary=null,reportSecretaryTotal=null,profileDisplayName="",currentUserId=null,currentAcademyId=null,supportTickets=[],supportMessages=[],supportRealtimeChannel=null,leaderboardData=null,leaderboardLoading=true,leaderboardRequest=0;
 
 const DEMO_KEY="ab_academy_demo_v1";
@@ -815,6 +815,41 @@ function vDailyAbsences(){
  if(unrecorded)html+='<div class="card s">تنبيه: '+unrecorded+' حصة لم يُسجل حضورها بعد.</div>';
  return html;
 }
+function vReports(){
+ const type=U.reportType||"daily",date=U.reportDate||today(),groupId=U.reportGroup||S.groups[0]?.id||"",from=U.reportFrom||curMonth()+"-01",to=U.reportTo||today();
+ const selected=grp(groupId);
+ const types=[["daily","التقرير اليومي"],["group","تقرير مجموعة"],["dayAbs","غياب يوم محدد"],["groupAbs","غياب مجموعة"]];
+ let html='<div class="sec"><h2>التقارير</h2><button class="btn sm ghost" data-act="printDaily">طباعة التقرير</button></div><div class="grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px">';
+ types.forEach(([key,label])=>{html+='<button class="btn '+(type===key?'':'line')+'" data-act="reportType" data-type="'+key+'">'+label+'</button>'});
+ html+='</div>';
+ if(type==="daily"||type==="dayAbs"){
+  html+='<div class="field"><label for="reportDate">تاريخ التقرير</label><input id="reportDate" type="date" value="'+esc(date)+'"></div>';
+  const day=new Date(date+"T12:00:00").getDay();
+  const groups=S.groups.filter(g=>((g.days||[]).map(Number).includes(day))||S.att.some(a=>a.id===date+"_"+g.id)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
+  if(type==="daily"){
+   let present=0,absent=0,unmarked=0,htmlRows="";
+   groups.forEach(g=>{const rec=S.att.find(a=>a.id===date+"_"+g.id),marks=rec?.marks||{},students=S.students.filter(s=>s.groupId===g.id),p=students.filter(s=>marks[s.id]==="p"),a=students.filter(s=>marks[s.id]==="a"),u=students.filter(s=>!["p","a"].includes(marks[s.id]));present+=p.length;absent+=a.length;unmarked+=u.length;
+    htmlRows+='<div class="card"><div class="sec"><h3>'+esc(g.name)+'</h3><span class="chip">'+(rec?"تم التسجيل":"لم يسجل")+'</span></div><div class="stats"><div class="stat"><b>'+p.length+'</b><span>حاضر</span></div><div class="stat"><b>'+a.length+'</b><span>غائب</span></div><div class="stat"><b>'+u.length+'</b><span>غير محدد</span></div></div><div class="s" style="margin-top:8px">الغائبون: '+(a.length?a.map(s=>esc(s.name)).join("، "):"لا يوجد")+'</div></div>';
+   });
+   html+='<div class="stats"><div class="stat"><b>'+present+'</b><span>إجمالي الحضور</span></div><div class="stat"><b>'+absent+'</b><span>إجمالي الغياب</span></div><div class="stat"><b>'+unmarked+'</b><span>غير محدد</span></div></div>';
+   return html+(htmlRows||'<div class="card empty">لا توجد حصص مجدولة أو سجلات لهذا اليوم.</div>');
+  }
+  const absentGroups=groups.map(g=>{const rec=S.att.find(a=>a.id===date+"_"+g.id),marks=rec?.marks||{},students=S.students.filter(s=>s.groupId===g.id),a=students.filter(s=>marks[s.id]==="a");return {g,rec,a}}).filter(x=>x.rec||x.a.length);
+  return html+(absentGroups.length?absentGroups.map(x=>'<div class="card"><div class="sec"><h3>'+esc(x.g.name)+'</h3><span class="chip bad">'+x.a.length+' غياب</span></div><div class="s">'+(x.a.length?x.a.map(s=>esc(s.name)).join("، "):"لا يوجد غياب مسجل")+'</div></div>').join(""):'<div class="card empty">لا توجد سجلات غياب لهذا التاريخ.</div>');
+ }
+ html+='<div class="field"><label for="reportGroup">المجموعة</label><select id="reportGroup">'+S.groups.map(g=>'<option value="'+esc(g.id)+'" '+(g.id===groupId?'selected':'')+'>'+esc(g.name)+'</option>').join("")+'</select></div><div class="two"><div class="field"><label for="reportFrom">من تاريخ</label><input id="reportFrom" type="date" value="'+esc(from)+'"></div><div class="field"><label for="reportTo">إلى تاريخ</label><input id="reportTo" type="date" value="'+esc(to)+'"></div></div>';
+ if(!selected)return html+'<div class="card empty">لا توجد مجموعات مسجلة.</div>';
+ const students=S.students.filter(s=>s.groupId===groupId).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+ const records=S.att.filter(a=>a.groupId===groupId&&a.date&&a.date>=from&&a.date<=to).sort((a,b)=>a.date.localeCompare(b.date));
+ if(type==="group"){
+  let totalP=0,totalA=0,totalUnknown=0;
+  const rows=records.map(rec=>{const marks=rec.marks||{},p=students.filter(s=>marks[s.id]==="p"),a=students.filter(s=>marks[s.id]==="a"),u=students.filter(s=>!["p","a"].includes(marks[s.id]));totalP+=p.length;totalA+=a.length;totalUnknown+=u.length;return '<div class="row"><div class="grow"><div class="t">'+esc(fmtFullD(rec.date))+'</div><div class="s">حاضر '+p.length+' · غائب '+a.length+' · غير محدد '+u.length+'</div><div class="s">الغائبون: '+(a.length?a.map(s=>esc(s.name)).join("، "):"لا يوجد")+'</div></div></div>'}).join("");
+  return html+'<div class="card"><h3>'+esc(selected.name)+'</h3><div class="stats"><div class="stat"><b>'+records.length+'</b><span>حصة مسجلة</span></div><div class="stat"><b>'+totalP+'</b><span>حضور</span></div><div class="stat"><b>'+totalA+'</b><span>غياب</span></div></div><div class="s">الفترة: '+esc(fmtFullD(from))+' — '+esc(fmtFullD(to))+'</div></div><div class="card"><div class="list">'+(rows||'<div class="empty">لا توجد سجلات حضور في الفترة المحددة.</div>')+'</div></div>';
+ }
+ let absentCount=0;
+ const rows=records.map(rec=>{const a=students.filter(s=>rec.marks?.[s.id]==="a");absentCount+=a.length;return '<div class="row"><div class="grow"><div class="t">'+esc(fmtFullD(rec.date))+'</div><div class="s">'+(a.length?a.map(s=>esc(s.name)).join("، "):"لا يوجد غياب")+'</div></div><span class="chip '+(a.length?'bad':'ok')+'">'+a.length+' غياب</span></div>'}).join("");
+ return html+'<div class="card"><h3>'+esc(selected.name)+'</h3><div class="stats"><div class="stat"><b>'+records.length+'</b><span>حصة مسجلة</span></div><div class="stat"><b>'+absentCount+'</b><span>حالات غياب</span></div></div><div class="s">الفترة: '+esc(fmtFullD(from))+' — '+esc(fmtFullD(to))+'</div></div><div class="card"><div class="list">'+(rows||'<div class="empty">لا توجد سجلات في الفترة المحددة.</div>')+'</div></div>';
+}
 function vPay(){
   const m=U.payMonth,allStudents=[...S.students].sort((a,b)=>a.name.localeCompare(b.name,"ar")),payers=allStudents.filter(s=>(Number(s.fee)||0)>0);
   const exp=payers.reduce((a,s)=>a+(Number(s.fee)||0),0),got=S.pays.filter(p=>p.month===m).reduce((a,p)=>a+(Number(p.amount)||0),0);
@@ -998,14 +1033,14 @@ function render(){
   if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>سجّل الدخول ببريد المدرّس لفتح الأكاديمية.</p></div>`;return}
   if(!teacher){if(demoMode&&demoRole==="student"){M.innerHTML='<div class="card" style="border:1px solid var(--warn);background:var(--warn-soft)"><b>نسخة استعراضية · بيانات وهمية</b><div class="s">هذا حساب طالب تجريبي ولا يعرض أي بيانات حقيقية.</div></div>'+vDemoStudent()}else M.innerHTML=userRole==="student"?vStudentAccount():vGuest();return}
   $("#tabs").hidden=false;$("#abNavToggle").hidden=false;
-  const visibleTabs=userRole==="secretary"?[...TABS.filter(([k])=>k!=="por"),["att","الحضور"],["abs","الغياب"]]:userRole==="teacher"?[...TABS,["support","دعم الطلاب"]]:TABS;
+  const visibleTabs=userRole==="secretary"?[...TABS.filter(([k])=>k!=="por"),["att","الحضور"],["abs","الغياب"]]:userRole==="teacher"?[...TABS,["reports","التقارير"],["support","دعم الطلاب"]]:TABS;
   if(userRole==="secretary"&&U.tab==="por")U.tab="home";
-  const tabIcons={home:"⌂",groups:"▦",stu:"♙",gr:"✎",pay:"ج",por:"▣",att:"✓",abs:"◷",support:"✉"};
+  const tabIcons={home:"⌂",groups:"▦",stu:"♙",gr:"✎",pay:"ج",por:"▣",att:"✓",abs:"◷",support:"✉",reports:"▤"};
   $("#tabs .tabs-in").innerHTML=visibleTabs.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}" aria-current="${U.tab===k?"page":"false"}"><span class="tab-icon" aria-hidden="true">${tabIcons[k]||"•"}</span><span class="tab-label">${l}</span></button>`).join("")+(userRole==="teacher"&&!demoMode?`<button class="tab" data-act="accountNew"><span class="tab-icon" aria-hidden="true">⚙</span><span class="tab-label">الحسابات</span></button>`:"");
   if(bottomNav&&teacher){const quickKeys=["home","groups","stu","pay"];const quick=quickKeys.map(k=>visibleTabs.find(t=>t[0]===k)).filter(Boolean);const markup=quick.map(([k,l])=>`<button class="ab-bottom-item ${U.tab===k?"on":""}" data-act="tab" data-t="${k}" aria-current="${U.tab===k?"page":"false"}"><span class="ab-bottom-icon" aria-hidden="true">${tabIcons[k]||"•"}</span><span>${l}</span></button>`);$("#abBottomNavIn").innerHTML=markup.slice(0,2).join("")+'<span class="ab-bottom-spacer" aria-hidden="true"></span>'+markup.slice(2).join("");bottomNav.hidden=false;}
   const expectedReady=userRole==="teacher"?7:6;
   const loadingNote=U.ready<expectedReady?`<div class="card s">جاري تحميل البيانات السحابية… يمكنك استخدام واجهة الأكاديمية الآن.</div>`:"";
-  const v={home:vHome,groups:vGroups,att:vAtt,stu:vStu,gr:vGr,pay:vPay,por:vPor,abs:vAbsences,dailyAbs:vDailyAbsences,support:vSupportInbox}[U.tab]||vHome;
+  const v={home:vHome,groups:vGroups,att:vAtt,stu:vStu,gr:vGr,pay:vPay,por:vPor,abs:vAbsences,dailyAbs:vDailyAbsences,reports:vReports,support:vSupportInbox}[U.tab]||vHome;
   M.innerHTML=(demoMode?'<div class="card" style="border:1px solid var(--warn);background:var(--warn-soft);padding:10px 14px"><b>نسخة استعراضية · بيانات وهمية</b><div class="s">أي تعديل هنا محلي على جهازك فقط ولا يؤثر على AB Academy الحقيقية.</div></div>':"")+loadingNote+(U.slow&&U.ready<expectedReady?`<div class="card s">الاتصال بالبيانات السحابية بطيء؛ قد لا تظهر البيانات حتى يكتمل الاتصال.</div>`:"")+v();
 }
 document.addEventListener("focusout",()=>{setTimeout(()=>{if(dirty)render()},50)});
@@ -1160,7 +1195,7 @@ const A={
   staffNoteSave:async()=>{if(userRole!=="teacher")return toast("للمدرّس فقط");const textNote=val("staffNoteText");if(!textNote)return toast("اكتب الملاحظة أولًا");const sentAt=Date.now();if(await save(()=>db.doc("staff_notes/current").set({text:textNote,updated:today(),sentAt,expiresAt:sentAt+7*86400000,renewWeekly:true}),"تم إرسال الملاحظة للسكرتارية، وهتتجدد تلقائيًا كل أسبوع")){await sendDevicePush({audience:"secretaries",event:"staff_note"});closeSheet()}},
   staffNoteClear:async()=>{if(userRole!=="teacher")return toast("للمدرّس فقط");if(await save(()=>db.doc("staff_notes/current").delete(),"تم حذف الملاحظة"))closeSheet();},
   accountDelete:async d=>{if(demoMode)return toast("حذف الحسابات الحقيقية غير متاح في النسخة الاستعراضية");if(userRole!=="teacher")return toast("للمدرّس فقط");if(A._c!==d.id){A._c=d.id;const b=[...document.querySelectorAll('[data-act="accountDelete"]')].find(x=>x.dataset.id===d.id);if(b)b.textContent="تأكيد الحذف";return toast("اضغط حذف مرة ثانية للتأكيد");}A._c=null;const client=window.ABCloud?.client;if(!client)return toast("خدمة الدخول غير جاهزة");const {data,error}=await client.functions.invoke("academy-auth",{body:{action:"delete_user",user_id:d.id}});if(error||data?.error)return toast("تعذّر حذف الحساب");toast("تم حذف حساب الدخول");A.accountManage();},
-  groupOpen:d=>{U.groupView=d.id;U.tab="groups";render();scrollTo(0,0)},
+  reportType:d=>{U.reportType=d.type||"daily";render()},\n  groupOpen:d=>{U.groupView=d.id;U.tab="groups";render();scrollTo(0,0)},
   groupBack:()=>{U.groupView="";render()},
   tab:d=>{if(userRole==="secretary"&&d.t==="por")return toast("القسم ده متاح للمدرّس فقط");if(d.t!=="groups")U.groupView="";U.tab=d.t;render();scrollTo(0,0)},
   groupNew:()=>groupSheet(),
@@ -1288,7 +1323,7 @@ document.addEventListener("change",e=>{
   else if(i==="scheduleM"){U.scheduleMonth=e.target.value||"2026-12";render()}
    else if(i==="absM"){U.absMonth=e.target.value||curMonth();render()}
   else if(i==="dailyAbsDate"){U.dailyAbsDate=e.target.value||today();render()}
-  else if(i==="dailyAbsGroup"){render()}
+  else if(i==="dailyAbsGroup"){render()}\n  else if(i==="reportDate"){U.reportDate=e.target.value||today();render()}\n  else if(i==="reportGroup"){U.reportGroup=e.target.value;render()}\n  else if(i==="reportFrom"){U.reportFrom=e.target.value||curMonth()+"-01";render()}\n  else if(i==="reportTo"){U.reportTo=e.target.value||today();render()}
   else if(i==="payF"){U.payFilter=e.target.value;render()}
   else if(i==="payG"){U.payGroup=e.target.value;render()}
   else if(i==="grF"){U.grFilter=e.target.value;render()}else if(i==="messageAudience"){const w=$("#messageStudentWrap");if(w)w.hidden=e.target.value!=="individual"}
