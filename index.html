@@ -772,7 +772,7 @@ function exams(){
 }
 function vGr(){
   const ex=exams().filter(e=>U.grFilter==="all"||e.groupId===U.grFilter);
-  return `<div style="display:flex;gap:8px"><select class="search" id="grF" aria-label="المجموعة"><option value="all">كل المجموعات</option>${S.groups.map(g=>`<option value="${esc(g.id)}" ${g.id===U.grFilter?"selected":""}>${esc(g.name)}</option>`).join("")}</select><button class="btn" data-act="exNew">امتحان جديد</button></div>
+  return `<div style="display:flex;gap:8px"><select class="search" id="grF" aria-label="المجموعة"><option value="all">كل المجموعات</option>${S.groups.map(g=>`<option value="${esc(g.id)}" ${g.id===U.grFilter?"selected":""}>${esc(g.name)} · ${(g.days||[]).map(d=>DAYS[Number(d)]||"").filter(Boolean).join(" و ")||"أيام غير محددة"}${g.time?" · "+esc(fmtT(g.time)):""}</option>`).join("")}</select><button class="btn" data-act="exNew">امتحان جديد</button></div>
   <div class="list">${ex.length?ex.map(e=>{const g=grp(e.groupId);return `<button class="row" data-act="exOpen" data-id="${esc(e.id)}"><div class="grow"><div class="t">${esc(e.title)}</div><div class="s">${esc(g?g.name:"")} · ${esc(fmtD(e.date))} · من ${esc(e.max)}</div></div><div style="text-align:left"><b class="mono">${e.n?Math.round(e.sum/e.n*100)+"%":"—"}</b><div class="s">${e.n} طالب قيّموا${e.notAttended?" · "+e.notAttended+" لم يحضروا":""}</div></div></button>`}).join(""):`<div class="card empty"><h3>مفيش امتحانات</h3><p>سجّل كويز أو امتحان وادخل درجات الطلاب مرة واحدة.</p></div>`}</div>`;
 }
 function vAbsences(){
@@ -1110,7 +1110,7 @@ function examSheet(id){
   <div class="field"><label for="eT">اسم الامتحان</label><input id="eT" value="${esc(f.title||"")}" placeholder="مثال: كويز الباب الأول"></div>
   <div class="two"><div class="field"><label for="eM">الدرجة النهائية</label><input id="eM" type="number" inputmode="decimal" min="1" value="${esc(f.max||10)}"></div>
   <div class="field"><label for="eD">التاريخ</label><input id="eD" type="date" value="${esc(f.date||today())}"></div></div>
-  <div class="field"><label for="eG">المجموعة</label><select id="eG">${S.groups.map(g=>`<option value="${esc(g.id)}" ${g.id===EX.groupId?"selected":""}>${esc(g.name)}</option>`).join("")}</select></div>
+  <div class="field"><label for="eG">المجموعة</label><select id="eG" ${id?"disabled":""}>${S.groups.map(g=>`<option value="${esc(g.id)}" ${g.id===EX.groupId?"selected":""}>${esc(g.name)} · ${(g.days||[]).map(d=>DAYS[Number(d)]||"").filter(Boolean).join(" و ")||"أيام غير محددة"}${g.time?" · "+esc(fmtT(g.time)):""}</option>`).join("")}</select></div>
   <div id="eList"></div>
   <div class="acts"><button class="btn" data-act="exSave">حفظ الدرجات</button><button class="btn line" data-act="close">إلغاء</button>${id?`<button class="btn danger" data-act="exDel">حذف الامتحان</button>`:""}</div>`);
   eList();
