@@ -1019,7 +1019,7 @@ function vGuest(){
 /* ---------- render ---------- */
 function render(){
   const a=document.activeElement;
-  if(a&&a.closest&&a.closest("#main")&&/INPUT|TEXTAREA/.test(a.tagName)&&a.id!=="attD"&&a.id!=="payM"&&a.id!=="scheduleM"&&a.id!=="reportDate"&&a.id!=="reportGroup"&&a.id!=="reportFrom"&&a.id!=="reportTo){dirty=true;return}
+  if(a&&a.closest&&a.closest("#main")&&/INPUT|TEXTAREA/.test(a.tagName)&&a.id!=="attD"&&a.id!=="payM"&&a.id!=="scheduleM"&&a.id!=="reportDate"&&a.id!=="reportGroup"&&a.id!=="reportFrom"&&a.id!=="reportTo"){dirty=true;return}
   dirty=false;const M=$("#main");const academyHeader=$("#academyHeader");if(academyHeader)academyHeader.hidden=!db;if(db){document.body.classList.remove("aqool-landing");document.body.classList.add("ab-academy-app")}else{document.body.classList.add("aqool-landing");document.body.classList.remove("ab-academy-app")}
   const toolsDock=$("#toolsDock");if(toolsDock)toolsDock.hidden=!db;const bottomNav=$("#abBottomNav");if(bottomNav)bottomNav.hidden=true;const chemFab=$("#chemFab");if(chemFab)chemFab.hidden=!db;const labFab=$("#labFab");if(labFab)labFab.hidden=!db;const libraryFab=$("#libraryFab");if(libraryFab)libraryFab.hidden=!db;const questFab=$("#questFab");if(questFab)questFab.hidden=!db;const out=$("#abLogout");
   if(out)out.hidden=!db;const pushButton=$("#abPushToggle");if(pushButton){pushButton.hidden=!db||demoMode;if(!pushButton.dataset.bound){pushButton.dataset.bound="1";pushButton.addEventListener("click",toggleDeviceNotifications)}}
