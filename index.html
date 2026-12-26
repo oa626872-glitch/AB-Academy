@@ -1339,7 +1339,8 @@ document.addEventListener("change",e=>{
   else if(i==="reportDate"){U.reportDate=e.target.value||today();render()}
   else if(i==="reportGroup"){U.reportGroup=e.target.value;render()}
   else if(i==="reportFrom"){U.reportFrom=e.target.value||curMonth()+"-01";render()}
-  else if(i==="reportTo"){U.reportTo=e.target.value||today();render()}\n  else if(i==="reportMonth"){U.reportMonth=e.target.value||curMonth();render()}
+  else if(i==="reportTo"){U.reportTo=e.target.value||today();render()}
+  else if(i==="reportMonth"){U.reportMonth=e.target.value||curMonth();render()}
   else if(i==="payF"){U.payFilter=e.target.value;render()}
   else if(i==="payG"){U.payGroup=e.target.value;render()}
   else if(i==="grF"){U.grFilter=e.target.value;render()}else if(i==="messageAudience"){const w=$("#messageStudentWrap");if(w)w.hidden=e.target.value!=="individual"}
