@@ -1,5 +1,5 @@
-const CACHE="ab-academy-65"; // Adds daily BLASY QUEST competition
-const CORE=["./","./index.html","./ab-talentova-theme.css?v=6","./mobile-polish.css","./lab3d.js","./library-articles.js","./blasy-quest.js","./manifest.webmanifest","./aqool-app-icon.png?v=1","./assets/ab-academy-logo-transparent.svg","./5A97E1A8-BD89-4A1F-AE44-E9EB3F38B43B.png","./assets/academy-hero.jpg","./assets/teacher-profile.jpg?v=22","./assets/secretary-avatars.jpg"];
+const CACHE="ab-academy-66"; // Adds daily BLASY QUEST competition
+const CORE=["./","./index.html","./ab-talentova-theme.css?v=6","./mobile-polish.css","./lab3d.js","./library-articles.js","./blasy-quest.js","./manifest.webmanifest","./aqool-app-icon.png?v=1","./assets/ab-academy-logo-transparent.svg","./5A97E1A8-BD89-4A1F-AE44-E9EB3F38B43B.png","./assets/academy-hero.jpg","./assets/teacher-profile.jpg?v=21","./assets/secretary-avatars.jpg"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)));
   self.skipWaiting();
