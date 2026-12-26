@@ -312,7 +312,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const newCode=()=>{const a="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
 
 const S={students:[],groups:[],att:[],grades:[],pays:[],expenses:[],staffNotes:[],dailyMessages:[]};
-const U={tab:"home",attGroup:"",attDate:today(),draft:{},q:"",payMonth:curMonth(),payFilter:"all",payGroup:"all",grFilter:"all",groupView:"",scheduleMonth:"2026-12",absMonth:curMonth(),dailyAbsDate:today(),reportType:"daily",reportDate:today(),reportGroup:"",reportFrom:curMonth()+"-01",reportTo:today(),reportMonth:curMonth(),ready:0,slow:false};
+const U={tab:"home",attGroup:"",attDate:today(),draft:{},q:"",payMonth:curMonth(),payFilter:"all",payGroup:"all",grFilter:"all",groupView:"",scheduleMonth:"2026-12",absMonth:curMonth(),dailyAbsDate:today(),reportType:"daily",reportDate:today(),reportGroup:null,reportFrom:curMonth()+"-01",reportTo:today(),reportMonth:curMonth(),ready:0,slow:false};
 let db=null,teacher=false,dirty=false,portalDoc=null,portalMsg="",demoMode=false,demoRole="",userRole="",studentSummary=null,reportSecretaryTotal=null,profileDisplayName="",currentUserId=null,currentAcademyId=null,supportTickets=[],supportMessages=[],supportRealtimeChannel=null,leaderboardData=null,leaderboardLoading=true,leaderboardRequest=0;
 
 const DEMO_KEY="ab_academy_demo_v1";
@@ -811,7 +811,7 @@ function vDailyAbsences(){
  return html;
 }
 function vReports(){
- const type=U.reportType||"daily",date=U.reportDate||today(),groupId=U.reportGroup||S.groups[0]?.id||"",from=U.reportFrom||curMonth()+"-01",to=U.reportTo||today();
+ const type=U.reportType||"daily",date=U.reportDate||today(),groupId=U.reportGroup===null?(S.groups[0]?.id||""):U.reportGroup,from=U.reportFrom||curMonth()+"-01",to=U.reportTo||today();
  const selected=grp(groupId);
  const types=[["daily","التقرير اليومي"],["group","تقرير مجموعة"],["dayAbs","غياب يوم محدد"],["groupAbs","غياب مجموعة"],["fees","تقرير مصاريف المجموعات"]];
  let html='<div class="sec"><h2>التقارير</h2><button class="btn sm ghost" data-act="printDaily">طباعة التقرير</button></div><div class="grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px">';
