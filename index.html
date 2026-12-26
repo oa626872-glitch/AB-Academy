@@ -312,7 +312,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const newCode=()=>{const a="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
 
 const S={students:[],groups:[],att:[],grades:[],pays:[],expenses:[],staffNotes:[],dailyMessages:[]};
-const U={tab:"home",attGroup:"",attDate:today(),draft:{},q:"",payMonth:curMonth(),payFilter:"all",payGroup:"all",grFilter:"all",groupView:"",scheduleMonth:"2026-12",absMonth:curMonth(),dailyAbsDate:today(),reportType:"daily",reportDate:today(),reportGroup:"",reportFrom:curMonth()+"-01",reportTo:today(),ready:0,slow:false};
+const U={tab:"home",attGroup:"",attDate:today(),draft:{},q:"",payMonth:curMonth(),payFilter:"all",payGroup:"all",grFilter:"all",groupView:"",scheduleMonth:"2026-12",absMonth:curMonth(),dailyAbsDate:today(),reportType:"daily",reportDate:today(),reportGroup:null,reportFrom:curMonth()+"-01",reportTo:today(),reportMonth:curMonth(),ready:0,slow:false};
 let db=null,teacher=false,dirty=false,portalDoc=null,portalMsg="",demoMode=false,demoRole="",userRole="",studentSummary=null,reportSecretaryTotal=null,profileDisplayName="",currentUserId=null,currentAcademyId=null,supportTickets=[],supportMessages=[],supportRealtimeChannel=null,leaderboardData=null,leaderboardLoading=true,leaderboardRequest=0;
 
 const DEMO_KEY="ab_academy_demo_v1";
@@ -772,7 +772,7 @@ function exams(){
 }
 function vGr(){
   const ex=exams().filter(e=>U.grFilter==="all"||e.groupId===U.grFilter);
-  return `<div style="display:flex;gap:8px"><select class="search" id="grF" aria-label="المجموعة"><option value="all">كل المجموعات</option>${S.groups.map(g=>`<option value="${esc(g.id)}" ${g.id===U.grFilter?"selected":""}>${esc(g.name)}</option>`).join("")}</select><button class="btn" data-act="exNew">امتحان جديد</button></div>
+  return `<div style="display:flex;gap:8px"><select class="search" id="grF" aria-label="المجموعة"><option value="all">كل المجموعات</option>${S.groups.map(g=>`<option value="${esc(g.id)}" ${g.id===U.grFilter?"selected":""}>${esc(g.name)} · ${(g.days||[]).map(d=>DAYS[Number(d)]||"").filter(Boolean).join(" و ")||"أيام غير محددة"}${g.time?" · "+esc(fmtT(g.time)):""}</option>`).join("")}</select><button class="btn" data-act="exNew">امتحان جديد</button></div>
   <div class="list">${ex.length?ex.map(e=>{const g=grp(e.groupId);return `<button class="row" data-act="exOpen" data-id="${esc(e.id)}"><div class="grow"><div class="t">${esc(e.title)}</div><div class="s">${esc(g?g.name:"")} · ${esc(fmtD(e.date))} · من ${esc(e.max)}</div></div><div style="text-align:left"><b class="mono">${e.n?Math.round(e.sum/e.n*100)+"%":"—"}</b><div class="s">${e.n} طالب قيّموا${e.notAttended?" · "+e.notAttended+" لم يحضروا":""}</div></div></button>`}).join(""):`<div class="card empty"><h3>مفيش امتحانات</h3><p>سجّل كويز أو امتحان وادخل درجات الطلاب مرة واحدة.</p></div>`}</div>`;
 }
 function vAbsences(){
@@ -811,9 +811,9 @@ function vDailyAbsences(){
  return html;
 }
 function vReports(){
- const type=U.reportType||"daily",date=U.reportDate||today(),groupId=U.reportGroup||S.groups[0]?.id||"",from=U.reportFrom||curMonth()+"-01",to=U.reportTo||today();
+ const type=U.reportType||"daily",date=U.reportDate||today(),groupId=U.reportGroup===null?(S.groups[0]?.id||""):U.reportGroup,from=U.reportFrom||curMonth()+"-01",to=U.reportTo||today();
  const selected=grp(groupId);
- const types=[["daily","التقرير اليومي"],["group","تقرير مجموعة"],["dayAbs","غياب يوم محدد"],["groupAbs","غياب مجموعة"]];
+ const types=[["daily","التقرير اليومي"],["group","تقرير مجموعة"],["dayAbs","غياب يوم محدد"],["groupAbs","غياب مجموعة"],["fees","تقرير مصاريف المجموعات"]];
  let html='<div class="sec"><h2>التقارير</h2><button class="btn sm ghost" data-act="printDaily">طباعة التقرير</button></div><div class="grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px">';
  types.forEach(([key,label])=>{html+='<button class="btn '+(type===key?'':'line')+'" data-act="reportType" data-type="'+key+'">'+label+'</button>'});
  html+='</div>';
@@ -832,7 +832,23 @@ function vReports(){
   const absentGroups=groups.map(g=>{const rec=S.att.find(a=>a.id===date+"_"+g.id),marks=rec?.marks||{},students=S.students.filter(s=>s.groupId===g.id),a=students.filter(s=>marks[s.id]==="a");return {g,rec,a}}).filter(x=>x.rec||x.a.length);
   return html+(absentGroups.length?absentGroups.map(x=>'<div class="card"><div class="sec"><h3>'+esc(x.g.name)+'</h3><span class="chip bad">'+x.a.length+' غياب</span></div><div class="s">'+(x.a.length?x.a.map(s=>esc(s.name)).join("، "):"لا يوجد غياب مسجل")+'</div></div>').join(""):'<div class="card empty">لا توجد سجلات غياب لهذا التاريخ.</div>');
  }
- html+='<div class="field"><label for="reportGroup">المجموعة</label><select id="reportGroup">'+S.groups.map(g=>'<option value="'+esc(g.id)+'" '+(g.id===groupId?'selected':'')+'>'+esc(g.name)+'</option>').join("")+'</select></div><div class="two"><div class="field"><label for="reportFrom">من تاريخ</label><input id="reportFrom" type="date" value="'+esc(from)+'"></div><div class="field"><label for="reportTo">إلى تاريخ</label><input id="reportTo" type="date" value="'+esc(to)+'"></div></div>';
+ html+='<div class="field"><label for="reportGroup">المجموعة</label><select id="reportGroup"><option value="">كل المجموعات</option>'+S.groups.map(g=>'<option value="'+esc(g.id)+'" '+(g.id===groupId?'selected':'')+'>'+esc(g.name)+'</option>').join("")+'</select></div>';
+ if(type==="fees"){
+  const month=U.reportMonth||curMonth(),scope=groupId?S.groups.filter(g=>g.id===groupId):S.groups;
+  html+='<div class="field"><label for="reportMonth">شهر المصاريف</label><input id="reportMonth" type="month" value="'+esc(month)+'"></div>';
+  if(!scope.length)return html+'<div class="card empty">لا توجد مجموعات مسجلة.</div>';
+  let expected=0,collected=0,paidCount=0,unpaidCount=0,details="";
+  scope.forEach(g=>{
+   const students=S.students.filter(s=>s.groupId===g.id&&(Number(s.fee)||0)>0),paid=students.filter(s=>isPaid(s.id,month)),unpaid=students.filter(s=>!isPaid(s.id,month));
+   const groupExpected=students.reduce((n,s)=>n+(Number(s.fee)||0),0);
+   const groupCollected=paid.reduce((n,s)=>{const p=S.pays.find(x=>x.studentId===s.id&&x.month===month);return n+(Number(p?.amount)||Number(s.fee)||0)},0);
+   expected+=groupExpected;collected+=groupCollected;paidCount+=paid.length;unpaidCount+=unpaid.length;
+   details+='<div class="card"><div class="sec"><h3>'+esc(g.name)+'</h3><span class="chip">'+students.length+' طالب عليهم مصاريف</span></div><div class="stats"><div class="stat"><b>'+paid.length+'</b><span>دفعوا</span></div><div class="stat"><b>'+unpaid.length+'</b><span>لم يدفعوا</span></div><div class="stat"><b>'+groupExpected.toLocaleString("en-US")+' ج</b><span>المستحق</span></div><div class="stat"><b>'+groupCollected.toLocaleString("en-US")+' ج</b><span>المحصّل</span></div></div>';
+   details+='<div class="list"><div class="s" style="font-weight:800;margin:8px 0">الطلاب الذين دفعوا</div>'+(paid.length?paid.map(s=>{const p=S.pays.find(x=>x.studentId===s.id&&x.month===month);return '<div class="row"><div class="grow">'+esc(s.name)+'</div><span class="chip ok">مدفوع · '+Number(p?.amount||s.fee).toLocaleString("en-US")+' ج</span></div>'}).join(""):'<div class="s">لا يوجد.</div>')+'<div class="s" style="font-weight:800;margin:12px 0 8px">الطلاب الذين لم يدفعوا</div>'+(unpaid.length?unpaid.map(s=>'<div class="row"><div class="grow">'+esc(s.name)+'</div><span class="chip bad">متبقي · '+Number(s.fee||0).toLocaleString("en-US")+' ج</span></div>').join(""):'<div class="s">لا يوجد.</div>')+'</div></div>';
+  });
+  return html+'<div class="card"><div class="stats"><div class="stat"><b>'+expected.toLocaleString("en-US")+' ج</b><span>إجمالي المستحق</span></div><div class="stat"><b>'+collected.toLocaleString("en-US")+' ج</b><span>إجمالي المحصّل</span></div><div class="stat"><b>'+paidCount+'</b><span>طلاب دفعوا</span></div><div class="stat"><b>'+unpaidCount+'</b><span>طلاب لم يدفعوا</span></div></div><div class="s">شهر التقرير: '+esc(month)+'</div></div>'+details;
+ }
+ html+='<div class="two"><div class="field"><label for="reportFrom">من تاريخ</label><input id="reportFrom" type="date" value="'+esc(from)+'"></div><div class="field"><label for="reportTo">إلى تاريخ</label><input id="reportTo" type="date" value="'+esc(to)+'"></div></div>';
  if(!selected)return html+'<div class="card empty">لا توجد مجموعات مسجلة.</div>';
  const students=S.students.filter(s=>s.groupId===groupId).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
  const records=S.att.filter(a=>a.groupId===groupId&&a.date&&a.date>=from&&a.date<=to).sort((a,b)=>a.date.localeCompare(b.date));
@@ -1019,7 +1035,7 @@ function vGuest(){
 /* ---------- render ---------- */
 function render(){
   const a=document.activeElement;
-  if(a&&a.closest&&a.closest("#main")&&/INPUT|TEXTAREA/.test(a.tagName)&&a.id!=="attD"&&a.id!=="payM"&&a.id!=="scheduleM"&&a.id!=="reportDate"&&a.id!=="reportGroup"&&a.id!=="reportFrom"&&a.id!=="reportTo"){dirty=true;return}
+  if(a&&a.closest&&a.closest("#main")&&/INPUT|TEXTAREA/.test(a.tagName)&&a.id!=="attD"&&a.id!=="payM"&&a.id!=="scheduleM"&&a.id!=="reportDate"&&a.id!=="reportGroup"&&a.id!=="reportFrom"&&a.id!=="reportTo"&&a.id!=="reportMonth"){dirty=true;return}
   dirty=false;const M=$("#main");const academyHeader=$("#academyHeader");if(academyHeader)academyHeader.hidden=!db;if(db){document.body.classList.remove("aqool-landing");document.body.classList.add("ab-academy-app")}else{document.body.classList.add("aqool-landing");document.body.classList.remove("ab-academy-app")}
   const toolsDock=$("#toolsDock");if(toolsDock)toolsDock.hidden=!db;const bottomNav=$("#abBottomNav");if(bottomNav)bottomNav.hidden=true;const chemFab=$("#chemFab");if(chemFab)chemFab.hidden=!db;const labFab=$("#labFab");if(labFab)labFab.hidden=!db;const libraryFab=$("#libraryFab");if(libraryFab)libraryFab.hidden=!db;const questFab=$("#questFab");if(questFab)questFab.hidden=!db;const out=$("#abLogout");
   if(out)out.hidden=!db;const pushButton=$("#abPushToggle");if(pushButton){pushButton.hidden=!db||demoMode;if(!pushButton.dataset.bound){pushButton.dataset.bound="1";pushButton.addEventListener("click",toggleDeviceNotifications)}}
@@ -1094,7 +1110,7 @@ function examSheet(id){
   <div class="field"><label for="eT">اسم الامتحان</label><input id="eT" value="${esc(f.title||"")}" placeholder="مثال: كويز الباب الأول"></div>
   <div class="two"><div class="field"><label for="eM">الدرجة النهائية</label><input id="eM" type="number" inputmode="decimal" min="1" value="${esc(f.max||10)}"></div>
   <div class="field"><label for="eD">التاريخ</label><input id="eD" type="date" value="${esc(f.date||today())}"></div></div>
-  <div class="field"><label for="eG">المجموعة</label><select id="eG">${S.groups.map(g=>`<option value="${esc(g.id)}" ${g.id===EX.groupId?"selected":""}>${esc(g.name)}</option>`).join("")}</select></div>
+  <div class="field"><label for="eG">المجموعة</label><select id="eG" ${id?"disabled":""}>${S.groups.map(g=>`<option value="${esc(g.id)}" ${g.id===EX.groupId?"selected":""}>${esc(g.name)} · ${(g.days||[]).map(d=>DAYS[Number(d)]||"").filter(Boolean).join(" و ")||"أيام غير محددة"}${g.time?" · "+esc(fmtT(g.time)):""}</option>`).join("")}</select></div>
   <div id="eList"></div>
   <div class="acts"><button class="btn" data-act="exSave">حفظ الدرجات</button><button class="btn line" data-act="close">إلغاء</button>${id?`<button class="btn danger" data-act="exDel">حذف الامتحان</button>`:""}</div>`);
   eList();
@@ -1324,6 +1340,7 @@ document.addEventListener("change",e=>{
   else if(i==="reportGroup"){U.reportGroup=e.target.value;render()}
   else if(i==="reportFrom"){U.reportFrom=e.target.value||curMonth()+"-01";render()}
   else if(i==="reportTo"){U.reportTo=e.target.value||today();render()}
+  else if(i==="reportMonth"){U.reportMonth=e.target.value||curMonth();render()}
   else if(i==="payF"){U.payFilter=e.target.value;render()}
   else if(i==="payG"){U.payGroup=e.target.value;render()}
   else if(i==="grF"){U.grFilter=e.target.value;render()}else if(i==="messageAudience"){const w=$("#messageStudentWrap");if(w)w.hidden=e.target.value!=="individual"}
