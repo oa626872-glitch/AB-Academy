@@ -61,7 +61,7 @@ Deno.serve(async (req: Request) => {
     const encode = (value: Uint8Array) => {
       let binary = "";
       for (const byte of value) binary += String.fromCharCode(byte);
-      return btoa(binary).replace(/\\+/g, "-").replace(/\\//g, "_").replace(/=+$/g, "");
+      return btoa(binary).replace(/[+]/g, "-").replace(/[/]/g, "_").replace(/=+$/g, "");
     };
 
     const publicBytes = decode(cfg.vapid_public_key);
