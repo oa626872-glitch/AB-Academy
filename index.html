@@ -1190,7 +1190,8 @@ const A={
   staffNoteSave:async()=>{if(userRole!=="teacher")return toast("للمدرّس فقط");const textNote=val("staffNoteText");if(!textNote)return toast("اكتب الملاحظة أولًا");const sentAt=Date.now();if(await save(()=>db.doc("staff_notes/current").set({text:textNote,updated:today(),sentAt,renewWeekly:true}),"تم إرسال الملاحظة للسكرتارية، وهتتجدد تلقائيًا كل أسبوع")){await sendDevicePush({audience:"secretaries",event:"staff_note"});closeSheet()}},
   staffNoteClear:async()=>{if(userRole!=="teacher")return toast("للمدرّس فقط");if(await save(()=>db.doc("staff_notes/current").delete(),"تم حذف الملاحظة"))closeSheet();},
   accountDelete:async d=>{if(demoMode)return toast("حذف الحسابات الحقيقية غير متاح في النسخة الاستعراضية");if(userRole!=="teacher")return toast("للمدرّس فقط");if(A._c!==d.id){A._c=d.id;const b=[...document.querySelectorAll('[data-act="accountDelete"]')].find(x=>x.dataset.id===d.id);if(b)b.textContent="تأكيد الحذف";return toast("اضغط حذف مرة ثانية للتأكيد");}A._c=null;const client=window.ABCloud?.client;if(!client)return toast("خدمة الدخول غير جاهزة");const {data,error}=await client.functions.invoke("academy-auth",{body:{action:"delete_user",user_id:d.id}});if(error||data?.error)return toast("تعذّر حذف الحساب");toast("تم حذف حساب الدخول");A.accountManage();},
-  reportType:d=>{U.reportType=d.type||"daily";render()},\n  groupOpen:d=>{U.groupView=d.id;U.tab="groups";render();scrollTo(0,0)},
+  reportType:d=>{U.reportType=d.type||"daily";render()},
+  groupOpen:d=>{U.groupView=d.id;U.tab="groups";render();scrollTo(0,0)},
   groupBack:()=>{U.groupView="";render()},
   tab:d=>{if(userRole==="secretary"&&d.t==="por")return toast("القسم ده متاح للمدرّس فقط");if(d.t!=="groups")U.groupView="";U.tab=d.t;render();scrollTo(0,0)},
   groupNew:()=>groupSheet(),
@@ -1318,7 +1319,11 @@ document.addEventListener("change",e=>{
   else if(i==="scheduleM"){U.scheduleMonth=e.target.value||"2026-12";render()}
    else if(i==="absM"){U.absMonth=e.target.value||curMonth();render()}
   else if(i==="dailyAbsDate"){U.dailyAbsDate=e.target.value||today();render()}
-  else if(i==="dailyAbsGroup"){render()}\n  else if(i==="reportDate"){U.reportDate=e.target.value||today();render()}\n  else if(i==="reportGroup"){U.reportGroup=e.target.value;render()}\n  else if(i==="reportFrom"){U.reportFrom=e.target.value||curMonth()+"-01";render()}\n  else if(i==="reportTo"){U.reportTo=e.target.value||today();render()}
+  else if(i==="dailyAbsGroup"){render()}
+  else if(i==="reportDate"){U.reportDate=e.target.value||today();render()}
+  else if(i==="reportGroup"){U.reportGroup=e.target.value;render()}
+  else if(i==="reportFrom"){U.reportFrom=e.target.value||curMonth()+"-01";render()}
+  else if(i==="reportTo"){U.reportTo=e.target.value||today();render()}
   else if(i==="payF"){U.payFilter=e.target.value;render()}
   else if(i==="payG"){U.payGroup=e.target.value;render()}
   else if(i==="grF"){U.grFilter=e.target.value;render()}else if(i==="messageAudience"){const w=$("#messageStudentWrap");if(w)w.hidden=e.target.value!=="individual"}
