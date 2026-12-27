@@ -27,7 +27,7 @@
 
   function fail() {
     document.getElementById("msg").textContent = "تعذر فتح الأكاديمية من هنا. سجّل الدخول من صفحة الأكاديمية.";
-    setTimeout(function () { window.location.replace("./"); }, 1600);
+    setTimeout(function () { window.location.replace("./?sso=failed"); }, 1600);
   }
 
   if (!code) { fail(); return; }
@@ -47,7 +47,9 @@
     })
     .then(function (result) {
       if (result && result.error) throw result.error;
-      window.location.replace("./");
+      var sess = result && result.data && result.data.session;
+ if (!sess || !sess.access_token) throw new Error("no session");
+ window.location.replace("./#sso=" + encodeURIComponent(sess.access_token) + "&r=" + encodeURIComponent(sess.refresh_token || ""));
     })
     .catch(fail);
 })();
