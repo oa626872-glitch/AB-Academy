@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AB Academy</title>
+<style>
+  html,body{margin:0;height:100%;background:#F7F6FB;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  .box{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#1B1F5E}
+  .mark{width:72px;height:72px;border-radius:20px;background:#1B1F5E;display:grid;place-items:center}
+  .mark svg{width:44px;height:44px}
+  p{font-size:15px;color:#4A4D6E;margin:0}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="mark"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M251.3 526.7 L438.3 713.7 L776.9 324.3" fill="none" stroke="#E8A317" stroke-width="122.9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+  <p id="msg">بنجهّز مساحتك…</p>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function () {
+  var SUPABASE_URL = "https://kascqjttxklbffwapifm.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_M9cs09zq-bVDRJDwYMYE5A_iHFWaA1-";
+  var params = new URLSearchParams(window.location.search);
+  var code = params.get("sso");
+
+  function fail() {
+    document.getElementById("msg").textContent = "تعذر فتح الأكاديمية من هنا. سجّل الدخول من صفحة الأكاديمية.";
+    setTimeout(function () { window.location.replace("./"); }, 1600);
+  }
+
+  if (!code) { fail(); return; }
+
+  fetch("https://oqool.onrender.com/api/ab-sso", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ action: "exchange", code: code })
+  })
+    .then(function (r) { if (!r.ok) throw new Error("exchange"); return r.json(); })
+    .then(function (session) {
+      var client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+      return client.auth.setSession({
+        access_token: session.access_token,
+        refresh_token: session.refresh_token
+      });
+    })
+    .then(function (result) {
+      if (result && result.error) throw result.error;
+      window.location.replace("./");
+    })
+    .catch(fail);
+})();
+</script>
+</body>
+</html>
