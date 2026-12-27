@@ -1,4 +1,4 @@
-const CACHE="ab-academy-68"; // Adds daily BLASY QUEST competition
+const CACHE="ab-academy-69"; // Adds daily BLASY QUEST competition
 const CORE=["./","./index.html","./ab-talentova-theme.css?v=6","./mobile-polish.css","./lab3d.js","./library-articles.js","./blasy-quest.js","./manifest.webmanifest","./tek-icon-180.png?v=1","./assets/ab-academy-logo-transparent.svg","./5A97E1A8-BD89-4A1F-AE44-E9EB3F38B43B.png","./assets/academy-hero.jpg","./assets/teacher-profile.jpg?v=21","./assets/secretary-avatars.jpg"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)));
@@ -14,7 +14,7 @@ self.addEventListener("fetch",e=>{
   if(req.method!=="GET"||u.origin!==self.location.origin)return;
   const isPage=req.mode==="navigate"||u.pathname.endsWith("/index.html")||u.pathname.endsWith("/");
   if(isPage){
-    e.respondWith(fetch(req).then(res=>{
+    e.respondWith(fetch(req,{cache:"no-store"}).then(res=>{
       if(res.ok){const copy=res.clone();caches.open(CACHE).then(c=>c.put(req,copy));}
       return res;
     }).catch(()=>caches.match(req).then(hit=>hit||caches.match("./index.html"))));
