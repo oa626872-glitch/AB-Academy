@@ -28,3 +28,5 @@ raf=requestAnimationFrame(frame)}frame(performance.now());
 function scan(){document.querySelectorAll("canvas.lab3d-canvas").forEach(start)}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",scan);else scan();new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true});
 })();
+
+;(function(){var s=document.createElement("script");s.src="./ab-sso.js?v=1";s.async=true;document.head.appendChild(s);})();
