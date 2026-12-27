@@ -1,8 +1,7 @@
 /* AB Academy — door hand-off.
-   Accepts a one-time code from the OQOOL login door, exchanges it for the
-   academy session, and restores that session. No tokens travel in the URL and
-   nothing here changes academy data. If anything fails the normal login screen
-   stays exactly as it was. */
+ Takes a one-time code from the TEC login door, exchanges it for an academy
+ session, and hands the tokens to the app itself in the URL fragment so the
+ app writes its own session. No login screen, no storage written from here. */
 (function () {
   var params = new URLSearchParams(window.location.search);
   var code = params.get("sso");
@@ -10,54 +9,22 @@
 
   params.delete("sso");
   var query = params.toString();
-  window.history.replaceState(
-    null,
-    "",
-    window.location.pathname + (query ? "?" + query : "") + window.location.hash
-  );
+  window.history.replaceState(null, "", window.location.pathname + (query ? "?" + query : "") + window.location.hash);
 
-  var SUPABASE_URL = "https://kascqjttxklbffwapifm.supabase.co";
-  var SUPABASE_KEY = "sb_publishable_M9cs09zq-bVDRJDwYMYE5A_iHFWaA1-";
+  var SSO_URL = window.AB_SSO || "https://oqool.onrender.com/api/ab-sso";
+  var DOOR_URL = window.AB_DOOR || "https://oqool.onrender.com/login";
 
-  function exchange() {
-    return fetch("https://oqool.onrender.com/api/ab-sso", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ action: "exchange", code: code })
-    }).then(function (response) {
-      if (!response.ok) throw new Error("exchange failed");
-      return response.json();
-    });
-  }
-
-  function waitForLibrary() {
-    return new Promise(function (resolve, reject) {
-      var tries = 0;
-      (function poll() {
-        if (window.supabase && window.supabase.createClient) return resolve(window.supabase);
-        if (++tries > 80) return reject(new Error("supabase library unavailable"));
-        setTimeout(poll, 100);
-      })();
-    });
-  }
-
-  exchange()
-    .then(function (session) {
-      return waitForLibrary().then(function (library) {
-        if (!window.__abDoorClient) {
-          window.__abDoorClient = library.createClient(SUPABASE_URL, SUPABASE_KEY);
-        }
-        return window.__abDoorClient.auth.setSession({
-          access_token: session.access_token,
-          refresh_token: session.refresh_token
-        });
-      });
-    })
-    .then(function (result) {
-      if (result && result.error) throw result.error;
-      window.location.reload();
+  fetch(SSO_URL, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ action: "exchange", code: code })
+  })
+    .then(function (r) { if (!r.ok) throw new Error("exchange failed"); return r.json(); })
+    .then(function (s) {
+      if (!s || !s.access_token) throw new Error("no session");
+      window.location.replace("./#sso=" + encodeURIComponent(s.access_token) + "&r=" + encodeURIComponent(s.refresh_token || ""));
     })
     .catch(function () {
-      /* stay on the academy login screen */
+      window.location.replace(DOOR_URL);
     });
 })();
