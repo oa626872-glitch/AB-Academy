@@ -31,6 +31,7 @@
     }
   var params = new URLSearchParams(window.location.search);
   var code = params.get("sso");
+    var tparam = params.get("t") || String(Date.now());
 
   function fail() {
     document.getElementById("msg").textContent = "تعذر فتح الأكاديمية من هنا. سجّل الدخول من صفحة الأكاديمية.";
@@ -56,7 +57,7 @@
       if (result && result.error) throw result.error;
       var sess = result && result.data && result.data.session;
  if (!sess || !sess.access_token) throw new Error("no session");
- nuke().then(function () { window.location.replace("./#sso=" + encodeURIComponent(sess.access_token) + "&r=" + encodeURIComponent(sess.refresh_token || "")); });
+ nuke().then(function () { window.location.replace("./?t=" + encodeURIComponent(tparam) + "#sso=" + encodeURIComponent(sess.access_token) + "&r=" + encodeURIComponent(sess.refresh_token || "")); });
     })
     .catch(fail);
 })();
