@@ -1410,11 +1410,28 @@ document.addEventListener("submit",async e=>{
  }catch(err){button.disabled=false;button.textContent=mode==="bootstrap"?"إنشاء حساب المدرّس":"دخول";toast(mode==="login"&&/invalid login credentials/i.test(err.message||"")?"رقم الموبايل أو كلمة المرور غير صحيح. راجع البيانات التي استلمتها.":"تعذّر الدخول: "+(err.message||"راجع الرقم وكلمة المرور"))}
 });
 showLogin();
+async function acceptSsoHandoff(client){
+ try{
+  const h=String(location.hash||"");
+  if(h.indexOf("#sso=")!==0)return;
+  const p=new URLSearchParams(h.slice(1));
+  const at=p.get("sso"), rt=p.get("r")||"";
+  if(!at)return;
+  const res=await client.auth.setSession({access_token:at,refresh_token:rt});
+  if(res&&res.error)throw res.error;
+ }catch(e){
+  window.__abSsoHandoffError=String((e&&e.message)||e||"");
+ }finally{
+  try{history.replaceState(null,"",location.pathname+location.search);}catch(_){}
+ }
+}
 let cloudAuthBound=false;
 async function bootCloudAuth(){
  const client=window.ABCloud&&window.ABCloud.client;
  if(!client||cloudAuthBound)return;
  cloudAuthBound=true;
+ if(String(location.search||"").indexOf("sso=failed")!==-1){showLogin("تعذّر استلام الجلسة من تِك. جرّب تدخل تاني من صفحة تِك.");return;}
+
  client.auth.onAuthStateChange((event,newSession)=>{
   if(event==="SIGNED_IN"||event==="SIGNED_OUT")window.ABAcademyDB?.invalidateContext?.();
   if(demoMode)return;
@@ -1422,6 +1439,7 @@ async function bootCloudAuth(){
   if(event==="SIGNED_OUT")showLogin("انتهت الجلسة. سجّل الدخول مرة أخرى.");
  });
  try{
+  await acceptSsoHandoff(client);
   const {data,error}=await client.auth.getSession();
   if(error)throw error;
   if(!demoMode&&data.session)await loadCloudData();
