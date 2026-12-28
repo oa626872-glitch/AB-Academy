@@ -23,8 +23,8 @@
 (function () {
   var SUPABASE_URL = "https://kascqjttxklbffwapifm.supabase.co";
   var SUPABASE_KEY = "sb_publishable_M9cs09zq-bVDRJDwYMYE5A_iHFWaA1-";
-    var SSO_URL = (window.AB_SSO || "https://oqool.onrender.com/api/ab-sso");
-    var DOOR_URL = (window.AB_DOOR || "https://oqool.onrender.com/login");
+    var SSO_URL = (window.AB_SSO || "https://tek-rxge.onrender.com/api/ab-sso");
+    var DOOR_URL = (window.AB_DOOR || "https://tek-rxge.onrender.com/login");
     async function nuke(){
       try { var regs = await navigator.serviceWorker.getRegistrations(); for (var i = 0; i < regs.length; i++) { await regs[i].unregister(); } } catch (e) {}
       try { var ks = await caches.keys(); for (var j = 0; j < ks.length; j++) { await caches.delete(ks[j]); } } catch (e) {}
