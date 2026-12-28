@@ -25,6 +25,16 @@
 @media(max-width:390px){.lab-material-grid{grid-template-columns:1fr}.lab-equation div{font-size:12px}}
 </style><script src="./lab3d.js" defer></script><script src="./blasy-quest.js?v=2" defer></script><style>@media print{body{background:#fff!important;color:#000!important;padding:0!important}#tabs,.top,#labFab,#libraryFab,#chemFab,#questFab,.acts,.btn{display:none!important}#app{max-width:none!important;padding:0!important}.card,.stat{break-inside:avoid;border:1px solid #bbb!important;box-shadow:none!important;background:#fff!important;color:#000!important}.daily-absence-card{break-inside:avoid}.s{color:#333!important}.view{gap:8px}}</style><link rel="stylesheet" href="./mobile-polish.css?v=6">
 <title>تِك</title><meta name="description" content="تِك.. وخلصت — AB Academy هي الأكاديمية الأولى داخل منصة تِك.">
+<style>
+/* Sheets: keep their actions clear of the bottom navigation and the floating tools button */
+body:has(#panel .ab-sheet-form) #abBottomNav,body:has(#panel .ab-sheet-form) .tools-dock-toggle,body:has(#panel .ab-sheet-form) #chemFab,body:has(#panel .ab-sheet-form) #libraryFab,body:has(#panel .ab-sheet-form) #labFab,body:has(#panel .ab-sheet-form) #questFab{display:none!important}
+body:has(#panel .ab-sheet-form) .sheet-nav-spacer{display:none!important}
+.sheet-nav-spacer{height:112px}
+.ab-sheet-form .pass-toggle{line-height:1.5;height:auto;min-height:40px}
+.ab-sheet-form .acts{margin-top:10px}
+.ab-sheet-form .acts .btn{min-height:46px}
+.ab-sheet-form details summary{cursor:pointer;font-weight:800;padding:2px 0}
+</style>
 </head><body>
 <meta name="claude:search" content="تطبيق عربي على الموبايل لمدرس كيمياء لتنظيم الحصص والمجموعات، تسجيل حضور وغياب الطلاب، الدرجات والامتحانات، مصاريف الشهر، وتقارير لأولياء الأمور. فيه بوابة يدخلها الطالب أو ولي الأمر بكود المتابعة. شبيه بتطبيقات إدارة السناتر والدروس الخصوصية.">
 <meta name="claude:viewport-fit-sides" content="cover">
@@ -313,7 +323,7 @@ const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const newCode=()=>{const a="abcdefghjkmnpqrstuvwxyz23456789";let c="";for(let i=0;i<6;i++)c+=a[Math.floor(Math.random()*a.length)];return c};
 
 const S={students:[],groups:[],att:[],grades:[],pays:[],expenses:[],staffNotes:[],dailyMessages:[]};
-const U={tab:"home",attGroup:"",attDate:today(),draft:{},q:"",payMonth:curMonth(),payFilter:"all",payGroup:"all",grFilter:"all",groupView:"",scheduleMonth:"2026-12",absMonth:curMonth(),dailyAbsDate:today(),reportType:"daily",reportDate:today(),reportGroup:"",reportFrom:curMonth()+"-01",reportTo:today(),ready:0,slow:false};
+const U={tab:"home",attGroup:"",attDate:today(),draft:{},q:"",payMonth:curMonth(),payFilter:"all",payGroup:"all",grFilter:"all",groupView:"",scheduleMonth:curMonth(),absMonth:curMonth(),dailyAbsDate:today(),reportType:"daily",reportDate:today(),reportGroup:"",reportFrom:curMonth()+"-01",reportTo:today(),ready:0,slow:false};
 let db=null,teacher=false,dirty=false,portalDoc=null,portalMsg="",demoMode=false,demoRole="",userRole="",studentSummary=null,reportSecretaryTotal=null,profileDisplayName="",currentUserId=null,currentAcademyId=null,supportTickets=[],supportMessages=[],supportRealtimeChannel=null,leaderboardData=null,leaderboardLoading=true,leaderboardRequest=0;
 
 const DEMO_KEY="ab_academy_demo_v1";
@@ -333,7 +343,7 @@ function demoSeed(){
  const phones=["01010000001","01010000002","01010000003","01010000004","01010000005","01010000006","01010000007","01010000008","01010000009","01010000010","01010000011","01010000012","01010000013","01010000014","01010000015","01010000016","01010000017","01010000018"];
  names.forEach((name,i)=>{const id="demo_student_"+String(i+1).padStart(2,"0"),groupId="demo_group_"+(Math.floor(i/6)+1);v.students[id]={name,groupId,phone:phones[i],parentPhone:"010200000"+String(i+1).padStart(2,"0"),fee:350+(i%3)*50,code:"AB"+String(i+1).padStart(4,"0"),studentNote:i===2?"مستواك بيتحسن، استمر في حل التدريبات.":"",teacherMessage:"راجع ملخص الدرس قبل الحصة القادمة.",personalMessage:i===1?"أداء ممتاز في آخر امتحان، حافظ على مستواك!":""}});
  const dayAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
- groupDefs.forEach(([gid],gi)=>{for(let k=0;k<5;k++){const date=dayAgo(k*2+1),marks={};Object.entries(v.students).filter(([,st])=>st.groupId===gid).forEach(([sid],j)=>marks[sid]=((j+k+gi)%7===0)?"a":"p");v.att["demo_att_"+gid+"_"+date]={date,groupId:gid,marks}}});
+ groupDefs.forEach(([gid,name,grade,days],gi)=>{const seedDates=monthSessionDates({days},curMonth()).filter(d=>d<=today()).slice(-5);seedDates.forEach((date,k)=>{const marks={};Object.entries(v.students).filter(([,st])=>st.groupId===gid).forEach(([sid],j)=>marks[sid]=((j+k+gi)%7===0)?"a":"p");v.att[date+"_"+gid]={date,groupId:gid,marks}})});
  names.forEach((name,i)=>{const sid="demo_student_"+String(i+1).padStart(2,"0"),gid="demo_group_"+(Math.floor(i/6)+1);for(let k=0;k<2;k++){const id="demo_exam_"+(k+1)+"_"+sid;v.grades[id]={id,examId:"demo_exam_"+(k+1),title:k===0?"امتحان الباب الأول":"اختبار مراجعة","groupId":gid,studentId:sid,score:6+(i+k*2)%5,max:10,date:dayAgo(10-k*7)}}if(i%4!==0)v.pays["demo_payment_"+sid]={studentId:sid,studentName:name,month:curMonth(),date:dayAgo(i%5),amount:350+(i%3)*50};});
  v.expenses={demo_expense_1:{title:"مستلزمات تعليمية",amount:450,date:today(),note:"بيانات تجريبية"},demo_expense_2:{title:"ضيافة وتجهيزات",amount:180,date:today(),note:"بيانات تجريبية"}};
  v.staff_notes={current:{text:"يرجى مراجعة حضور مجموعات اليوم والتأكد من تسجيل درجات الاختبار قبل نهاية اليوم.",updated:today()}};
@@ -382,7 +392,7 @@ function startDemo(role){
  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
  demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=true;demoRole=role;userRole=role;profileDisplayName=role==="secretary"?"ندى (حساب تجريبي)":role==="teacher"?"دكتور العرض":"محمد أحمد (طالب تجريبي)";
  studentSummary=null;currentUserId=null;currentAcademyId=null;supportTickets=[];supportMessages=[];leaderboardData={groups:[],overall:[]};leaderboardLoading=false;U.tab="home";U.ready=6;U.slow=false;db=makeDemoDB();demoSeed();teacher=role==="teacher"||role==="secretary";
- ["students","groups","att","grades","pays","expenses","staff_notes","student_messages","daily_messages"].forEach(n=>demoUnsubs.push(db.collection(n).onSnapshot(sn=>{S[n==="staff_notes"?"staffNotes":n==="daily_messages"?"dailyMessages":n]=sn.docs.map(d=>({id:d.id,...d.data()}));render()})));
+ ["students","groups","att","grades","pays","expenses","staff_notes","student_messages","daily_messages"].forEach(n=>demoUnsubs.push(db.collection(n).onSnapshot(sn=>{const rows=sn.docs.map(d=>({id:d.id,...d.data()}));S[n==="staff_notes"?"staffNotes":n==="daily_messages"?"dailyMessages":n]=n==="att"?canonicalAttendance(rows):rows;render()})));
  render();window.scrollTo(0,0);
 }
 const AB_VAPID_PUBLIC_KEY="BJE-OC7tQ059VaUNYbLQ1pURvZQszFwqbHhi_neUx5PHocLkf-xnIZyWScS0CQq4WFzFWI8dxPH1wC7Qm49lZhs";
@@ -431,7 +441,7 @@ const grp=id=>S.groups.find(g=>g.id===id);
 const isPaid=(sid,m)=>S.pays.some(p=>p.studentId===sid&&p.month===m);
 function summary(s){
   const g=grp(s.groupId);let p=0,t=0;const recent=[];
-  S.att.filter(a=>a.groupId===s.groupId&&a.marks&&a.marks[s.id]).sort((a,b)=>a.date<b.date?1:-1).forEach(a=>{t++;const pr=a.marks[s.id]==="p";if(pr)p++;if(recent.length<10)recent.push({d:a.date,p:pr})});
+  S.att.filter(a=>a.marks&&a.marks[s.id]).sort((a,b)=>a.date<b.date?1:-1).forEach(a=>{t++;const pr=a.marks[s.id]==="p";if(pr)p++;if(recent.length<10)recent.push({d:a.date,p:pr})});
   const gr=S.grades.filter(x=>x.studentId===s.id).sort((a,b)=>a.date<b.date?1:-1).map(x=>({title:x.title,score:x.score,max:x.max,date:x.date,status:x.status||"attended"}));
   const attendedGrades=gr.filter(x=>x.status!=="not_attended");
   const avg=attendedGrades.length?Math.round(attendedGrades.reduce((a,x)=>a+x.score/x.max,0)/attendedGrades.length*100):null;
@@ -691,7 +701,7 @@ function dailyAbsenceHomeCard(){
  const date=today(),day=new Date(date+"T12:00:00").getDay();
  const groups=S.groups.filter(g=>(g.days||[]).map(Number).includes(day)||S.att.some(a=>a.id===date+"_"+g.id)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
  let absentTotal=0,notRecorded=0;
- const rows=groups.map(g=>{const a=S.att.find(x=>(x.id===date+"_"+g.id)||(x.date===date&&x.groupId===g.id)),marks=a?.marks||{},students=S.students.filter(st=>st.groupId===g.id),absent=students.filter(st=>marks[st.id]==="a");absentTotal+=absent.length;if(!a)notRecorded++;return '<div class="row"><div class="grow"><div class="t">'+esc(g.name)+'</div><div class="s">'+(a?(absent.length?'<b>الغائبون:</b> '+absent.map(st=>esc(st.name)).join('، '):'لا يوجد غياب مسجل'):'لم يتم تسجيل الحضور بعد')+'</div></div><span class="chip '+(a?(absent.length?'bad':'ok'):'warn')+'">'+(a?absent.length+' غياب':'غير مسجل')+'</span></div>'}).join("");
+ const rows=groups.map(g=>{const a=S.att.find(x=>(x.id===date+"_"+g.id)||(x.date===date&&x.groupId===g.id)),marks=a?.marks||{},students=groupStudents(g.id),absent=students.filter(st=>marks[st.id]==="a");absentTotal+=absent.length;if(!a)notRecorded++;return '<div class="row"><div class="grow"><div class="t">'+esc(g.name)+'</div><div class="s">'+(a?(absent.length?'<b>الغائبون:</b> '+absent.map(st=>esc(st.name)).join('، '):'لا يوجد غياب مسجل'):'لم يتم تسجيل الحضور بعد')+'</div></div><span class="chip '+(a?(absent.length?'bad':'ok'):'warn')+'">'+(a?absent.length+' غياب':'غير مسجل')+'</span></div>'}).join("");
  return '<div class="sec"><h2>غياب اليوم</h2><span class="chip">'+esc(fmtFullD(date))+'</span></div><div class="card"><div class="stats"><div class="stat"><b>'+absentTotal+'</b><span>إجمالي الغياب</span></div><div class="stat"><b>'+groups.length+'</b><span>مجموعات اليوم</span></div></div>'+(rows?'<div class="list">'+rows+'</div>':'<div class="s">لا توجد مجموعات مجدولة اليوم.</div>')+(notRecorded?'<div class="s" style="margin-top:8px">لم يُسجل الحضور في '+notRecorded+' مجموعة بعد.</div>':'')+'<div class="acts"><button class="btn sm line" data-act="openDailyAbs">عرض تقرير الغياب اليومي بالتفصيل</button></div></div>';
 }
 function dailyExpensesHomeCard(){
@@ -719,7 +729,7 @@ function vHome(){
   const attendanceTodayPct=markedToday?Math.round(presentToday/markedToday*100):null;
   const attendanceRows=S.students.map(s=>({s,...attendanceStats(s.id,s.groupId)})).filter(x=>x.total);
   const lowAttendance=attendanceRows.filter(x=>x.total>=3&&x.pct<70).sort((a,b)=>a.pct-b.pct);
-  const absencesTwice=S.students.filter(s=>{const rows=S.att.filter(a=>a.groupId===s.groupId&&a.marks&&a.marks[s.id]).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(-2);return rows.length===2&&rows.every(a=>a.marks[s.id]==="a")});
+  const absencesTwice=S.students.filter(s=>!s.archived).filter(s=>{const rows=S.att.filter(a=>a.groupId===s.groupId&&a.marks&&a.marks[s.id]).sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(-2);return rows.length===2&&rows.every(a=>a.marks[s.id]==="a")});
   const performance=S.students.map(s=>{const rows=S.grades.filter(x=>x.studentId===s.id&&x.status!=="not_attended"&&Number(x.max)>0);const avg=rows.length?Math.round(rows.reduce((n,x)=>n+Number(x.score)/Number(x.max)*100,0)/rows.length):null;return {s,avg,count:rows.length}});
   const ranked=performance.filter(x=>x.avg!==null).sort((a,b)=>b.avg-a.avg),topGrade=ranked[0],lowGrades=ranked.filter(x=>x.count>=2&&x.avg<60).sort((a,b)=>a.avg-b.avg);
   const avgGrade=ranked.length?Math.round(ranked.reduce((n,x)=>n+x.avg,0)/ranked.length):null;
@@ -746,7 +756,7 @@ function vAtt(){
   if(!U.attGroup||!grp(U.attGroup))U.attGroup=S.groups[0].id;
   const g=grp(U.attGroup),key=U.attDate+"|"+g.id,saved=S.att.find(a=>a.id===U.attDate+"_"+g.id);
   if(!U.draft[key])U.draft[key]={...(saved?saved.marks:{})};
-  const mk=U.draft[key],stu=S.students.filter(s=>s.groupId===g.id).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+  const mk=U.draft[key],stu=groupStudents(g.id).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
   const pc=stu.filter(s=>mk[s.id]==="p").length,ac=stu.filter(s=>mk[s.id]==="a").length;
   return `<div class="two"><div class="field"><label for="attG">المجموعة</label><select id="attG">${S.groups.map(x=>`<option value="${esc(x.id)}" ${x.id===g.id?"selected":""}>${esc(x.name)}</option>`).join("")}</select></div>
    <div class="field"><label for="attD">التاريخ</label><input id="attD" type="date" value="${esc(U.attDate)}"></div></div>
@@ -757,15 +767,23 @@ function vAtt(){
    :`<div class="card empty">مفيش طلاب في المجموعة دي. أضفهم من تبويب الطلاب.</div>`}`;
 }
 function stuListHtml(){
-  const q=U.q.trim().normalize("NFKC").toLocaleLowerCase("ar"),list=S.students.filter(s=>!q||String(s.name||"").normalize("NFKC").toLocaleLowerCase("ar").includes(q)).sort((a,b)=>a.name.localeCompare(b.name,"ar")),m=curMonth();
+  const q=U.q.trim().normalize("NFKC").toLocaleLowerCase("ar"),list=S.students.filter(s=>!s.archived&&(!q||String(s.name||"").normalize("NFKC").toLocaleLowerCase("ar").includes(q))).sort((a,b)=>a.name.localeCompare(b.name,"ar")),m=curMonth();
   if(!list.length)return `<div class="card empty">${S.students.length?"مفيش نتيجة.":"لسه مفيش طلاب."}</div>`;
   return list.map(s=>{const g=grp(s.groupId);return `<div class="row"><button class="grow" style="display:flex;align-items:center;gap:10px;text-align:right;background:none;border:0;color:inherit;min-width:0" data-act="stuOpen" data-id="${esc(s.id)}"><span class="av">${esc(s.name.trim()[0]||"؟")}</span>
    <div class="grow"><div class="t">${esc(s.name)}</div><div class="s">${esc(g?g.name:"بدون مجموعة")}</div></div>
-   ${userRole!=="secretary"&&(s.fee||0)>0?`<span class="chip ${isPaid(s.id,m)?"ok":"bad"}">${isPaid(s.id,m)?"مدفوع":"متأخر"}</span>`:""}</button><button class="btn sm ghost" data-act="stuReport" data-id="${esc(s.id)}">التقرير</button></div>`}).join("");
+   ${userRole!=="secretary"&&(s.fee||0)>0?`<span class="chip ${isPaid(s.id,m)?"ok":"bad"}">${isPaid(s.id,m)?"مدفوع":"متأخر"}</span>`:""}</button><button class="btn sm ghost" data-act="stuReport" data-id="${esc(s.id)}">التقرير</button>${S.groups.length>1?`<button class="btn sm line" data-act="stuMove" data-id="${esc(s.id)}">نقل</button>`:""}</div>`}).join("");
+}
+function archivedStudentsHtml(){
+  const list=S.students.filter(s=>s.archived).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+
+  if(!list.length)return "";
+
+  return `<details class="card" style="margin-top:12px"><summary>الطلاب المحذوفين (${list.length}) · بياناتهم محفوظة</summary><div class="list" style="margin-top:8px">${list.map(s=>`<div class="row"><div class="grow"><div class="t">${esc(s.name)}</div><div class="s">${esc(grp(s.groupId)?.name||"بدون مجموعة")}</div></div><button class="btn sm line" data-act="stuRestore" data-id="${esc(s.id)}">استرجاع</button></div>`).join("")}</div></details>`;
+
 }
 function vStu(){
   return `<div style="display:flex;gap:8px"><input class="search" id="stuQ" type="search" placeholder="ابحث باسم الطالب" value="${esc(U.q)}"><button class="btn" data-act="stuNew">طالب جديد</button></div>
-  <div class="list" id="stuList">${stuListHtml()}</div>`;
+  <div class="list" id="stuList">${stuListHtml()}</div>${archivedStudentsHtml()}`;
 }
 function exams(){
   const map={};S.grades.forEach(x=>{const e=map[x.examId]=map[x.examId]||{id:x.examId,title:x.title,groupId:x.groupId,date:x.date,max:x.max,n:0,notAttended:0,sum:0};if(x.status==="not_attended")e.notAttended++;else if(Number(x.max)>0){e.n++;e.sum+=Number(x.score)/Number(x.max)}});
@@ -781,7 +799,7 @@ function vAbsences(){
  let html='<div class="sec"><h2>غياب الطلاب بالتواريخ</h2><span class="chip">'+esc(month)+'</span></div><div class="field"><label for="absM">الشهر</label><input id="absM" type="month" value="'+esc(month)+'"></div>';
  if(!S.groups.length)return html+'<div class="card empty">لا توجد مجموعات مسجلة.</div>';
  S.groups.forEach(g=>{
-  const dates=monthSessionDates(g,month),students=S.students.filter(s=>s.groupId===g.id).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+  const dates=monthSessionDates(g,month),students=groupStudents(g.id).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
   html+='<div class="card"><div class="sec"><h3>'+esc(g.name)+'</h3><span class="chip">'+dates.length+' حصة</span></div><div class="s">'+((g.days||[]).map(d=>DAYS[d]).join(' و ')||'الأيام غير المحددة')+(g.time?' · '+esc(fmtT(g.time)):'')+'</div><div class="list">';
   if(!dates.length)html+='<div class="s">لا توجد أيام حصة محددة لهذه المجموعة خلال الشهر.</div>';
   dates.forEach(date=>{
@@ -799,7 +817,7 @@ function vDailyAbsences(){
  let html='<div class="sec"><h2>تقرير الغياب اليومي</h2><button class="btn sm ghost" data-act="printDaily">طباعة التقرير</button></div><div class="two"><div class="field"><label for="dailyAbsDate">تاريخ التقرير</label><input id="dailyAbsDate" type="date" value="'+esc(date)+'"></div><div class="field"><label for="dailyAbsGroup">المجموعة</label><select id="dailyAbsGroup"><option value="all">كل المجموعات</option>'+S.groups.map(g=>'<option value="'+esc(g.id)+'" '+(filter===g.id?'selected':'')+'>'+esc(g.name)+'</option>').join('')+'</select></div></div>';
  if(!groups.length)return html+'<div class="card empty">لا توجد حصص مجدولة أو سجلات حضور لهذا التاريخ.</div>';
  let totalAbsent=0,totalPresent=0,unrecorded=0;
- groups.forEach(g=>{const a=S.att.find(x=>x.id===date+'_'+g.id),marks=a?.marks||{},students=S.students.filter(st=>st.groupId===g.id).sort((x,y)=>x.name.localeCompare(y.name,'ar')),absent=students.filter(st=>marks[st.id]==='a'),present=students.filter(st=>marks[st.id]==='p'),unknown=students.filter(st=>!['a','p'].includes(marks[st.id]));totalAbsent+=absent.length;totalPresent+=present.length;if(!a)unrecorded++;
+ groups.forEach(g=>{const a=S.att.find(x=>x.id===date+'_'+g.id),marks=a?.marks||{},students=groupStudents(g.id).sort((x,y)=>x.name.localeCompare(y.name,'ar')),absent=students.filter(st=>marks[st.id]==='a'),present=students.filter(st=>marks[st.id]==='p'),unknown=students.filter(st=>!['a','p'].includes(marks[st.id]));totalAbsent+=absent.length;totalPresent+=present.length;if(!a)unrecorded++;
  html+='<div class="card daily-absence-card"><div class="sec"><h3>'+esc(g.name)+'</h3><span class="chip">'+(g.time?esc(fmtT(g.time)):'موعد غير محدد')+'</span></div><div class="s">'+esc(g.grade||'')+' · '+students.length+' طالب</div>';
  if(!a)html+='<p class="s" style="color:var(--warn)">لم يتم تسجيل الحضور لهذه الحصة بعد.</p>';
  html+='<div class="stats"><div class="stat"><b>'+present.length+'</b><span>حاضر</span></div><div class="stat"><b>'+absent.length+'</b><span>غائب</span></div></div>';
@@ -824,18 +842,18 @@ function vReports(){
   const groups=S.groups.filter(g=>((g.days||[]).map(Number).includes(day))||S.att.some(a=>a.id===date+"_"+g.id)).sort((a,b)=>(a.time||"").localeCompare(b.time||""));
   if(type==="daily"){
    let present=0,absent=0,unmarked=0,htmlRows="";
-   groups.forEach(g=>{const rec=S.att.find(a=>a.id===date+"_"+g.id),marks=rec?.marks||{},students=S.students.filter(s=>s.groupId===g.id),p=students.filter(s=>marks[s.id]==="p"),a=students.filter(s=>marks[s.id]==="a"),u=students.filter(s=>!["p","a"].includes(marks[s.id]));present+=p.length;absent+=a.length;unmarked+=u.length;
+   groups.forEach(g=>{const rec=S.att.find(a=>a.id===date+"_"+g.id),marks=rec?.marks||{},students=groupStudents(g.id),p=students.filter(s=>marks[s.id]==="p"),a=students.filter(s=>marks[s.id]==="a"),u=students.filter(s=>!["p","a"].includes(marks[s.id]));present+=p.length;absent+=a.length;unmarked+=u.length;
     htmlRows+='<div class="card"><div class="sec"><h3>'+esc(g.name)+'</h3><span class="chip">'+(rec?"تم التسجيل":"لم يسجل")+'</span></div><div class="stats"><div class="stat"><b>'+p.length+'</b><span>حاضر</span></div><div class="stat"><b>'+a.length+'</b><span>غائب</span></div><div class="stat"><b>'+u.length+'</b><span>غير محدد</span></div></div><div class="s" style="margin-top:8px">الغائبون: '+(a.length?a.map(s=>esc(s.name)).join("، "):"لا يوجد")+'</div></div>';
    });
    html+='<div class="stats"><div class="stat"><b>'+present+'</b><span>إجمالي الحضور</span></div><div class="stat"><b>'+absent+'</b><span>إجمالي الغياب</span></div><div class="stat"><b>'+unmarked+'</b><span>غير محدد</span></div></div>';
    return html+(htmlRows||'<div class="card empty">لا توجد حصص مجدولة أو سجلات لهذا اليوم.</div>');
   }
-  const absentGroups=groups.map(g=>{const rec=S.att.find(a=>a.id===date+"_"+g.id),marks=rec?.marks||{},students=S.students.filter(s=>s.groupId===g.id),a=students.filter(s=>marks[s.id]==="a");return {g,rec,a}}).filter(x=>x.rec||x.a.length);
+  const absentGroups=groups.map(g=>{const rec=S.att.find(a=>a.id===date+"_"+g.id),marks=rec?.marks||{},students=groupStudents(g.id),a=students.filter(s=>marks[s.id]==="a");return {g,rec,a}}).filter(x=>x.rec||x.a.length);
   return html+(absentGroups.length?absentGroups.map(x=>'<div class="card"><div class="sec"><h3>'+esc(x.g.name)+'</h3><span class="chip bad">'+x.a.length+' غياب</span></div><div class="s">'+(x.a.length?x.a.map(s=>esc(s.name)).join("، "):"لا يوجد غياب مسجل")+'</div></div>').join(""):'<div class="card empty">لا توجد سجلات غياب لهذا التاريخ.</div>');
  }
  html+='<div class="field"><label for="reportGroup">المجموعة</label><select id="reportGroup">'+S.groups.map(g=>'<option value="'+esc(g.id)+'" '+(g.id===groupId?'selected':'')+'>'+esc(g.name)+'</option>').join("")+'</select></div><div class="two"><div class="field"><label for="reportFrom">من تاريخ</label><input id="reportFrom" type="date" value="'+esc(from)+'"></div><div class="field"><label for="reportTo">إلى تاريخ</label><input id="reportTo" type="date" value="'+esc(to)+'"></div></div>';
  if(!selected)return html+'<div class="card empty">لا توجد مجموعات مسجلة.</div>';
- const students=S.students.filter(s=>s.groupId===groupId).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+ const students=groupStudents(groupId).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
  const records=S.att.filter(a=>a.groupId===groupId&&a.date&&a.date>=from&&a.date<=to).sort((a,b)=>a.date.localeCompare(b.date));
  if(type==="group"){
   let totalP=0,totalA=0,totalUnknown=0;
@@ -860,6 +878,28 @@ function vPay(){
   <div class="sec"><h2>مدفوعات الطلاب</h2></div><div class="list">${list.length?list.map(s=>{const p=S.pays.find(x=>x.studentId===s.id&&x.month===m);return `<div class="row"><div class="grow"><div class="t">${esc(s.name)}</div><div class="s mono">${Number(s.fee)>0?esc(s.fee)+" ج":"المصاريف غير محددة"}${p?" · تاريخ الدفع: "+esc(fmtFullD(p.date)):""}</div></div>
     ${p?`<span class="chip ok">مدفوع</span><button class="btn danger sm" type="button" aria-label="إلغاء تسجيل دفع ${esc(s.name)}" title="إلغاء تسجيل الدفع المسجل بالخطأ" data-act="unpay" data-id="${esc(s.id)}">${A._c===s.id?"تأكيد إلغاء الدفع":"إلغاء تسجيل الدفع"}</button>`:Number(s.fee)>0?`<button class="btn sm" type="button" data-act="pay" data-id="${esc(s.id)}">تسجيل دفع</button>`:`<span class="chip mute">حدد المصاريف أولًا</span>`}</div>`}).join(""):`<div class="card empty">${payers.length?"مفيش حاجة في العرض ده.":"حدد مصاريف شهرية للطلاب من ملف كل طالب."}</div>`}</div>`;
 }
+function canonicalAttendance(rows){
+ const groups=new Map(),loose=[];
+ (rows||[]).forEach(r=>{
+  if(!r||!r.date||!r.groupId){loose.push(r);return}
+  const key=r.date+"_"+r.groupId;
+  if(!groups.has(key))groups.set(key,[]);
+  groups.get(key).push(r);
+ });
+ const marked=r=>Object.keys(r.marks||{}).filter(k=>r.marks[k]).length;
+ const out=[];
+ groups.forEach((list,key)=>{
+  if(list.length===1){out.push({...list[0],id:key});return}
+  const canonical=list.find(r=>r.id===key);
+  const base=canonical||list.slice().sort((a,b)=>marked(b)-marked(a))[0];
+  const merged={};
+  list.forEach(r=>Object.entries(r.marks||{}).forEach(([sid,v])=>{if(v&&!merged[sid])merged[sid]=v}));
+  Object.entries(base.marks||{}).forEach(([sid,v])=>{if(v)merged[sid]=v});
+  out.push({...base,id:key,date:base.date,groupId:base.groupId,marks:merged});
+ });
+ return out.concat(loose);
+}
+const groupStudents=groupId=>S.students.filter(s=>s.groupId===groupId&&!s.archived);
 function attendanceStats(studentId,groupId){
  const marks=S.att.filter(a=>a.groupId===groupId&&a.marks&&a.marks[studentId]).map(a=>a.marks[studentId]);
  const present=marks.filter(x=>x==="p").length,absent=marks.filter(x=>x==="a").length,total=present+absent;
@@ -876,12 +916,12 @@ function scheduleAttendanceSheet(g,date,preserve=false){
  const key=date+"|"+g.id,saved=S.att.find(a=>a.id===date+"_"+g.id);
  U.attGroup=g.id;U.attDate=date;
  if(!preserve)U.draft[key]={...(saved?saved.marks||{}:{})};
- const marks=U.draft[key]||{},students=S.students.filter(s=>s.groupId===g.id).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
+ const marks=U.draft[key]||{},students=groupStudents(g.id).sort((a,b)=>a.name.localeCompare(b.name,"ar"));
  const pc=students.filter(s=>marks[s.id]==="p").length,ac=students.filter(s=>marks[s.id]==="a").length;
  openSheet('<h2>حضور '+esc(g.name)+'</h2><div class="s">'+esc(new Date(date+"T12:00:00").toLocaleDateString("ar-EG",{weekday:"long",year:"numeric",month:"long",day:"numeric"}))+(g.time?" · "+esc(fmtT(g.time)):"")+'</div><div class="sec"><h2>'+pc+' حاضر · '+ac+' غائب</h2><button class="btn sm ghost" data-act="scheduleAllP">الكل حاضر</button></div><div class="list">'+(students.length?students.map(s=>'<div class="row"><div class="grow t">'+esc(s.name)+'</div><div class="seg"><button class="p '+(marks[s.id]==="p"?"on":"")+'" data-act="scheduleMark" data-id="'+esc(s.id)+'" data-v="p">حاضر</button><button class="a '+(marks[s.id]==="a"?"on":"")+'" data-act="scheduleMark" data-id="'+esc(s.id)+'" data-v="a">غائب</button></div></div>').join(""):'<div class="card empty">لا يوجد طلاب في المجموعة.</div>')+'</div><div class="acts"><button class="btn" data-act="scheduleSave">حفظ الحضور</button><button class="btn line" data-act="close">إغلاق</button></div>');
 }
 function groupReportHtml(g){
- const students=S.students.filter(s=>s.groupId===g.id),sessions=S.att.filter(a=>a.groupId===g.id).sort((a,b)=>(a.date||"")<(b.date||"")?1:-1);
+ const students=groupStudents(g.id),sessions=S.att.filter(a=>a.groupId===g.id).sort((a,b)=>(a.date||"")<(b.date||"")?1:-1);
  const ranked=students.map(s=>{const st=attendanceStats(s.id,g.id),grades=S.grades.filter(x=>x.studentId===s.id&&x.groupId===g.id&&x.status!=="not_attended"&&Number(x.max)>0);return {s,...st,avg:grades.length?Math.round(grades.reduce((n,x)=>n+(Number(x.score)||0)/Number(x.max),0)/grades.length*100):null};});
  const marks=ranked.reduce((n,x)=>n+x.total,0),present=ranked.reduce((n,x)=>n+x.present,0),absent=marks-present,rate=marks?Math.round(present/marks*100):0;
  const allGrades=S.grades.filter(x=>x.groupId===g.id&&x.status!=="not_attended"&&Number(x.max)>0),avg=allGrades.length?Math.round(allGrades.reduce((n,x)=>n+(Number(x.score)||0)/Number(x.max),0)/allGrades.length*100):null;
@@ -911,7 +951,7 @@ function groupReportHtml(g){
 function vGroups(){
  if(U.groupView){const g=grp(U.groupView);if(g)return groupReportHtml(g);U.groupView="";}
  let html='<div class="sec"><h2>كل المجموعات</h2><button class="btn" data-act="groupNew">مجموعة جديدة</button></div><div class="list">';
- if(S.groups.length)S.groups.forEach(g=>{const n=S.students.filter(s=>s.groupId===g.id).length,c=S.att.filter(a=>a.groupId===g.id).length;html+='<button class="row" data-act="groupOpen" data-id="'+esc(g.id)+'"><span class="av">م</span><div class="grow"><div class="t">'+esc(g.name)+'</div><div class="s">'+esc(g.grade||"")+' · '+n+' طالب · '+c+' حصة</div></div><span class="chip">التقرير ←</span></button>';});
+ if(S.groups.length)S.groups.forEach(g=>{const n=groupStudents(g.id).length,c=S.att.filter(a=>a.groupId===g.id).length;html+='<button class="row" data-act="groupOpen" data-id="'+esc(g.id)+'"><span class="av">م</span><div class="grow"><div class="t">'+esc(g.name)+'</div><div class="s">'+esc(g.grade||"")+' · '+n+' طالب · '+c+' حصة</div></div><span class="chip">التقرير ←</span></button>';});
  else html+='<div class="card empty"><h3>لا توجد مجموعات</h3><p>أنشئ أول مجموعة لبدء تنظيم الطلاب والحضور.</p></div>';
  return html+'</div>';
 }
@@ -1057,15 +1097,16 @@ function groupSheet(g){
 }
 function stuSheet(s){
   s=s||{};
-  openSheet(`<h2>${s.id?"تعديل الطالب":"طالب جديد"}</h2>
+  openSheet(`<div class="ab-sheet-form"><h2>${s.id?"تعديل الطالب":"طالب جديد"}</h2>
   <div class="field"><label for="sN">الاسم</label><input id="sN" value="${esc(s.name||"")}"></div>
   <div class="field"><label for="sG">المجموعة</label><select id="sG"><option value="">بدون مجموعة</option>${S.groups.map(g=>`<option value="${esc(g.id)}" ${g.id===s.groupId?"selected":""}>${esc(g.name)}</option>`).join("")}</select></div>
   <div class="two"><div class="field"><label for="sP">موبايل الطالب</label><input id="sP" type="tel" dir="ltr" value="${esc(s.phone||"")}"></div>
   <div class="field"><label for="sPP">موبايل ولي الأمر</label><input id="sPP" type="tel" dir="ltr" value="${esc(s.parentPhone||"")}"></div></div>
   <div class="field"><label for="sF">المصاريف الشهرية (ج)</label><input id="sF" type="number" inputmode="numeric" min="0" value="${esc(s.fee||"")}"></div>
-  ${s.id?'<button class="btn line sm" type="button" data-act="studentPassToggle">تغيير كلمة مرور الطالب</button><div id="studentPassWrap" hidden><div class="field"><label for="sLoginPass">كلمة المرور الجديدة</label><input id="sLoginPass" type="password" inputmode="text" pattern="[A-Za-z0-9]{8,72}" minlength="8" maxlength="72" autocomplete="off" placeholder="8 أحرف أو أرقام على الأقل"><small class="s">اتركها فارغة إذا كنت تعدّل المصاريف فقط.</small></div></div>':'<div class="field"><label for="sLoginPass">كلمة مرور حساب الطالب (مطلوبة)</label><input id="sLoginPass" type="password" inputmode="text" pattern="[A-Za-z0-9]{8,72}" minlength="8" maxlength="72" autocomplete="new-password" placeholder="8 أحرف أو أرقام على الأقل" required><small class="s">اسم المستخدم هيكون رقم موبايل الطالب، ويقدر يدخل به مع كلمة المرور.</small></div>'}
+  ${s.id?'<button class="btn line sm pass-toggle" type="button" data-act="studentPassToggle">تغيير كلمة مرور الطالب</button><div id="studentPassWrap" hidden><div class="field"><label for="sLoginPass">كلمة المرور الجديدة</label><input id="sLoginPass" type="password" inputmode="text" pattern="[A-Za-z0-9]{8,72}" minlength="8" maxlength="72" autocomplete="off" placeholder="8 أحرف أو أرقام على الأقل"><small class="s">اتركها فارغة إذا كنت تعدّل المصاريف فقط.</small></div></div>':'<div class="field"><label for="sLoginPass">كلمة مرور حساب الطالب (مطلوبة)</label><input id="sLoginPass" type="password" inputmode="text" pattern="[A-Za-z0-9]{8,72}" minlength="8" maxlength="72" autocomplete="new-password" placeholder="8 أحرف أو أرقام على الأقل" required><small class="s">اسم المستخدم هيكون رقم موبايل الطالب، ويقدر يدخل به مع كلمة المرور.</small></div>'}
   ${userRole==="teacher"?`<div class="field"><label for="sStudentNote">ملاحظات دكتور أحمد للطالب</label><textarea id="sStudentNote" rows="4" placeholder="اكتب ملاحظاتك أو توجيهاتك للطالب وولي أمره">${esc(s.studentNote||"")}</textarea><small class="s">ستظهر هذه الملاحظات في حساب الطالب فقط، ويمكنك تعديلها في أي وقت.</small></div>`:""}
-  <div class="acts"><button class="btn" data-act="stuSave" data-id="${esc(s.id||"")}">حفظ</button><button class="btn line" data-act="close">إلغاء</button></div>`);
+  <div class="acts"><button class="btn" data-act="stuSave" data-id="${esc(s.id||"")}">حفظ التعديلات</button><button class="btn line" data-act="close">إلغاء</button></div>
+  ${s.id?`<div class="acts"><button class="btn danger sm" data-act="stuArchivePrompt" data-id="${esc(s.id)}">حذف الطالب</button></div>`:""}</div><div class="sheet-nav-spacer" aria-hidden="true"></div>`);
 }
 function studentFullReportHtml(s){
  const attendance=S.att.filter(a=>a.marks&&a.marks[s.id]).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
@@ -1081,10 +1122,72 @@ function studentFullReportHtml(s){
 }
 function stuProfile(id){
   const s=S.students.find(x=>x.id===id);if(!s)return;const x=summary(s);
-  openSheet(`<h2>ملف الطالب</h2>${card(x)}${studentFullReportHtml(s)}
+  openSheet(`<div class="ab-sheet-form"><h2>ملف الطالب</h2>${card(x)}${studentFullReportHtml(s)}
   <div class="card" style="margin-top:10px"><div class="s">موبايل الطالب: <span class="mono">${esc(s.phone||"—")}</span></div><div class="s">موبايل ولي الأمر: <span class="mono">${esc(s.parentPhone||"—")}</span></div>${userRole==="teacher"?`<div class="s">كود المتابعة: <span class="code">${esc(s.code||"")}</span></div>`:""}</div>
-  <div class="acts"><button class="btn" data-act="copyRep" data-id="${esc(id)}">نسخ التقرير</button><button class="btn ghost" data-act="stuEdit" data-id="${esc(id)}">تعديل</button><button class="btn line" data-act="close">إغلاق</button></div>
-  <div class="acts"><button class="btn danger sm" data-act="stuDel" data-id="${esc(id)}">حذف الطالب</button></div>`);
+  <div class="acts"><button class="btn" data-act="copyRep" data-id="${esc(id)}">نسخ التقرير</button><button class="btn ghost" data-act="stuEdit" data-id="${esc(id)}">تعديل</button>${S.groups.length>1?`<button class="btn ghost" data-act="stuMove" data-id="${esc(id)}">نقل لمجموعة</button>`:""}<button class="btn line" data-act="close">إغلاق</button></div>
+  <div class="acts"><button class="btn danger sm" data-act="stuArchivePrompt" data-id="${esc(id)}">حذف الطالب</button></div></div><div class="sheet-nav-spacer" aria-hidden="true"></div>`);
+}
+function moveStats(id){
+ const s=S.students.find(x=>x.id===id)||{};
+const rows=S.att.filter(a=>a.marks&&a.marks[s.id]);
+
+ return {att:rows.length,present:rows.filter(a=>a.marks[s.id]==="p").length,grades:S.grades.filter(x=>x.studentId===s.id).length,pays:S.pays.filter(p=>p.studentId===s.id).length};
+
+}
+function moveWarn(){
+ const box=$("#mvWarn");
+if(!box)return;
+
+ const s=S.students.find(x=>x.id===U.mvStudent)||{},target=grp(val("mvG")),cur=grp(s.groupId),msgs=[];
+
+ if(target&&cur&&target.grade&&cur.grade&&target.grade!==cur.grade)msgs.push("المجموعة الجديدة في صف مختلف: "+cur.grade+" ← "+target.grade+".");
+
+ if(target&&!(target.days||[]).length)msgs.push("المجموعة الجديدة لسه من غير أيام حصة محددة.");
+
+ if(target&&!target.time)msgs.push("المجموعة الجديدة لسه من غير ميعاد محدد.");
+
+ box.innerHTML=msgs.length?'<div class="card" style="border-color:var(--warn)"><b>خذ بالك</b>'+msgs.map(m=>'<div class="s">'+esc(m)+'</div>').join("")+'</div>':'';
+
+}
+function moveSheet(id){
+ if(!["teacher","secretary"].includes(userRole))return toast("غير مسموح");
+
+ const s=S.students.find(x=>x.id===id);
+if(!s)return;
+
+ const cur=grp(s.groupId),targets=S.groups.filter(g=>g.id!==s.groupId);
+
+ if(!targets.length)return toast("مفيش مجموعة تانية. اعمل مجموعة جديدة الأول.");
+
+ U.mvStudent=id;
+
+ const st=moveStats(id);
+
+ openSheet(`<div class="ab-sheet-form"><h2>نقل الطالب لمجموعة</h2>
+  <div class="card"><div class="t" style="font-size:17px">${esc(s.name)}</div><div class="s">المجموعة الحالية: ${esc(cur?cur.name:"بدون مجموعة")}</div></div>
+  <div class="field"><label for="mvG">المجموعة الجديدة</label><select id="mvG">${targets.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}${g.grade?" · "+esc(g.grade):""}</option>`).join("")}</select></div>
+  <div id="mvWarn"></div>
+  <div class="acts"><button class="btn" data-act="stuMoveConfirm" data-id="${esc(id)}">تأكيد النقل</button><button class="btn line" data-act="close">إلغاء</button></div>
+  <div class="card"><b>هيتنقل مع الطالب</b>
+   <div class="s">• ${st.grades} درجة وامتحان · ${st.pays} دفعة مصاريف</div>
+   <div class="s">• ${st.att} حصة حضور مسجّلة (${st.present} حاضر) — بتفضل في سجله باسم المجموعة القديمة</div>
+   <div class="s">• ملاحظاته وكود المتابعة وحساب الدخول وبوابة ولي الأمر</div>
+   <div class="s">• أيام وميعاد الحصة يتحوّلوا لميعاد المجموعة الجديدة</div></div></div><div class="sheet-nav-spacer" aria-hidden="true"></div>`);
+
+ moveWarn();
+
+}
+function archiveSheet(id){
+ if(!["teacher","secretary"].includes(userRole))return toast("غير مسموح");
+
+ const s=S.students.find(x=>x.id===id);
+if(!s)return;
+
+ openSheet(`<div class="ab-sheet-form"><h2>حذف الطالب</h2>
+  <div class="card"><b>هتحذف ${esc(s.name)} من القوايم؟</b>
+   <div class="s" style="margin-top:6px">بياناته كلها هتفضل محفوظة: الحضور والدرجات والمدفوعات وملاحظاته وكود المتابعة. الطالب هيختفي من قايمة الطلاب، وتقدر ترجّعه في أي وقت من «الطلاب المحذوفين» تحت القايمة.</div></div>
+  <div class="acts"><button class="btn danger" data-act="stuArchiveConfirm" data-id="${esc(s.id)}">أرشفة الطالب · حذف من القوايم</button><button class="btn line" data-act="close">إلغاء</button></div></div><div class="sheet-nav-spacer" aria-hidden="true"></div>`);
+
 }
 let EX=null;
 function examSheet(id){
@@ -1104,7 +1207,7 @@ function captureExamInputs(){
   document.querySelectorAll("[data-sc]").forEach(input=>{const sid=input.dataset.sc,na=input.parentElement.querySelector("[data-na]");EX.vals[sid]=input.value;EX.statuses[sid]=na?.checked?"not_attended":"attended"});
 }
 function eList(){
-  const stu=S.students.filter(s=>s.groupId===EX.groupId).sort((a,b)=>a.name.localeCompare(b.name,"ar")),isRecitation=/تسميع/.test(val("eT")||EX.title||"");
+  const stu=groupStudents(EX.groupId).sort((a,b)=>a.name.localeCompare(b.name,"ar")),isRecitation=/تسميع/.test(val("eT")||EX.title||"");
   $("#eList").innerHTML=stu.length?stu.map(s=>{const absent=EX.statuses[s.id]==="not_attended";return `<div class="row" style="margin-bottom:6px;flex-wrap:wrap"><div class="grow t">${esc(s.name)}</div><input type="number" inputmode="decimal" step="0.5" min="0" class="search" style="width:84px" data-sc="${esc(s.id)}" aria-label="درجة ${esc(s.name)}" value="${absent?"":EX.vals[s.id]??""}" ${absent?"disabled":""}><label class="s" data-recitation-absence ${isRecitation?"":"hidden"}><input type="checkbox" data-na ${absent?"checked":""}> لم يحضر التسميع</label></div>`}).join(""):`<div class="card empty">مفيش طلاب في المجموعة دي.</div>`;
 }
 
@@ -1218,26 +1321,58 @@ const A={
   printDaily:()=>window.print(),
   scheduleEdit:d=>{const g=grp(d.id);if(g)scheduleAttendanceSheet(g,d.date)},
   scheduleMark:d=>{const key=U.attDate+"|"+U.attGroup,m=U.draft[key]||(U.draft[key]={});m[d.id]=m[d.id]===d.v?undefined:d.v;if(!m[d.id])delete m[d.id];const g=grp(U.attGroup);if(g)scheduleAttendanceSheet(g,U.attDate,true)},
-  scheduleAllP:()=>{const key=U.attDate+"|"+U.attGroup,m=U.draft[key]||(U.draft[key]={});S.students.filter(s=>s.groupId===U.attGroup).forEach(s=>m[s.id]="p");const g=grp(U.attGroup);if(g)scheduleAttendanceSheet(g,U.attDate,true)},
+  scheduleAllP:()=>{const key=U.attDate+"|"+U.attGroup,m=U.draft[key]||(U.draft[key]={});groupStudents(U.attGroup).forEach(s=>m[s.id]="p");const g=grp(U.attGroup);if(g)scheduleAttendanceSheet(g,U.attDate,true)},
   scheduleSave:async()=>{const key=U.attDate+"|"+U.attGroup,g=grp(U.attGroup);if(!g)return;const marks=U.draft[key]||{},absent=Object.entries(marks).filter(([,v])=>v==="a").map(([id])=>id);const ok=await save(()=>db.doc("att/"+U.attDate+"_"+U.attGroup).set({date:U.attDate,groupId:U.attGroup,marks}),"تم حفظ الحضور");if(ok){if(absent.length)await sendDevicePush({audience:"student_ids",student_ids:absent,event:"absence"});closeSheet();render()}},
   takeAtt:d=>{U.attGroup=d.g;U.attDate=today();U.tab="att";render();scrollTo(0,0)},
   mark:d=>{const k=U.attDate+"|"+U.attGroup,m=U.draft[k];m[d.id]=m[d.id]===d.v?undefined:d.v;if(!m[d.id])delete m[d.id];render()},
-  allP:()=>{const k=U.attDate+"|"+U.attGroup;S.students.filter(s=>s.groupId===U.attGroup).forEach(s=>U.draft[k][s.id]="p");render()},
+  allP:()=>{const k=U.attDate+"|"+U.attGroup;groupStudents(U.attGroup).forEach(s=>U.draft[k][s.id]="p");render()},
   attSave:async()=>{const k=U.attDate+"|"+U.attGroup,marks=U.draft[k]||{},absent=Object.entries(marks).filter(([,v])=>v==="a").map(([id])=>id);if(await save(()=>db.doc("att/"+U.attDate+"_"+U.attGroup).set({date:U.attDate,groupId:U.attGroup,marks}),"تم حفظ الحضور"))if(absent.length)await sendDevicePush({audience:"student_ids",student_ids:absent,event:"absence"})},
   stuNew:()=>stuSheet(),
   stuOpen:d=>stuProfile(d.id),
-  stuReport:d=>{const s=S.students.find(x=>x.id===d.id);if(!s)return;openSheet(`<h2>التقرير الشامل · ${esc(s.name)}</h2>${card(summary(s))}${studentFullReportHtml(s)}<div class="acts"><button class="btn line" data-act="close">إغلاق</button></div>`)},
+  stuReport:d=>{const s=S.students.find(x=>x.id===d.id);if(!s)return;openSheet(`<div class="ab-sheet-form"><h2>التقرير الشامل · ${esc(s.name)}</h2>${card(summary(s))}${studentFullReportHtml(s)}<div class="acts"><button class="btn line" data-act="close">إغلاق</button></div></div><div class="sheet-nav-spacer" aria-hidden="true"></div>`)},
   stuEdit:d=>stuSheet(S.students.find(s=>s.id===d.id)),
+  stuMove:d=>moveSheet(d.id),
+  stuArchivePrompt:d=>archiveSheet(d.id),
+  stuArchiveConfirm:async d=>{
+    if(!["teacher","secretary"].includes(userRole))return toast("غير مسموح");
+    const s=S.students.find(x=>x.id===d.id);
+if(!s)return;
+    if(await save(()=>db.doc("students/"+s.id).update({archived:true,archivedAt:Date.now(),archivedBy:profileDisplayName||userRole}),"تم حذف "+s.name+" من القوايم · بياناته محفوظة")){closeSheet();
+render()}
+  },
+  stuRestore:async d=>{
+    if(!["teacher","secretary"].includes(userRole))return toast("غير مسموح");
+    const s=S.students.find(x=>x.id===d.id);
+if(!s)return;
+    if(await save(()=>db.doc("students/"+s.id).update({archived:false,archivedAt:null,archivedBy:null}),"تم استرجاع "+s.name))render();
+  },
+  stuMoveConfirm:async d=>{
+    if(!["teacher","secretary"].includes(userRole))return toast("غير مسموح");
+    const s=S.students.find(x=>x.id===d.id);
+if(!s)return;
+    const to=val("mvG"),target=grp(to);
+    if(!target)return toast("اختار المجموعة الجديدة");
+    if(to===s.groupId)return toast("الطالب في المجموعة دي بالفعل");
+    const from=s.groupId||"",fromName=grp(from)?.name||"بدون مجموعة";
+    const moved=await save(async()=>{
+      await db.doc("students/"+s.id).update({groupId:to});
+      if(s.code){try{const portal=await db.doc("portal/"+s.code).get();if(portal.exists)await db.doc("portal/"+s.code).set(summary({...s,groupId:to}))}catch(e){console.warn("AB Academy portal refresh after move failed",e)}}
+      try{await db.doc("student_moves/"+uid("mv")).set({studentId:s.id,studentName:s.name,from,to,fromName,toName:target.name,at:Date.now(),by:profileDisplayName||"",role:userRole})}catch(e){console.warn("AB Academy move log failed",e)}
+    },"تم نقل "+s.name+" إلى "+target.name);
+    if(moved){closeSheet();
+render()}
+  },
   studentPassToggle:()=>{const w=$("#studentPassWrap");if(w){w.hidden=!w.hidden;if(!w.hidden)$("#sLoginPass")?.focus()}},
   stuSave:async d=>{
     const name=val("sN");if(!name)return toast("اكتب اسم الطالب");
     const old=S.students.find(s=>s.id===d.id)||{},id=d.id||uid("s");
+    const {id:_oldId,...oldFields}=old;
     const o={name,groupId:val("sG"),phone:val("sP").replace(/[\s()-]/g,""),parentPhone:val("sPP").replace(/[\s()-]/g,""),fee:Math.max(0,Number(val("sF"))||0),code:old.code||newCode(),studentNote:userRole==="teacher"?val("sStudentNote"):old.studentNote||""};
     const password=val("sLoginPass");
     if(!/^01[0125]\d{8}$/.test(o.phone))return toast("اكتب رقم موبايل الطالب المصري الصحيح");
      if(!d.id&&!demoMode&&!/^[A-Za-z0-9]{8,72}$/.test(password))return toast("كلمة المرور لازم تكون من 8 إلى 72 حرفًا أو رقمًا");
      if(password&&!demoMode&&!/^[A-Za-z0-9]{8,72}$/.test(password))return toast("كلمة المرور لازم تكون من 8 إلى 72 حرفًا أو رقمًا");
-    if(await save(async()=>{try{await db.doc("students/"+id).set(o);if(password&&!demoMode){const client=window.ABCloud?.client;if(!client)throw Error("خدمة الدخول غير جاهزة");const {data,error}=await client.functions.invoke("academy-auth",{body:{action:"set_student_password",student_id:id,phone:o.phone,password,display_name:name}});let failure=data?.error;if(error&&!failure){try{const response=error.context;if(response?.clone){const body=await response.clone().json();failure=body?.error}}catch{}failure=failure||error.message||"student_login_failed"}if(failure){const messages={student_phone_mismatch:"رقم الموبايل لا يطابق بيانات الطالب المحفوظة. راجع رقم الطالب وحاول مرة أخرى.",invalid_egyptian_phone:"رقم الموبايل غير صحيح.",password_must_be_8_to_72_alphanumeric:"كلمة المرور لازم تكون من 8 إلى 72 حرفًا أو رقمًا.",phone_used_by_staff:"رقم الموبايل مستخدم لحساب موظف بالفعل.",student_account_lookup_failed:"تعذر التحقق من حساب الطالب. حاول مرة أخرى."};const ex=Error(failure);ex.userMessage=messages[failure]||("فشل إنشاء حساب الطالب ("+failure+")");throw ex}}}catch(err){if(!demoMode){if(old.id)await db.doc("students/"+id).set(old);else await db.doc("students/"+id).delete()}throw err}},"تم حفظ الطالب وإنشاء حساب دخوله")){closeSheet();if(password)copyText("بيانات دخول "+name+" إلى AB Academy\nاسم المستخدم: "+o.phone+"\nكلمة المرور: "+password+"\nرابط الدخول: "+location.href.split("#")[0]);}
+    if(await save(async()=>{try{await db.doc("students/"+id).set({...oldFields,...o});if(password&&!demoMode){const client=window.ABCloud?.client;if(!client)throw Error("خدمة الدخول غير جاهزة");const {data,error}=await client.functions.invoke("academy-auth",{body:{action:"set_student_password",student_id:id,phone:o.phone,password,display_name:name}});let failure=data?.error;if(error&&!failure){try{const response=error.context;if(response?.clone){const body=await response.clone().json();failure=body?.error}}catch{}failure=failure||error.message||"student_login_failed"}if(failure){const messages={student_phone_mismatch:"رقم الموبايل لا يطابق بيانات الطالب المحفوظة. راجع رقم الطالب وحاول مرة أخرى.",invalid_egyptian_phone:"رقم الموبايل غير صحيح.",password_must_be_8_to_72_alphanumeric:"كلمة المرور لازم تكون من 8 إلى 72 حرفًا أو رقمًا.",phone_used_by_staff:"رقم الموبايل مستخدم لحساب موظف بالفعل.",student_account_lookup_failed:"تعذر التحقق من حساب الطالب. حاول مرة أخرى."};const ex=Error(failure);ex.userMessage=messages[failure]||("فشل إنشاء حساب الطالب ("+failure+")");throw ex}}}catch(err){if(!demoMode){if(old.id)await db.doc("students/"+id).set(oldFields);else await db.doc("students/"+id).delete()}throw err}},"تم حفظ الطالب وإنشاء حساب دخوله")){closeSheet();if(password)copyText("بيانات دخول "+name+" إلى AB Academy\nاسم المستخدم: "+o.phone+"\nكلمة المرور: "+password+"\nرابط الدخول: "+location.href.split("#")[0]);}
   },
   stuDel:async d=>{
     if(A._c!==d.id){A._c=d.id;document.querySelector('[data-act=stuDel]').textContent="اضغط للتأكيد";return}
@@ -1327,6 +1462,7 @@ document.addEventListener("change",e=>{
   else if(i==="reportTo"){U.reportTo=e.target.value||today();render()}
   else if(i==="payF"){U.payFilter=e.target.value;render()}
   else if(i==="payG"){U.payGroup=e.target.value;render()}
+  else if(i==="mvG"){moveWarn()}
   else if(i==="grF"){U.grFilter=e.target.value;render()}else if(i==="messageAudience"){const w=$("#messageStudentWrap");if(w)w.hidden=e.target.value!=="individual"}
   else if(i==="eG"&&EX){captureExamInputs();EX.groupId=e.target.value;eList()}
   else if(e.target.matches("[data-na]")){const row=e.target.closest(".row"),input=row?.querySelector("[data-sc]");if(input)input.disabled=e.target.checked}
@@ -1337,7 +1473,7 @@ document.addEventListener("change",e=>{if(e.target.id==="backupFile"&&e.target.f
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet();if(e.key==="Enter"&&e.target.id==="gCode")A.gLook();if(e.key==="Enter"&&e.target.id==="chemInput"&&!e.shiftKey){e.preventDefault();A.chemSend()}});
 
 /* ---------- cloud authentication and boot ---------- */
-const AB_BUILD="tek-2026.12.27.4";
+const AB_BUILD="tek-2026.12.28.1";
 const PLATFORM_DOOR=(window.AB_DOOR||"https://oqool.onrender.com/login");
 function abReturnToPlatform(message){try{const m=document.getElementById("main");if(m)m.innerHTML='<div class="card empty" style="text-align:center"><h3 style="font-weight:900">بنرجّعك لمنصة تِك…</h3></div>';}catch(e){}setTimeout(function(){window.location.replace(PLATFORM_DOOR);},350);}
 async function enforceFreshBuild(){try{const r=await fetch("./version.json?cb="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(!j||!j.build||j.build===AB_BUILD)return;try{const regs=await navigator.serviceWorker.getRegistrations();for(const x of regs)await x.unregister();}catch(e){}try{const ks=await caches.keys();for(const k of ks)await caches.delete(k);}catch(e){}const key="ab_build_"+AB_BUILD;if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,"1");window.location.reload();}catch(e){}}
@@ -1397,7 +1533,7 @@ async function loadCloudData(){
  const collections=["students","groups","att","grades","pays","staff_notes","daily_messages"];if(userRole==="teacher")collections.push("expenses","student_messages");else if(userRole==="secretary")collections.push("expenses");
  collections.forEach(n=>{
   let first=true;
-  db.collection(n).onSnapshot(sn=>{S[n==="staff_notes"?"staffNotes":n==="daily_messages"?"dailyMessages":n]=sn.docs.map(d=>({id:d.id,...d.data()}));if(first){first=false;U.ready++;if(U.ready>=collections.length)clearTimeout(slow)}render();if(["students","groups","grades"].includes(n))refreshLeaderboard(true)},()=>{if(first){first=false;U.ready++}render()});
+  db.collection(n).onSnapshot(sn=>{const rows=sn.docs.map(d=>({id:d.id,...d.data()}));S[n==="staff_notes"?"staffNotes":n==="daily_messages"?"dailyMessages":n]=n==="att"?canonicalAttendance(rows):rows;if(first){first=false;U.ready++;if(U.ready>=collections.length)clearTimeout(slow)}render();if(["students","groups","grades"].includes(n))refreshLeaderboard(true)},()=>{if(first){first=false;U.ready++}render()});
  });
 }
 document.addEventListener("submit",async e=>{
