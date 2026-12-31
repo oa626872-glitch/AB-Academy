@@ -5,17 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AB Academy</title>
 <style>
-  html,body{margin:0;height:100%;background:#F7F6FB;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
-  .box{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#075e50}
-  .mark{width:72px;height:72px;border-radius:20px;background:linear-gradient(145deg,#075e50,#0b9b79 58%,#18b98d);display:grid;place-items:center}
+  html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% 0%,#dff3ec 0%,#f4faf8 52%,#f8fbfa 100%);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+  .wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;box-sizing:border-box}
+  .card{width:100%;max-width:370px;background:#fff;border:1px solid #d7e9e3;border-radius:22px;box-shadow:0 18px 50px rgba(7,94,80,.10);padding:26px 20px 20px;text-align:center}
+  .mark{width:72px;height:72px;border-radius:20px;background:linear-gradient(145deg,#075e50,#0b9b79 58%,#18b98d);display:grid;place-items:center;margin:0 auto 16px}
   .mark svg{width:44px;height:44px}
-  p{font-size:15px;color:#4A4D6E;margin:0}
+  .mark.busy{animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.62}}
+  h1{font-size:20px;margin:0 0 8px;color:#075e50;font-weight:900}
+  p{font-size:14px;line-height:1.85;color:#4A4D6E;margin:0}
+  .acts{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+  button{font:800 15px/1 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;min-height:48px;border-radius:14px;border:0;cursor:pointer}
+  button:disabled{opacity:.6;cursor:default}
+  .primary{background:linear-gradient(110deg,#075e50,#0b9b79);color:#fff}
+  .ghost{background:#e2f6ee;color:#075e50}
+  details{margin-top:14px;text-align:right;font-size:12px;color:#8a94a6}
+  details summary{cursor:pointer;list-style:none}
+  details summary::-webkit-details-marker{display:none}
+  code{display:block;margin-top:7px;direction:ltr;text-align:left;word-break:break-all;font-size:11px;line-height:1.6;color:#5b6e6c;background:#f4f7f6;border-radius:10px;padding:9px 10px;white-space:pre-wrap}
 </style>
 </head>
 <body>
-<div class="box">
-  <div class="mark"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M251.3 526.7 L438.3 713.7 L776.9 324.3" fill="none" stroke="#E8A317" stroke-width="122.9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-  <p id="msg">بنجهّز مساحتك…</p>
+<div class="wrap">
+  <div class="card">
+    <div class="mark busy" id="mark"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M251.3 526.7 L438.3 713.7 L776.9 324.3" fill="none" stroke="#E8A317" stroke-width="122.9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <h1 id="title">بنجهّز مساحتك…</h1>
+    <p id="msg">لحظات وندخّلك الأكاديمية.</p>
+    <div class="acts" id="acts" hidden>
+      <button class="primary" id="retry" type="button">جرّب تاني</button>
+      <button class="ghost" id="door" type="button">ادخل من تِك</button>
+    </div>
+    <details id="debug" hidden>
+      <summary>تفاصيل للدعم</summary>
+      <code id="debugCode"></code>
+    </details>
+  </div>
 </div>
 <script src="./ab-config.js?v=4"></script>
 <script src="./supabase-js.js?v=2.121.0"></script>
@@ -23,50 +47,138 @@
 (function () {
   var SUPABASE_URL = "https://kascqjttxklbffwapifm.supabase.co";
   var SUPABASE_KEY = "sb_publishable_M9cs09zq-bVDRJDwYMYE5A_iHFWaA1-";
-    var SSO_URL = window.AB_SSO || "";
-    var DOOR_URL = window.AB_DOOR || "";
-    async function nuke(){
-      try { var regs = await navigator.serviceWorker.getRegistrations(); for (var i = 0; i < regs.length; i++) { await regs[i].unregister(); } } catch (e) {}
-      try { var ks = await caches.keys(); for (var j = 0; j < ks.length; j++) { await caches.delete(ks[j]); } } catch (e) {}
-    }
+  var SSO_URL = window.AB_SSO || "";
+  var DOOR_URL = window.AB_DOOR || "";
   var params = new URLSearchParams(window.location.search);
   var code = params.get("sso");
-    var tparam = params.get("t") || String(Date.now());
+  var tparam = params.get("t") || String(Date.now());
+  var busy = false;
 
-  function fail() {
-    document.getElementById("msg").textContent = "تعذر فتح الأكاديمية من هنا. سجّل الدخول من صفحة الأكاديمية.";
-    nuke().then(function () {
-      if (!DOOR_URL) { document.getElementById("msg").textContent = "تعذر فتح الأكاديمية من هنا، وعنوان المنصة مش متظبط في ab-config.js."; return; }
-      window.location.replace(DOOR_URL);
+  function $(id) { return document.getElementById(id); }
+  function withTimeout(promise, ms, label) {
+    return new Promise(function (resolve, reject) {
+      var t = setTimeout(function () { reject({ kind: "timeout", detail: (label || "request") + " took longer than " + ms + "ms" }); }, ms);
+      Promise.resolve(promise).then(function (v) { clearTimeout(t); resolve(v); }, function (e) { clearTimeout(t); reject(e); });
     });
   }
-
-  if (!SSO_URL || !DOOR_URL) {
-    document.getElementById("msg").textContent = "عنوان المنصة مش متظبط في ab-config.js.";
-    return;
+  async function nuke() {
+    try { var regs = await navigator.serviceWorker.getRegistrations(); for (var i = 0; i < regs.length; i++) { await regs[i].unregister(); } } catch (e) {}
+    try { var ks = await caches.keys(); for (var j = 0; j < ks.length; j++) { await caches.delete(ks[j]); } } catch (e) {}
   }
-  if (!code) { fail(); return; }
 
-  fetch(SSO_URL, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ action: "exchange", code: code })
-  })
-    .then(function (r) { if (!r.ok) throw new Error("exchange"); return r.json(); })
-    .then(function (session) {
+  function busyState() {
+    $("mark").className = "mark busy";
+    $("title").textContent = "بنجهّز مساحتك…";
+    $("msg").textContent = "لحظات وندخّلك الأكاديمية.";
+    $("acts").hidden = true;
+    $("debug").hidden = true;
+    $("debugCode").textContent = "";
+  }
+
+  function showError(title, message, detail) {
+    busy = false;
+    $("mark").className = "mark";
+    $("title").textContent = title || "تعذّر فتح الأكاديمية";
+    $("msg").textContent = message || "حصلت مشكلة وإحنا بندخّلك. جرّب تاني.";
+    $("acts").hidden = false;
+    $("retry").disabled = false;
+    $("retry").textContent = "جرّب تاني";
+    $("door").hidden = !DOOR_URL;
+    if (detail) {
+      $("debug").hidden = false;
+      $("debugCode").textContent = detail;
+    }
+  }
+
+  function reasonFor(status, payload) {
+    var raw = payload && (payload.error || payload.message) ? String(payload.error || payload.message) : "";
+    var e = raw.toLowerCase();
+    if (e.indexOf("origin_denied") >= 0) return "الرابط اللي جيت منه مش مسموح عند منصة تِك. ادخل من صفحة تِك نفسها.";
+    if (e.indexOf("code_invalid") >= 0 || e.indexOf("expired") >= 0 || e.indexOf("not_found") >= 0 || e.indexOf("used") >= 0) return "كود الدخول انتهت صلاحيته أو اتستخدم قبل كده. ادخل من تِك تاني عشان تاخد كود جديد.";
+    if (status === 429) return "محاولات كتير في وقت قصير. استنى شوية وجرّب تاني.";
+    if (status >= 500) return "سيرفر منصة تِك رد بخطأ. جرّب بعد شوية.";
+    if (status >= 400) return "منصة تِك رفضت الكود (HTTP " + status + ").";
+    return "مش عارفين نكلّم منصة تِك. راجع النت وجرّب تاني.";
+  }
+
+  function handle(e) {
+    e = e || {};
+    var detail = [];
+    if (e.status) detail.push("HTTP " + e.status);
+    if (e.payload) { try { detail.push(JSON.stringify(e.payload)); } catch (_) {} }
+    if (e.detail) detail.push(String(e.detail));
+    if (e.message && !e.kind) detail.push(String(e.message));
+    var detailText = detail.join("\n");
+
+    if (e.kind === "config") {
+      showError("تعذّر فتح الأكاديمية", "إعدادات الأكاديمية ناقصة: عنوان منصة تِك مش متظبط في ab-config.js. كلّم الدعم.", detailText);
+      return;
+    }
+    if (e.kind === "nocode") {
+      showError("تعذّر فتح الأكاديمية", "اللينك اللي فتحته مفيهوش كود دخول. ادخل من تِك تاني، أو من صفحة الأكاديمية برقم الموبايل.", detailText);
+      return;
+    }
+    if (e.kind === "timeout") {
+      showError("تعذّر فتح الأكاديمية", "منصة تِك ما ردّتش في الوقت المناسب. راجع النت وجرّب تاني.", detailText);
+      return;
+    }
+    if (e.kind === "http") {
+      showError("تعذّر فتح الأكاديمية", reasonFor(e.status, e.payload), detailText);
+      return;
+    }
+    if (e.kind === "session" || e.kind === "setSession") {
+      showError("تعذّر فتح الأكاديمية", "الكود اتقبل بس الجلسة ما اتظبطتش في الأكاديمية. جرّب تاني، ولو كمّلت ادخل من تِك.", detailText);
+      return;
+    }
+    showError("تعذّر فتح الأكاديمية", "حصلت مشكلة وإحنا بندخّلك. جرّب تاني.", detailText);
+  }
+
+  async function run() {
+    if (busy) return;
+    busy = true;
+    busyState();
+    try {
+      if (!SSO_URL) throw { kind: "config" };
+      if (!code) throw { kind: "nocode" };
+      var res = await withTimeout(fetch(SSO_URL, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ action: "exchange", code: code })
+      }), 15000, "exchange");
+      var payload = null;
+      try { payload = await res.json(); } catch (_) { payload = null; }
+      if (!res.ok) throw { kind: "http", status: res.status, payload: payload };
+      if (!payload || !payload.access_token) throw { kind: "session", detail: "exchange returned no access_token" };
       var client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-      return client.auth.setSession({
-        access_token: session.access_token,
-        refresh_token: session.refresh_token
-      });
-    })
-    .then(function (result) {
-      if (result && result.error) throw result.error;
+      var result = await withTimeout(client.auth.setSession({
+        access_token: payload.access_token,
+        refresh_token: payload.refresh_token
+      }), 15000, "setSession");
+      if (result && result.error) throw { kind: "setSession", detail: result.error.message || String(result.error) };
       var sess = result && result.data && result.data.session;
- if (!sess || !sess.access_token) throw new Error("no session");
- nuke().then(function () { window.location.replace("./?t=" + encodeURIComponent(tparam) + "#sso=" + encodeURIComponent(sess.access_token) + "&r=" + encodeURIComponent(sess.refresh_token || "")); });
-    })
-    .catch(fail);
+      if (!sess || !sess.access_token) throw { kind: "session", detail: "setSession returned no session" };
+      await nuke();
+      window.location.replace("./?t=" + encodeURIComponent(tparam) + "#sso=" + encodeURIComponent(sess.access_token) + "&r=" + encodeURIComponent(sess.refresh_token || ""));
+    } catch (e) {
+      handle(e);
+    }
+  }
+
+  $("retry").addEventListener("click", function () {
+    $("retry").disabled = true;
+    $("retry").textContent = "بنجرّب…";
+    busy = false;
+    run();
+  });
+  $("door").addEventListener("click", function () {
+    if (DOOR_URL) window.location.replace(DOOR_URL);
+  });
+  window.addEventListener("pageshow", function (ev) {
+    /* Coming back with the browser back button: never leave a dead or stale screen. */
+    if (ev.persisted) { busy = false; run(); }
+  });
+
+  run();
 })();
 </script>
 </body>

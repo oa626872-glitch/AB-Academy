@@ -24,7 +24,10 @@
       if (!s || !s.access_token) throw new Error("no session");
       window.location.replace("./#sso=" + encodeURIComponent(s.access_token) + "&r=" + encodeURIComponent(s.refresh_token || ""));
     })
-    .catch(function () {
-      window.location.replace(DOOR_URL);
+    .catch(function (err) {
+      /* Never a silent bounce to the door: tell the app, and let it show a real message. */
+      try { console.warn("[AB] door hand-off failed:", err && (err.message || err)); } catch (_) {}
+      if (typeof window.__abSsoFailed === "function") { window.__abSsoFailed(err); return; }
+      if (DOOR_URL) { window.location.replace(DOOR_URL); }
     });
 })();

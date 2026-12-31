@@ -1103,7 +1103,7 @@ function render(){
   dirty=false;const M=$("#main");const academyHeader=$("#academyHeader");if(academyHeader){academyHeader.hidden=!db;const ownerPhoto=academyHeader.querySelector(".academy-owner-photo");if(ownerPhoto){ownerPhoto.src=demoMode?"./assets/demo-person.svg":"./assets/teacher-profile.jpg?v=21";ownerPhoto.alt=demoMode?"شخصية افتراضية للمدرّس التجريبي":"صورة دكتور أحمد بلاسي"}}const dockPhoto=document.querySelector("#toolsDockToggle .tools-dock-profile");if(dockPhoto){dockPhoto.src=demoMode?"./assets/demo-person.svg":"./assets/teacher-profile.jpg?v=21";dockPhoto.alt=demoMode?"شخصية افتراضية":"صورة دكتور أحمد بلاسي"}if(db){document.body.classList.remove("aqool-landing");document.body.classList.add("ab-academy-app")}else{document.body.classList.add("aqool-landing");document.body.classList.remove("ab-academy-app")}
   const toolsDock=$("#toolsDock");if(toolsDock)toolsDock.hidden=!db;const bottomNav=$("#abBottomNav");if(bottomNav)bottomNav.hidden=true;const chemFab=$("#chemFab");if(chemFab)chemFab.hidden=!db;const labFab=$("#labFab");if(labFab)labFab.hidden=!db;const libraryFab=$("#libraryFab");if(libraryFab)libraryFab.hidden=!db;const questFab=$("#questFab");if(questFab)questFab.hidden=!db;const out=$("#abLogout");
   if(out)out.hidden=!db;const pushButton=$("#abPushToggle");if(pushButton){pushButton.hidden=!db||demoMode;if(!pushButton.dataset.bound){pushButton.dataset.bound="1";pushButton.addEventListener("click",toggleDeviceNotifications)}}
-  if(out&&!out.dataset.bound){out.dataset.bound="1";out.addEventListener("click",async()=>{if(demoMode){demoUnsubs.forEach(fn=>fn());demoUnsubs=[];studentSummary=null;showLogin();toast("تم الخروج من الحساب الاستعراضي");return}out.disabled=true;out.textContent="جاري الخروج…";try{const client=window.ABCloud&&window.ABCloud.client;if(!client)throw Error("خدمة الدخول غير جاهزة");const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;showLogin();}catch(e){out.disabled=false;out.textContent="تسجيل خروج";toast("تعذّر تسجيل الخروج")}})}
+  if(out&&!out.dataset.bound){out.dataset.bound="1";out.addEventListener("click",async()=>{if(demoMode){demoUnsubs.forEach(fn=>fn());demoUnsubs=[];studentSummary=null;abGoToDoor();return}out.disabled=true;out.textContent="جاري الخروج…";try{const client=window.ABCloud&&window.ABCloud.client;if(!client)throw Error("خدمة الدخول غير جاهزة");const {error}=await client.auth.signOut({scope:"local"});if(error)throw error;abGoToDoor();}catch(e){out.disabled=false;out.textContent="تسجيل خروج";toast("تعذّر تسجيل الخروج")}})}
   askPushChoice();
   if(!db){M.innerHTML=`<div class="card empty"><h3>سجّل الدخول لفتح التطبيق</h3><p>سجّل الدخول ببريد المدرّس لفتح الأكاديمية.</p></div>`;return}
   if(!teacher){if(demoMode&&demoRole==="student"){M.innerHTML='<div class="card" style="border:1px solid var(--warn);background:var(--warn-soft)"><b>نسخة استعراضية · بيانات وهمية</b><div class="s">هذا حساب طالب تجريبي ولا يعرض أي بيانات حقيقية.</div></div>'+vDemoStudent()}else M.innerHTML=userRole==="student"?vStudentAccount():vGuest();return}
@@ -1512,8 +1512,17 @@ document.addEventListener("change",e=>{if(e.target.id==="backupFile"&&e.target.f
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet();if(e.key==="Enter"&&e.target.id==="gCode")A.gLook();if(e.key==="Enter"&&e.target.id==="chemInput"&&!e.shiftKey){e.preventDefault();A.chemSend()}});
 
 /* ---------- cloud authentication and boot ---------- */
-const AB_BUILD="tek-2026.12.31.4";
+const AB_BUILD="tek-2026.12.31.7";
 const PLATFORM_DOOR=(window.AB_DOOR||"");
+/* No session and no logout path ever lands on the academy form: both go to the door of تِك.
+   The form stays in the code as an internal fallback, reachable only with ?local=1. */
+function abDoorHop(){try{sessionStorage.setItem("ab_door_hop","1");}catch(_){}}
+function abGoToDoor(){
+ abDoorHop();
+ if(!PLATFORM_DOOR){showLogin();return;}
+ window.location.replace(PLATFORM_DOOR);
+}
+
 function abReturnToPlatform(message){
  if(!PLATFORM_DOOR){toast("عنوان المنصة مش متظبط في ab-config.js");return;}
  try{const m=document.getElementById("main");if(m)m.innerHTML='<div class="card empty" style="text-align:center"><h3 style="font-weight:900">بنرجّعك لمنصة تِك…</h3></div>';}catch(e){}
@@ -1629,19 +1638,25 @@ async function bootCloudAuth(){
   if(event==="SIGNED_IN"||event==="SIGNED_OUT")window.ABAcademyDB?.invalidateContext?.();
   if(demoMode)return;
   if(event==="SIGNED_IN"||event==="TOKEN_REFRESHED"){if(newSession)loadCloudData();}
-  if(event==="SIGNED_OUT")showLogin("انتهت الجلسة. سجّل الدخول مرة أخرى.");
+  if(event==="SIGNED_OUT"){if(!demoMode)abGoToDoor();}
  });
  try{
   await acceptSsoHandoff(client);
   const {data,error}=await abWithTimeout(client.auth.getSession(),5000,"getSession");
   if(error)throw error;
   if(!demoMode&&data.session)await loadCloudData();
-  else if(!demoMode)showLogin();
+  else if(!demoMode){
+   /* No session: the door of تِك is the only entry. ?local=1 is the internal fallback only. */
+   if(new URLSearchParams(location.search).get("local")==="1")showLogin();
+   else abGoToDoor();
+  }
  }catch(e){
   if(!demoMode)showLogin(/timed out/.test(String(e&&e.message))?"الاتصال بالسيرفر بطيء أو مقطوع، فمساحتك ما فتحتش. جرّب تحديث الصفحة.":"تعذّر الاتصال بالحساب السحابي. حاول تحديث الصفحة أو راجع الاتصال.");
  }
 }
 window.addEventListener("ab-cloud-ready",bootCloudAuth);
+/* A failed door hand-off says so on the login screen instead of bouncing the user back to تِك. */
+window.__abSsoFailed=function(detail){try{console.warn("[AB] door hand-off failed:",detail&&(detail.message||detail));}catch(_){}if(!demoMode)showLogin("تعذّر استلام الجلسة من تِك. جرّب تدخل تاني من صفحة تِك.");};
 bootCloudAuth();
 /* If the local login library fails to load, hand off to the fixed boot timer. */
 function abCloudFailed(){if(window.__abBootFail)window.__abBootFail("ملف التشغيل (supabase-js.js) ما اتحمّلش. جرّب «امسح الكاش وأعد التحميل».");}
