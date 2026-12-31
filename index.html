@@ -1512,14 +1512,18 @@ document.addEventListener("change",e=>{if(e.target.id==="backupFile"&&e.target.f
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet();if(e.key==="Enter"&&e.target.id==="gCode")A.gLook();if(e.key==="Enter"&&e.target.id==="chemInput"&&!e.shiftKey){e.preventDefault();A.chemSend()}});
 
 /* ---------- cloud authentication and boot ---------- */
-const AB_BUILD="tek-2026.12.31.8";
+const AB_BUILD="tek-2026.12.31.9";
 const PLATFORM_DOOR=(window.AB_DOOR||"");
 /* No session and no logout path ever lands on the academy form: both go to the door of تِك.
    The form stays in the code as an internal fallback, reachable only with ?local=1. */
 function abDoorHop(){try{sessionStorage.setItem("ab_door_hop","1");}catch(_){}}
-/* Where an exit lands. One line to change: the door of تِك today, and AB_PLATFORM + "/logout"
-   as soon as TEC ships that route (it should also end the TEC session). */
-function abExitUrl(){return PLATFORM_DOOR;}
+/* Where an exit lands: TEC's /logout, which ends the TEC session and sends the user to /login.
+   If the platform host is missing at run time, fall back to the door instead of a blank page. */
+function abExitUrl(){
+ const base=String(window.AB_PLATFORM||"").replace(/\/+$/,"");
+ if(base)return base+"/logout";
+ return PLATFORM_DOOR;
+}
 function abGoToDoor(){
  abDoorHop();
  const target=abExitUrl();
