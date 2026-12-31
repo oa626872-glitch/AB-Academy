@@ -1,7 +1,7 @@
 <!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}
 /* AB Academy premium identity */
 .brand-hero{position:relative;overflow:hidden;border-radius:22px;margin:4px 0 18px;background:linear-gradient(125deg,#075e50,#0b9b79 58%,#18b98d);color:#fff;box-shadow:0 12px 30px #075e5026}.brand-hero img{display:block;width:100%;height:clamp(180px,56vw,440px);max-height:440px;object-fit:cover;object-position:center;background:#087e69}.brand-hero .hero-caption{padding:14px 18px 17px;background:linear-gradient(90deg,#064f46,#087e69)}.brand-hero .hero-caption strong{display:block;font:800 21px var(--font-display)}.brand-hero .hero-caption span{opacity:.9;font-size:13px}.profile-welcome{display:flex;align-items:center;gap:14px;padding:14px;border:1px solid #0b987b38;border-radius:20px;background:linear-gradient(120deg,#e6f7f1,#f6fffb);margin:10px 0 16px;color:#123b33}.profile-welcome img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid white;box-shadow:0 3px 12px #063c3026}.profile-welcome .pw-name{font:800 19px var(--font-display)}.profile-welcome .pw-sub{font-size:13px;color:#426b61}.daily-card{border:1px solid #0b987b33;border-radius:18px;padding:15px 16px;margin:12px 0 18px;background:linear-gradient(135deg,#f0fbf6,#e2f6ee);color:#16483b;box-shadow:0 5px 18px #0a765015}.daily-card .daily-label{font-size:12px;font-weight:800;color:#0b8068;margin-bottom:5px}.daily-card .daily-quote{font:700 16px/1.8 var(--font-display)}.secretary-profile{display:flex;align-items:center;gap:13px;margin:8px 0 14px;padding:12px;border-radius:18px;background:linear-gradient(120deg,#f0faf6,#e4f4ed);border:1px solid #0b987b2c;color:#16483b}.secretary-avatar{width:78px;height:78px;flex:0 0 78px;border-radius:50%;border:3px solid #fff;box-shadow:0 3px 12px #064b3925;background-image:url("./assets/secretary-avatars.jpg");background-size:200% 100%;background-repeat:no-repeat}.secretary-avatar.nada{background-position:left center}.secretary-avatar.ola{background-position:right center}.secretary-profile strong{font:800 19px var(--font-display)}.secretary-profile small{display:block;color:#52776c}@media(prefers-color-scheme:dark){.profile-welcome,.secretary-profile,.daily-card{background:linear-gradient(120deg,#153b32,#1a302b);color:#e8fff5;border-color:#367f6b}.profile-welcome .pw-sub,.secretary-profile small{color:#b0d3c6}.daily-card .daily-label{color:#76dfbd}}
-</style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#15334b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="AB Academy"><link rel="icon" type="image/png" sizes="180x180" href="./tek-icon-180.png?v=1">
+</style><link rel="manifest" href="./manifest.webmanifest"><meta name="theme-color" content="#075e50"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="AB Academy"><link rel="icon" type="image/png" sizes="180x180" href="./tek-icon-180.png?v=1">
 <link rel="apple-touch-icon" sizes="180x180" href="./tek-icon-180.png?v=1">
 <style>.lab3d-canvas{display:block;width:100%;height:100%;min-height:210px;touch-action:pan-y}.lab-live-result{margin:10px 0;padding:12px;border:1px solid #0b8f7c55;border-radius:12px;background:linear-gradient(120deg,#eaf8f4,#f7fffc);color:#17473e}.lab-live-result p{margin:5px 0 0;line-height:1.8;font-size:13px}.lab-controls input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer;min-height:28px}.lab-controls .field{padding:8px 0;border-bottom:1px solid var(--line)}.lab-controls .field:last-of-type{border-bottom:0}.lab3d-mark{position:absolute;left:12px;bottom:10px;font:800 10px Arial,sans-serif;letter-spacing:1px;color:#a9f3e8;text-shadow:0 1px 5px #001b22}.lab-scene{isolation:isolate}
 .lab-hub-grid{display:grid;grid-template-columns:1fr;gap:12px;margin:8px 0}
@@ -1512,7 +1512,7 @@ document.addEventListener("change",e=>{if(e.target.id==="backupFile"&&e.target.f
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet();if(e.key==="Enter"&&e.target.id==="gCode")A.gLook();if(e.key==="Enter"&&e.target.id==="chemInput"&&!e.shiftKey){e.preventDefault();A.chemSend()}});
 
 /* ---------- cloud authentication and boot ---------- */
-const AB_BUILD="tek-2026.12.31.2";
+const AB_BUILD="tek-2026.12.31.3";
 const PLATFORM_DOOR=(window.AB_DOOR||"");
 function abReturnToPlatform(message){
  if(!PLATFORM_DOOR){toast("عنوان المنصة مش متظبط في ab-config.js");return;}
@@ -1526,7 +1526,7 @@ function showLogin(message="") {
   window.__abBootOk&&window.__abBootOk();
   demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;userRole="";currentUserId=null;currentAcademyId=null;studentSummary=null;db=null;$("#tabs").hidden=true;$("#abNavToggle").hidden=true;$("#abBottomNav").hidden=true;$("#abLogout").hidden=true;$("#abPushToggle").hidden=true;
   document.body.classList.add("aqool-landing");document.body.classList.remove("ab-academy-app");const academyHeader=$("#academyHeader");if(academyHeader)academyHeader.hidden=true;
-  $("#main").innerHTML=`<section class="login-shell aqool-login-shell"><div class="aqool-brand" dir="rtl"><div class="aqool-mark" aria-hidden="true" style="background:transparent"><svg viewBox="0 0 1024 1024" width="76" height="76" aria-hidden="true" style="display:block;border-radius:25px"><rect width="1024" height="1024" rx="270" fill="#1B1F5E"/><path d="M251.3 526.7 L438.3 713.7 L776.9 324.3" fill="none" stroke="#E8A317" stroke-width="122.9" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="aqool-word">تِك</div><div class="aqool-tagline">تِك.. وخلصت</div><p class="aqool-welcome">بوابتك إلى مساحة تعليمية تجمع المعرفة والطموح.</p></div>
+  $("#main").innerHTML=`<section class="login-shell aqool-login-shell"><div class="ab-login-brand" dir="rtl"><div class="ab-login-mark" aria-hidden="true"><img src="./assets/ab-academy-logo-transparent.svg" alt=""><i></i></div><div class="ab-login-word">AB Academy</div><div class="ab-login-tagline">أكاديمية تعليمية متكاملة</div><p class="aqool-welcome">بوابتك إلى مساحة تعليمية تجمع المعرفة والطموح.</p></div>
   <div class="login-intro"><span class="login-kicker">أهلاً بك</span><h2>ادخل إلى مساحتك التعليمية</h2><p class="s">سجّل الدخول للمتابعة.</p></div>
   ${message?`<p class="s login-error" role="alert">${esc(message)}</p>`:""}
   <form id="abAuthForm" class="login-form">
@@ -1650,4 +1650,23 @@ window.addEventListener("ab-cloud-failed",abCloudFailed);
 
 <script>if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
 <link rel="stylesheet" href="./ab-talentova-theme.css?v=6">
+<style>
+/* AB Academy login identity: green and yellow from the Talentova kit, not the platform navy. */
+body.aqool-landing{--accent:#0b7a6b;--accent-soft:#e2f6ee;--accent-fg:#fff;background:radial-gradient(ellipse at 50% 0%,#dff3ec 0%,#f4faf8 52%,#f8fbfa 100%)}
+body.aqool-landing .aqool-login-shell{border-color:#d7e9e3;box-shadow:0 24px 70px rgba(7,94,80,.10)}
+body.aqool-landing .ab-login-brand{text-align:center;padding:12px 4px 26px}
+body.aqool-landing .ab-login-mark{position:relative;width:76px;height:76px;margin:0 auto 14px;border-radius:25px;display:grid;place-items:center;background:linear-gradient(145deg,#075e50,#0b9b79 58%,#18b98d);box-shadow:0 12px 26px rgba(7,94,80,.22)}
+body.aqool-landing .ab-login-mark img{width:44px;height:44px;display:block;filter:brightness(0) invert(1)}
+body.aqool-landing .ab-login-mark i{position:absolute;width:13px;height:13px;left:13px;bottom:13px;border:3px solid #e8a317;border-radius:50%}
+body.aqool-landing .ab-login-word{font:900 clamp(30px,8vw,40px)/1.15 Outfit,Cairo,system-ui,sans-serif;letter-spacing:-.6px;color:#075e50;direction:ltr}
+body.aqool-landing .ab-login-tagline{margin-top:9px;color:#0b8068;font:800 clamp(15px,4vw,18px)/1.6 var(--font-arabic)}
+body.aqool-landing .login-kicker{color:#0b8068}
+body.aqool-landing .login-intro h2{color:#075e50}
+body.aqool-landing .login-form .field input{border-color:#d7e9e3;background:#f6fbf9}
+body.aqool-landing .login-submit{background:linear-gradient(110deg,#075e50,#0b9b79);color:#fff;box-shadow:0 9px 20px rgba(7,94,80,.18)}
+body.aqool-landing .demo-access{border-color:#d7e9e3}
+body.aqool-landing .demo-access-icon{background:#e2f6ee;color:#0b8068}
+body.aqool-landing .demo-row{background:#f6fbf9;border-color:#d7e9e3}
+body.aqool-landing .aqool-word,body.aqool-landing .aqool-tagline{display:none}
+</style>
 </body></html>
