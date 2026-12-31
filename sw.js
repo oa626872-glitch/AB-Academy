@@ -1,4 +1,4 @@
-const CACHE="ab-academy-78"; // enter.html error card + retry, page description, login identity, vendored supabase-js
+const CACHE="ab-academy-79"; // enter.html error card + retry, page description, login identity, vendored supabase-js
 const CORE=["./","./index.html","./enter.html","./ab-config.js?v=4","./supabase-js.js?v=2.121.0","./ab-talentova-theme.css?v=6","./mobile-polish.css","./lab3d.js","./library-articles.js","./blasy-quest.js","./manifest.webmanifest","./tek-icon-180.png?v=1","./assets/ab-academy-logo-transparent.svg","./5A97E1A8-BD89-4A1F-AE44-E9EB3F38B43B.png","./assets/academy-hero.jpg","./assets/teacher-profile.jpg?v=21","./assets/secretary-avatars.jpg"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)));
