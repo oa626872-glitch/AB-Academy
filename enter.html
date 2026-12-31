@@ -17,14 +17,14 @@
   <div class="mark"><svg viewBox="0 0 1024 1024" aria-hidden="true"><path d="M251.3 526.7 L438.3 713.7 L776.9 324.3" fill="none" stroke="#E8A317" stroke-width="122.9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
   <p id="msg">بنجهّز مساحتك…</p>
 </div>
-<script src="./ab-config.js?v=2"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./ab-config.js?v=3"></script>
+<script src="./supabase-js.js?v=2.121.0"></script>
 <script>
 (function () {
   var SUPABASE_URL = "https://kascqjttxklbffwapifm.supabase.co";
   var SUPABASE_KEY = "sb_publishable_M9cs09zq-bVDRJDwYMYE5A_iHFWaA1-";
-    var SSO_URL = (window.AB_SSO || "https://tek-rxge.onrender.com/api/ab-sso");
-    var DOOR_URL = (window.AB_DOOR || "https://tek-rxge.onrender.com/login");
+    var SSO_URL = (window.AB_SSO || "https://tik-academy.netlify.app/api/ab-sso");
+    var DOOR_URL = (window.AB_DOOR || "https://tik-academy.netlify.app/login");
     async function nuke(){
       try { var regs = await navigator.serviceWorker.getRegistrations(); for (var i = 0; i < regs.length; i++) { await regs[i].unregister(); } } catch (e) {}
       try { var ks = await caches.keys(); for (var j = 0; j < ks.length; j++) { await caches.delete(ks[j]); } } catch (e) {}

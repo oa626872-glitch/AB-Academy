@@ -241,8 +241,47 @@ button.row{cursor:pointer}
 <div class="toast" id="toast" dir="rtl"></div>
 
 
-<script src="./ab-config.js?v=2"></script>
-<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onload="window.__abSupabaseLoaded&&window.__abSupabaseLoaded()" onerror="window.__abSupabaseFailed&&window.__abSupabaseFailed()"></script>
+<script>
+/* Boot guard: a fixed timer, not a text match. Nothing on this page can stop it from running.
+   If the app has not reached a usable screen (login form, demo, or signed-in app) after 8 seconds,
+   the splash is replaced with a real error and two recovery buttons. */
+(function(){
+  var booted=false;
+  window.__abBootOk=function(){booted=true;};
+  function hardReset(){
+    function go(){location.replace(location.pathname+"?fresh="+Date.now());}
+    try{
+      var jobs=[];
+      if("serviceWorker" in navigator)jobs.push(navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){}));
+      if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k);}));}).catch(function(){}));
+      Promise.all(jobs).then(go,go);
+    }catch(e){go();}
+  }
+  window.__abBootFail=function(detail){
+    if(booted)return;
+    var main=document.getElementById("main");
+    if(!main)return;
+    booted=true;
+    main.innerHTML='<div class="card empty" style="text-align:center">'
+      +'<h3>التطبيق ما فتحش</h3>'
+      +'<p class="s">'+(detail||"الصفحة واقفة على شاشة التحميل. غالبًا ملف التشغيل ما وصلش أو النت بطيء.")+'</p>'
+      +'<div class="acts" style="justify-content:center;display:flex;gap:8px;flex-wrap:wrap">'
+      +'<button class="btn" type="button" id="abBootRetry">حدّث الصفحة</button>'
+      +'<button class="btn ghost" type="button" id="abBootClean">امسح الكاش وأعد التحميل</button>'
+      +'</div></div>';
+    var a=document.getElementById("abBootRetry"),b=document.getElementById("abBootClean");
+    if(a)a.addEventListener("click",function(){location.reload();});
+    if(b)b.addEventListener("click",hardReset);
+  };
+  setTimeout(function(){
+    if(booted)return;
+    if(document.getElementById("abAuthForm")||document.body.classList.contains("ab-academy-app")){booted=true;return;}
+    window.__abBootFail();
+  },8000);
+})();
+</script>
+<script src="./ab-config.js?v=3"></script>
+<script src="./supabase-js.js?v=2.121.0" onload="window.__abSupabaseLoaded&&window.__abSupabaseLoaded()" onerror="window.__abSupabaseFailed&&window.__abSupabaseFailed()"></script>
 <script>
 /* AB Academy cloud storage adapter. Public browser key only; access is enforced by RLS. */
 window.__abInitCloud=function(){
@@ -302,7 +341,7 @@ window.__abInitCloud=function(){
 };
 window.__abSupabaseLoaded=()=>{window.__abInitCloud?.();window.dispatchEvent(new Event("ab-cloud-ready"));};
 window.__abSupabaseFailed=()=>{window.dispatchEvent(new Event("ab-cloud-failed"));};
-if(window.supabase?.createClient)window.__abInitCloud();
+if(window.supabase?.createClient){window.__abInitCloud();window.dispatchEvent(new Event("ab-cloud-ready"));}
 </script>
 
 <script src="./library-articles.js?v=1"></script>
@@ -1473,14 +1512,15 @@ document.addEventListener("change",e=>{if(e.target.id==="backupFile"&&e.target.f
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet();if(e.key==="Enter"&&e.target.id==="gCode")A.gLook();if(e.key==="Enter"&&e.target.id==="chemInput"&&!e.shiftKey){e.preventDefault();A.chemSend()}});
 
 /* ---------- cloud authentication and boot ---------- */
-const AB_BUILD="tek-2026.12.29.1";
-const PLATFORM_DOOR=(window.AB_DOOR||"https://oqool.onrender.com/login");
+const AB_BUILD="tek-2026.12.31.1";
+const PLATFORM_DOOR=(window.AB_DOOR||"https://tik-academy.netlify.app/login");
 function abReturnToPlatform(message){try{const m=document.getElementById("main");if(m)m.innerHTML='<div class="card empty" style="text-align:center"><h3 style="font-weight:900">بنرجّعك لمنصة تِك…</h3></div>';}catch(e){}setTimeout(function(){window.location.replace(PLATFORM_DOOR);},350);}
 async function enforceFreshBuild(){try{const r=await fetch("./version.json?cb="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(!j||!j.build||j.build===AB_BUILD)return;try{const regs=await navigator.serviceWorker.getRegistrations();for(const x of regs)await x.unregister();}catch(e){}try{const ks=await caches.keys();for(const k of ks)await caches.delete(k);}catch(e){}const key="ab_build_"+AB_BUILD;if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,"1");window.location.reload();}catch(e){}}
 try{const st=document.createElement("div");st.id="abBuildStamp";st.textContent=AB_BUILD;st.style.cssText="position:fixed;left:6px;bottom:4px;font:10px/1 monospace;color:#9aa1b8;opacity:.8;z-index:99999;pointer-events:none";document.addEventListener("DOMContentLoaded",function(){document.body.appendChild(st);});}catch(e){}
 enforceFreshBuild();
 console.info("[AB] build "+AB_BUILD);
 function showLogin(message="") {
+  window.__abBootOk&&window.__abBootOk();
   demoUnsubs.forEach(fn=>fn());demoUnsubs=[];demoMode=false;demoRole="";teacher=false;userRole="";currentUserId=null;currentAcademyId=null;studentSummary=null;db=null;$("#tabs").hidden=true;$("#abNavToggle").hidden=true;$("#abBottomNav").hidden=true;$("#abLogout").hidden=true;$("#abPushToggle").hidden=true;
   document.body.classList.add("aqool-landing");document.body.classList.remove("ab-academy-app");const academyHeader=$("#academyHeader");if(academyHeader)academyHeader.hidden=true;
   $("#main").innerHTML=`<section class="login-shell aqool-login-shell"><div class="aqool-brand" dir="rtl"><div class="aqool-mark" aria-hidden="true" style="background:transparent"><svg viewBox="0 0 1024 1024" width="76" height="76" aria-hidden="true" style="display:block;border-radius:25px"><rect width="1024" height="1024" rx="270" fill="#1B1F5E"/><path d="M251.3 526.7 L438.3 713.7 L776.9 324.3" fill="none" stroke="#E8A317" stroke-width="122.9" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="aqool-word">تِك</div><div class="aqool-tagline">تِك.. وخلصت</div><p class="aqool-welcome">بوابتك إلى مساحة تعليمية تجمع المعرفة والطموح.</p></div>
@@ -1517,10 +1557,15 @@ function showLogin(message="") {
 }
 async function loadCloudData(){
  const client=window.ABCloud&&window.ABCloud.client;if(!client)return;
- const {data:userData,error:userError}=await client.auth.getUser();
+ window.__abBootOk&&window.__abBootOk();
+ let userData,userError;
+ try{({data:userData,error:userError}=await abWithTimeout(client.auth.getUser(),12000,"getUser"));}
+ catch(e){showLogin("تعذّر تحميل حسابك: الاتصال بالسيرفر بطيء أو مقطوع. جرّب تحديث الصفحة.");return;}
  currentUserId=userData.user?.id||null;
  if(userError||!userData.user){showLogin("سجّل الدخول مرة أخرى.");return}
- const {data:profile,error:profileError}=await client.from("academy_profiles").select("role,active,display_name,academy_id").eq("user_id",userData.user.id).single();
+ let profile,profileError;
+ try{({data:profile,error:profileError}=await abWithTimeout(client.from("academy_profiles").select("role,active,display_name,academy_id").eq("user_id",userData.user.id).single(),12000,"profile"));}
+ catch(e){showLogin("تعذّر تحميل حسابك: الاتصال بالسيرفر بطيء أو مقطوع. جرّب تحديث الصفحة.");return;}
  if(profileError||!profile?.active){await client.auth.signOut();showLogin("الحساب غير مفعّل أو غير مسجل في الأكاديمية.");return}
  userRole=profile.role;profileDisplayName=profile.display_name||"";currentAcademyId=profile.academy_id;teacher=profile.role==="teacher"||profile.role==="secretary";
  db=window.ABAcademyDB;
@@ -1561,7 +1606,7 @@ async function acceptSsoHandoff(client){
   const p=new URLSearchParams(h.slice(1));
   const at=p.get("sso"), rt=p.get("r")||"";
   if(!at)return;
-  const res=await client.auth.setSession({access_token:at,refresh_token:rt});
+  const res=await abWithTimeout(client.auth.setSession({access_token:at,refresh_token:rt}),8000,"setSession");
   if(res&&res.error)throw res.error;
  }catch(e){
   window.__abSsoHandoffError=String((e&&e.message)||e||"");
@@ -1569,6 +1614,7 @@ async function acceptSsoHandoff(client){
   try{history.replaceState(null,"",location.pathname+location.search);}catch(_){}
  }
 }
+function abWithTimeout(promise,ms,label){return new Promise((resolve,reject)=>{const t=setTimeout(()=>reject(new Error((label||"request")+" timed out after "+ms+"ms")),ms);Promise.resolve(promise).then(v=>{clearTimeout(t);resolve(v)},e=>{clearTimeout(t);reject(e)});});}
 let cloudAuthBound=false;
 async function bootCloudAuth(){
  const client=window.ABCloud&&window.ABCloud.client;
@@ -1584,28 +1630,19 @@ async function bootCloudAuth(){
  });
  try{
   await acceptSsoHandoff(client);
-  const {data,error}=await client.auth.getSession();
+  const {data,error}=await abWithTimeout(client.auth.getSession(),5000,"getSession");
   if(error)throw error;
   if(!demoMode&&data.session)await loadCloudData();
   else if(!demoMode)showLogin();
  }catch(e){
-  if(!demoMode)showLogin("تعذّر الاتصال بالحساب السحابي. حاول تحديث الصفحة أو راجع الاتصال.");
+  if(!demoMode)showLogin(/timed out/.test(String(e&&e.message))?"الاتصال بالسيرفر بطيء أو مقطوع، فمساحتك ما فتحتش. جرّب تحديث الصفحة.":"تعذّر الاتصال بالحساب السحابي. حاول تحديث الصفحة أو راجع الاتصال.");
  }
 }
 window.addEventListener("ab-cloud-ready",bootCloudAuth);
 bootCloudAuth();
-/* If the login service never arrives, show a real error instead of a dead splash. */
-function abBootStuck(){const h=document.querySelector("#main h3");return !!(h&&/بنحمّل مساحت/.test(h.textContent));}
-function abCloudFailed(){
- if(!abBootStuck()||window.__abCloudGuardDone)return;
- window.__abCloudGuardDone=true;
- const m=document.getElementById("main");
- if(m)m.innerHTML='<div class="card empty" style="text-align:center"><h3>تعذّر تحميل خدمة الدخول</h3><p class="s">الصفحة محتاجة تنزّل ملف من cdn.jsdelivr.net وده ما نفعش. جرّب تاني، ولو مانع الإعلانات شغال اسمح للموقع.</p><div class="acts" style="justify-content:center"><button class="btn" id="abRetryCloud" type="button">حاول مرة أخرى</button></div></div>';
- const b2=document.getElementById("abRetryCloud");
- if(b2)b2.addEventListener("click",()=>location.reload());
-}
+/* If the local login library fails to load, hand off to the fixed boot timer. */
+function abCloudFailed(){if(window.__abBootFail)window.__abBootFail("ملف التشغيل (supabase-js.js) ما اتحمّلش. جرّب «امسح الكاش وأعد التحميل».");}
 window.addEventListener("ab-cloud-failed",abCloudFailed);
-setTimeout(abCloudFailed,10000);
 </script>
 
 <script>if("serviceWorker" in navigator && (location.protocol==="https:"||location.hostname==="localhost")){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
