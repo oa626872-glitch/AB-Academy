@@ -512,7 +512,7 @@ function dailyCard(kind){const student=kind==="student",approved=S.dailyMessages
 function dailyApprovalCard(){const approved=S.dailyMessages.find(x=>x.id==="current"&&x.status==="approved"&&x.date===today());if(approved)return '<div class="card"><div class="sec"><h3>رسائل اليوم</h3><span class="chip ok">تم الاعتماد والإرسال</span></div><div class="s">رسالة الطلاب: '+esc(approved.studentText)+'</div><div class="s" style="margin-top:6px">رسالة السكرتارية: '+esc(approved.staffText)+'</div></div>';return '<div class="card"><div class="sec"><h3>مراجعة الرسائل اليومية</h3><span class="chip warn">بانتظار موافقتك</span></div><div class="s">راجع الرسالتين وعدّل أي كلمة قبل الاعتماد. لن تظهر أي رسالة قبل موافقتك الصريحة.</div><div class="field" style="margin-top:12px"><label for="dailyStudentText">رسالة الطلاب</label><textarea id="dailyStudentText" rows="3">استثمر في عقلك، لأن العلم هو المكسب اللي محدش يقدر ياخده منك.</textarea></div><div class="field"><label for="dailyStaffText">رسالة السكرتارية</label><textarea id="dailyStaffText" rows="3">وجودك الإيجابي بيفرق، وكلمة حلوة منك ممكن تحسّن يوم طالب بالكامل.</textarea></div><button class="btn" style="margin-top:12px" data-act="dailyMessageApprove">اعتماد وإرسال الرسالتين</button></div>'}
 function teacherHero(){return '<div class="brand-hero"><img src="./assets/academy-hero.jpg?v=20" alt="AB Academy" loading="eager"><div class="hero-caption"><strong>AB Academy</strong><span>Where Minds Evolve · العلم يبدأ بخطوة</span></div></div>'}
 function teacherProfile(){if(demoMode)return '<div class="profile-welcome"><img src="./assets/demo-person.svg" alt="شخصية المدرّس التجريبي" loading="eager"><div><div class="pw-name">مدرّس تجريبي</div><div class="pw-sub">مرحبًا بك في النسخة الاستعراضية · Where Minds Evolve</div></div></div>';return '<div class="profile-welcome"><img src="./assets/teacher-profile.jpg?v=21" alt="دكتور أحمد بلاسي" loading="eager"><div><div class="pw-name">دكتور أحمد بلاسي</div><div class="pw-sub">مرحبًا بعودتك إلى أكاديميتك · Where Minds Evolve</div></div></div>'}
-function secretaryProfile(){const name=String(profileDisplayName||"").trim();const n=/علا|ola/i.test(name)?"علا":/ندى|ندا|ندي|nada/i.test(name)?"ندى":name||"السكرتارية";const img=n==="علا"?"ola":"nada";return '<div class="secretary-profile"><div class="secretary-avatar '+img+'" role="img" aria-label="'+esc(n)+'"></div><div><strong>'+esc(n)+'</strong><small>فريق AB Academy · يومك جميل ومليان إنجاز 🌿</small></div></div>'}
+function secretaryProfile(){const name=String(profileDisplayName||"").trim();const n=/علا|ola/i.test(name)?"علا":/ندى|ندا|ندي|nada/i.test(name)?"ندى":name||"السكرتارية";const initial=String(n).trim().charAt(0)||"س";return '<div class="secretary-profile"><div class="secretary-avatar" role="img" aria-label="'+esc(n)+'">'+esc(initial)+'</div><div><strong>'+esc(n)+'</strong><small>فريق AB Academy · يومك جميل ومليان إنجاز 🌿</small></div></div>'}
 /* ---------- in-app notification center ---------- */
 function notificationCenter(items){
  const rows=items.filter(x=>x&&x.title).slice(0,8);
@@ -808,7 +808,7 @@ function vAtt(){
 function stuListHtml(){
   const q=U.q.trim().normalize("NFKC").toLocaleLowerCase("ar"),list=S.students.filter(s=>!s.archived&&(!q||String(s.name||"").normalize("NFKC").toLocaleLowerCase("ar").includes(q))).sort((a,b)=>a.name.localeCompare(b.name,"ar")),m=curMonth();
   if(!list.length)return `<div class="card empty">${S.students.length?"مفيش نتيجة.":"لسه مفيش طلاب."}</div>`;
-  return list.map(s=>{const g=grp(s.groupId);return `<div class="row"><button class="grow" style="display:flex;align-items:center;gap:10px;text-align:right;background:none;border:0;color:inherit;min-width:0" data-act="stuOpen" data-id="${esc(s.id)}"><span class="av">${esc(s.name.trim()[0]||"؟")}</span>
+  return list.map(s=>{const g=grp(s.groupId);return `<div class="row${userRole!=="secretary"?" stu-row":""}"><button class="grow" style="display:flex;align-items:center;gap:10px;text-align:right;background:none;border:0;color:inherit;min-width:0" data-act="stuOpen" data-id="${esc(s.id)}"><span class="av">${esc(s.name.trim()[0]||"؟")}</span>
    <div class="grow"><div class="t">${esc(s.name)}</div><div class="s">${esc(g?g.name:"بدون مجموعة")}</div></div>
    ${userRole!=="secretary"&&(s.fee||0)>0?`<span class="chip ${isPaid(s.id,m)?"ok":"bad"}">${isPaid(s.id,m)?"مدفوع":"متأخر"}</span>`:""}</button><button class="btn sm ghost" data-act="stuReport" data-id="${esc(s.id)}">التقرير</button>${S.groups.length>1?`<button class="btn sm line" data-act="stuMove" data-id="${esc(s.id)}">نقل</button>`:""}</div>`}).join("");
 }
@@ -1114,7 +1114,7 @@ function render(){
   $("#tabs .tabs-in").innerHTML=visibleTabs.map(([k,l])=>`<button class="tab ${U.tab===k?"on":""}" data-act="tab" data-t="${k}" aria-current="${U.tab===k?"page":"false"}"><span class="tab-icon" aria-hidden="true">${tabIcons[k]||"•"}</span><span class="tab-label">${l}</span></button>`).join("")+(userRole==="teacher"&&!demoMode?`<button class="tab" data-act="accountNew"><span class="tab-icon" aria-hidden="true">⚙</span><span class="tab-label">الحسابات</span></button>`:"");
   if(bottomNav&&teacher){const quickKeys=["home","groups","stu","pay"];const quick=quickKeys.map(k=>visibleTabs.find(t=>t[0]===k)).filter(Boolean);const markup=quick.map(([k,l])=>`<button class="ab-bottom-item ${U.tab===k?"on":""}" data-act="tab" data-t="${k}" aria-current="${U.tab===k?"page":"false"}"><span class="ab-bottom-icon" aria-hidden="true">${tabIcons[k]||"•"}</span><span>${l}</span></button>`);$("#abBottomNavIn").innerHTML=markup.slice(0,2).join("")+'<span class="ab-bottom-spacer" aria-hidden="true"></span>'+markup.slice(2).join("");bottomNav.hidden=false;}
   const expectedReady=userRole==="teacher"?7:6;
-  const loadingNote=U.ready<expectedReady?`<div class="card s">جاري تحميل البيانات السحابية… يمكنك استخدام واجهة الأكاديمية الآن.</div>`:"";
+  const loadingNote=(!demoMode&&U.ready<expectedReady&&!U.loadNoteOff)?`<div class="card s">جاري تحميل البيانات السحابية… يمكنك استخدام واجهة الأكاديمية الآن.</div>`:"";
   const v={home:vHome,groups:vGroups,att:vAtt,stu:vStu,gr:vGr,pay:vPay,por:vPor,abs:vAbsences,dailyAbs:vDailyAbsences,reports:vReports,support:vSupportInbox}[U.tab]||vHome;
   M.innerHTML=(demoMode?'<div class="card" style="border:1px solid var(--warn);background:var(--warn-soft);padding:10px 14px"><b>نسخة استعراضية · بيانات وهمية</b><div class="s">أي تعديل هنا محلي على جهازك فقط ولا يؤثر على AB Academy الحقيقية.</div></div>':"")+loadingNote+(U.slow&&U.ready<expectedReady?`<div class="card s">الاتصال بالبيانات السحابية بطيء؛ قد لا تظهر البيانات حتى يكتمل الاتصال.</div>`:"")+v();
 }
@@ -1512,7 +1512,7 @@ document.addEventListener("change",e=>{if(e.target.id==="backupFile"&&e.target.f
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet();if(e.key==="Enter"&&e.target.id==="gCode")A.gLook();if(e.key==="Enter"&&e.target.id==="chemInput"&&!e.shiftKey){e.preventDefault();A.chemSend()}});
 
 /* ---------- cloud authentication and boot ---------- */
-const AB_BUILD="tek-2026.12.31.9";
+const AB_BUILD="tek-2026.12.31.10";
 const PLATFORM_DOOR=(window.AB_DOOR||"");
 /* No session and no logout path ever lands on the academy form: both go to the door of تِك.
    The form stays in the code as an internal fallback, reachable only with ?local=1. */
@@ -1536,7 +1536,7 @@ function abReturnToPlatform(message){
  try{const m=document.getElementById("main");if(m)m.innerHTML='<div class="card empty" style="text-align:center"><h3 style="font-weight:900">بنرجّعك لمنصة تِك…</h3></div>';}catch(e){}
  setTimeout(function(){window.location.replace(PLATFORM_DOOR);},350);}
 async function enforceFreshBuild(){try{const r=await fetch("./version.json?cb="+Date.now(),{cache:"no-store"});if(!r.ok)return;const j=await r.json();if(!j||!j.build||j.build===AB_BUILD)return;try{const regs=await navigator.serviceWorker.getRegistrations();for(const x of regs)await x.unregister();}catch(e){}try{const ks=await caches.keys();for(const k of ks)await caches.delete(k);}catch(e){}const key="ab_build_"+AB_BUILD;if(sessionStorage.getItem(key))return;sessionStorage.setItem(key,"1");window.location.reload();}catch(e){}}
-try{const st=document.createElement("div");st.id="abBuildStamp";st.textContent=AB_BUILD;st.style.cssText="position:fixed;left:6px;bottom:4px;font:10px/1 monospace;color:#9aa1b8;opacity:.8;z-index:99999;pointer-events:none";document.addEventListener("DOMContentLoaded",function(){document.body.appendChild(st);});}catch(e){}
+
 enforceFreshBuild();
 console.info("[AB] build "+AB_BUILD);
 function showLogin(message="") {
@@ -1592,7 +1592,8 @@ async function loadCloudData(){
  reportSecretaryTotal=null;
  if(userRole==="teacher"){const {count,error}=await client.from("academy_profiles").select("user_id",{count:"exact",head:true}).eq("academy_id",profile.academy_id).eq("role","secretary").eq("active",true);reportSecretaryTotal=error?null:(count??0);await loadSupportData();startSupportRealtime()}
  if(userRole==="student"){db.collection("daily_messages").onSnapshot(sn=>{S.dailyMessages=sn.docs.map(d=>({id:d.id,...d.data()}));render()});const [portalResult,leaderResult]=await Promise.all([client.rpc("get_my_student_portal"),client.rpc("get_academy_leaderboard")]);studentSummary=portalResult.error?null:portalResult.data;leaderboardData=leaderResult.error?null:(leaderResult.data||{groups:[],overall:[]});leaderboardLoading=false;await loadSupportData();render();window.dispatchEvent(new Event("ab-student-ready"));startSupportRealtime();const ticketParam=new URLSearchParams(location.search).get("supportTicket");if(ticketParam){const ticket=supportTickets.find(t=>t.id===ticketParam);if(ticket)openSheet(supportThreadHtml(ticket))}return}
- studentSummary=null;leaderboardData=null;leaderboardLoading=true;U.ready=0;U.slow=false;render();refreshLeaderboard(true);
+ studentSummary=null;leaderboardData=null;leaderboardLoading=true;U.ready=0;U.slow=false;U.loadNoteOff=false;render();refreshLeaderboard(true);
+ setTimeout(function(){if(!U.loadNoteOff){U.loadNoteOff=true;render();}},12000);
  const slow=setTimeout(()=>{U.slow=true;render()},12000);
  const collections=["students","groups","att","grades","pays","staff_notes","daily_messages"];if(userRole==="teacher")collections.push("expenses","student_messages");else if(userRole==="secretary")collections.push("expenses");
  collections.forEach(n=>{
@@ -1691,5 +1692,14 @@ body.aqool-landing .demo-access{border-color:#d7e9e3}
 body.aqool-landing .demo-access-icon{background:#e2f6ee;color:#0b8068}
 body.aqool-landing .demo-row{background:#f6fbf9;border-color:#d7e9e3}
 body.aqool-landing .aqool-word,body.aqool-landing .aqool-tagline{display:none}
+/* Student row in the teacher view: the paid chip plus two buttons squeeze the name to one
+   letter per line on a phone, so let the actions wrap under a readable name block. */
+.stu-row{flex-wrap:wrap;row-gap:8px}
+.stu-row>button.grow{flex:1 1 220px}
+.stu-row .t,.stu-row .s{overflow-wrap:break-word}
+/* The secretary card avatar is a letter now; the sprite asset is broken. */
+.secretary-avatar{background-image:linear-gradient(145deg,#075e50,#0b9b79);background-size:cover;background-repeat:no-repeat;color:#fff;display:grid;place-items:center;font:800 26px/1 var(--font-display);border:3px solid #fff;box-shadow:0 3px 12px #064b3925}
+/* Keep the last card clear of the floating tools dock and the bottom bar. */
+body.ab-academy-app #main{padding-bottom:150px}
 </style>
 </body></html>
