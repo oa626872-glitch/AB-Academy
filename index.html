@@ -24,7 +24,7 @@
 .lab-real-details p{line-height:1.8}
 @media(max-width:390px){.lab-material-grid{grid-template-columns:1fr}.lab-equation div{font-size:12px}}
 </style><script src="./lab3d.js" defer></script><script src="./blasy-quest.js?v=2" defer></script><style>@media print{body{background:#fff!important;color:#000!important;padding:0!important}#tabs,.top,#labFab,#libraryFab,#chemFab,#questFab,.acts,.btn{display:none!important}#app{max-width:none!important;padding:0!important}.card,.stat{break-inside:avoid;border:1px solid #bbb!important;box-shadow:none!important;background:#fff!important;color:#000!important}.daily-absence-card{break-inside:avoid}.s{color:#333!important}.view{gap:8px}}</style><link rel="stylesheet" href="./mobile-polish.css?v=6">
-<title>AB Academy</title><meta name="description" content="تِك.. وخلصت — AB Academy هي الأكاديمية الأولى داخل منصة تِك.">
+<title>AB Academy</title><meta name="description" content="AB Academy — أكاديمية تعليمية متكاملة">
 <style>
 /* Sheets: keep their actions clear of the bottom navigation and the floating tools button */
 body:has(#panel .ab-sheet-form) #abBottomNav,body:has(#panel .ab-sheet-form) .tools-dock-toggle,body:has(#panel .ab-sheet-form) #chemFab,body:has(#panel .ab-sheet-form) #libraryFab,body:has(#panel .ab-sheet-form) #labFab,body:has(#panel .ab-sheet-form) #questFab{display:none!important}
@@ -1512,7 +1512,7 @@ document.addEventListener("change",e=>{if(e.target.id==="backupFile"&&e.target.f
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet();if(e.key==="Enter"&&e.target.id==="gCode")A.gLook();if(e.key==="Enter"&&e.target.id==="chemInput"&&!e.shiftKey){e.preventDefault();A.chemSend()}});
 
 /* ---------- cloud authentication and boot ---------- */
-const AB_BUILD="tek-2026.12.31.3";
+const AB_BUILD="tek-2026.12.31.4";
 const PLATFORM_DOOR=(window.AB_DOOR||"");
 function abReturnToPlatform(message){
  if(!PLATFORM_DOOR){toast("عنوان المنصة مش متظبط في ab-config.js");return;}
