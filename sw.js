@@ -1,5 +1,5 @@
-const CACHE="ab-academy-72"; // Vendors supabase-js locally, fixed boot guard, TEC door on tik-academy.netlify.app
-const CORE=["./","./index.html","./enter.html","./ab-config.js?v=3","./supabase-js.js?v=2.121.0","./ab-talentova-theme.css?v=6","./mobile-polish.css","./lab3d.js","./library-articles.js","./blasy-quest.js","./manifest.webmanifest","./tek-icon-180.png?v=1","./assets/ab-academy-logo-transparent.svg","./5A97E1A8-BD89-4A1F-AE44-E9EB3F38B43B.png","./assets/academy-hero.jpg","./assets/teacher-profile.jpg?v=21","./assets/secretary-avatars.jpg"];
+const CACHE="ab-academy-73"; // Vendored supabase-js, fixed 8s boot guard, host comes from ab-config.js
+const CORE=["./","./index.html","./enter.html","./ab-config.js?v=4","./supabase-js.js?v=2.121.0","./ab-talentova-theme.css?v=6","./mobile-polish.css","./lab3d.js","./library-articles.js","./blasy-quest.js","./manifest.webmanifest","./tek-icon-180.png?v=1","./assets/ab-academy-logo-transparent.svg","./5A97E1A8-BD89-4A1F-AE44-E9EB3F38B43B.png","./assets/academy-hero.jpg","./assets/teacher-profile.jpg?v=21","./assets/secretary-avatars.jpg"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)));
   self.skipWaiting();

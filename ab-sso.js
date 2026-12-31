@@ -11,8 +11,8 @@
   var query = params.toString();
   window.history.replaceState(null, "", window.location.pathname + (query ? "?" + query : "") + window.location.hash);
 
-  var SSO_URL = window.AB_SSO || "https://tik-academy.netlify.app/api/ab-sso";
-  var DOOR_URL = window.AB_DOOR || "https://tik-academy.netlify.app/login";
+  var SSO_URL = window.AB_SSO || "";
+  var DOOR_URL = window.AB_DOOR || "";
 
   fetch(SSO_URL, {
     method: "POST",
